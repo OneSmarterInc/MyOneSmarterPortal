@@ -32,15 +32,17 @@ export default function EmployeeLayout({ user }) {
     <div className="admin-workspace flex w-full min-w-0 min-h-[calc(100dvh-64px)] overflow-x-clip">
       <WorkspaceNavigation isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} title="My workspace">
         <nav aria-label="Employee navigation" className="flex min-h-0 flex-col gap-1 overflow-y-auto px-4 py-3">
-          {navigation.map(item => <button type="button" key={item.id}
+          {navigation.map((item,index) => <React.Fragment key={item.id}>{index === 0 && <span className="stitch-nav-group">My workspace</span>}{item.id === 'policies' && <span className="stitch-nav-group">Organization</span>}<button type="button"
             aria-current={activeTab === item.id ? 'page' : undefined}
+            title={item.label}
+            aria-label={item.label}
             onClick={() => navigate(item.id)}
             className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium transition-colors ${activeTab === item.id ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
             <Icon name={item.icon}/><span>{item.label}</span>
-          </button>)}
+          </button></React.Fragment>)}
         </nav>
       </WorkspaceNavigation>
-      <div className="min-w-0 flex-1 bg-[#f7f7f8] px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8 print:p-0 print:bg-white flex justify-center w-full">
+      <div className="stitch-content min-w-0 flex-1 bg-[#f7f7f8] px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8 print:p-0 print:bg-white flex justify-center w-full">
         {activeTab === 'recommendations' && <Documents />}
         {activeTab === 'dashboard' && <EmployeeDashboard user={user} onNavigate={navigate} />}
         {activeTab === 'profile' && <EmployeeProfile user={user} />}

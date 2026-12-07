@@ -1,0 +1,210 @@
+/* OneSmarter's supplied Stitch design: shared corporate workspace tokens. */
+:root {
+  --portal-primary: #c7192d;
+  --portal-primary-soft: #fdf2f3;
+  --portal-background: #f8f9fb;
+  --portal-surface: #fff;
+  --portal-text: #1f2937;
+  --portal-muted: #4b5563;
+  --portal-border: #e5e7eb;
+  --portal-radius: 8px;
+  --portal-space: 32px;
+}
+html { scrollbar-color: #b8bec8 var(--portal-background); }
+body { color: var(--portal-text); background: var(--portal-background); }
+input, textarea { caret-color: var(--portal-primary); }
+a { text-underline-offset: 3px; }
+button, input, select, textarea { font-family: inherit; }
+button:disabled { cursor: not-allowed; }
+.stitch-app { background: var(--portal-background); color: var(--portal-text); }
+.stitch-app > footer { background: var(--portal-background); font-size: 12px; padding: 16px; color: var(--portal-muted); }
+.workspace-topbar { box-shadow: none; backdrop-filter: none; background: white; border-color: var(--portal-border); }
+.workspace-topbar nav { min-height: 60px; padding: 8px 24px; }
+.workspace-topbar button { border-radius: 6px; min-height: 44px; box-shadow: none; font-weight: 500; }
+.workspace-topbar nav > div:first-child > a:first-of-type { box-shadow: none; border: 0; border-radius: 6px; }
+.workspace-topbar p { letter-spacing: normal; }
+.workspace-topbar nav p + p { font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: normal; color: var(--portal-muted); }
+.admin-workspace { background: var(--portal-background); color: var(--portal-text); align-items: stretch; }
+.stitch-content { background: var(--portal-background); padding: var(--portal-space); min-width: 0; }
+.stitch-content > * { width: 100%; max-width: 1280px; min-width: 0; }
+.stitch-sidebar { width: 240px; flex: 0 0 240px; display: flex; flex-direction: column; position: sticky; top: 60px; height: calc(100dvh - 60px); align-self: flex-start; background: white; border-right: 1px solid var(--portal-border); }
+.stitch-sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 16px; border-bottom: 1px solid var(--portal-border); }
+.stitch-brand-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; background: var(--portal-primary); color: white; border-radius: 6px; font-size: 14px; font-weight: 500; }
+.stitch-brand-copy { flex: 1; min-width: 0; }
+.stitch-brand-copy strong { display: block; font-size: 14px; font-weight: 500; }
+.stitch-brand-copy small { display: block; font-size: 12px; color: var(--portal-muted); margin-top: 2px; }
+.stitch-collapse { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 6px; color: var(--portal-muted); font-size: 24px; }
+.stitch-collapse:hover { background: #f3f4f6; }
+.stitch-sidebar nav, .stitch-drawer nav { padding: 16px 12px; flex: 1; }
+.stitch-sidebar nav button, .stitch-drawer nav button { min-height: 44px; padding: 12px; border-radius: 6px; border-left: 2px solid transparent; font-size: 14px; font-weight: 400; color: var(--portal-muted); }
+.stitch-sidebar nav button[aria-current=page], .stitch-drawer nav button[aria-current=page] { background: var(--portal-primary-soft); color: #9b1120; border-left-color: var(--portal-primary); font-weight: 500; }
+.stitch-sidebar-foot { border-top: 1px solid var(--portal-border); padding: 20px 24px; font-size: 13px; color: var(--portal-muted); }
+.stitch-sidebar-foot small { display: block; font-size: 12px; margin-top: 4px; }
+.stitch-sidebar.is-collapsed { width: 72px; flex-basis: 72px; }
+.stitch-sidebar.is-collapsed .stitch-brand-copy, .stitch-sidebar.is-collapsed .stitch-brand-mark, .stitch-sidebar.is-collapsed nav button > span, .stitch-sidebar.is-collapsed .stitch-sidebar-foot { display: none; }
+.stitch-sidebar.is-collapsed .stitch-sidebar-brand { padding: 14px; }
+.stitch-sidebar.is-collapsed nav { padding: 16px 8px; }
+.stitch-sidebar.is-collapsed nav button { justify-content: center; padding: 12px; }
+.stitch-drawer { width: 280px; box-shadow: none; }
+.stitch-login { width: 100%; max-width: 420px; padding: 32px; border: 1px solid var(--portal-border); border-radius: 8px; background: white; }
+.stitch-login h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.35; font-weight: 500; letter-spacing: -.2px; }
+.stitch-login p { color: var(--portal-muted); font-size: 14px; line-height: 1.6; }
+.stitch-login form { display: flex; flex-direction: column; margin-top: 28px; }
+.stitch-login label { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+.stitch-login input { width: 100%; height: 44px; border: 1px solid var(--portal-border); border-radius: 6px; padding: 10px 12px; font-size: 14px; background: white; }
+.stitch-login input::placeholder { color: #6b7280; }
+.stitch-login input + label { margin-top: 20px; }
+.stitch-password { position: relative; }
+.stitch-password input { padding-right: 60px; }
+.stitch-password button { position: absolute; right: 4px; top: 0; height: 44px; width: 52px; font-size: 13px; color: var(--portal-muted); }
+.stitch-login form > button { margin-top: 24px; }
+.stitch-login-help { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--portal-border); font-size: 13px !important; }
+.admin-page-heading h1, .calm-dashboard .calm-heading h1, .employee-greeting h1 { color: var(--portal-text); font-size: 24px; font-weight: 500; line-height: 1.35; letter-spacing: -.2px; margin: 0; }
+.admin-page-heading p, .employee-greeting p { font-size: 14px; color: var(--portal-muted); margin-top: 8px; }
+.admin-page-heading { margin-bottom: 0; gap: 20px; }
+.calm-dashboard { gap: 32px; }
+.calm-dashboard .calm-heading { align-items: center; }
+.admin-panel, .admin-people-card, .employee-card, .upcoming-calendar { border-color: var(--portal-border); border-radius: 8px; box-shadow: none; background: white; }
+.admin-panel-title { padding: 20px; border-bottom: 1px solid var(--portal-border); }
+.admin-panel-title h2, .employee-card-heading h2, .upcoming-calendar h2 { font-size: 18px; font-weight: 500; letter-spacing: normal; color: var(--portal-text); }
+.stitch-app .admin-panel-title h2, .stitch-app .employee-card-heading h2 { font-size: 18px; font-weight: 500; }
+.stitch-app .admin-person strong { font-weight: 500; font-size: 14px; }
+.stitch-app .admin-person small { font-size: 12px; color: var(--portal-muted); }
+.admin-panel-title p, .upcoming-subtitle { font-size: 13px; color: var(--portal-muted); }
+.admin-button { min-height: 44px; font-size: 14px !important; font-weight: 500 !important; padding: 10px 16px; border-radius: 6px; box-shadow: none; border-color: var(--portal-border); white-space: normal; }
+.admin-link, .calm-dashboard .admin-link { font-size: 13px !important; font-weight: 500 !important; min-height: 44px; display: inline-flex; align-items: center; }
+.admin-button.primary { background: var(--portal-primary); border-color: var(--portal-primary); }
+.admin-button.primary:hover { background: #a71527; }
+.admin-workspace button:disabled { cursor: not-allowed; }
+.admin-table-scroll, .employee-table-scroll { max-height: none; overflow: visible; }
+.admin-table { white-space: normal; font-size: 14px; table-layout: auto; }
+.admin-table th { font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: normal; color: var(--portal-muted); background: #f3f4f6; padding: 14px 16px; }
+.admin-table td, .calm-dashboard .admin-table td { padding: 18px 16px; font-size: 14px; border-color: var(--portal-border); font-variant-numeric: tabular-nums; }
+.admin-person strong { font-size: 14px; font-weight: 500; }
+.admin-person small { font-size: 12px; color: var(--portal-muted); }
+.admin-avatar { background: #f3f4f6; color: var(--portal-muted); border: 0; box-shadow: none; border-radius: 6px; font-weight: 500; }
+.admin-badge { font-size: 12px; font-weight: 400; padding: 4px 8px; border-radius: 6px; white-space: normal; }
+.admin-empty, .employee-empty { color: var(--portal-muted); line-height: 1.6; }
+.admin-toolbar { padding: 16px 20px; }
+.admin-toolbar input, .admin-toolbar select { min-height: 44px; font-size: 14px; border-radius: 6px; }
+.admin-tabs button { min-height: 48px; font-size: 14px; font-weight: 500; }
+.admin-tabs button[aria-pressed=true] { font-weight: 500; }
+.stitch-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); background: white; border: 1px solid var(--portal-border); border-radius: 8px; overflow: hidden; }
+.stitch-summary button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 8px; padding: 20px; border-right: 1px solid var(--portal-border); }
+.stitch-summary button:last-child { border-right: 0; }
+.stitch-summary button:hover { background: #fafafb; }
+.stitch-summary span { font-size: 13px; color: var(--portal-muted); }
+.stitch-summary strong { font-size: 28px; line-height: 36px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.calm-layout { grid-template-columns: minmax(0,2fr) minmax(260px,1fr); gap: 24px; align-items: start; }
+.calm-team-column { display: flex; gap: 24px; }
+.calm-team-column > section { height: auto; min-height: 0; flex: none; }
+.calm-team-column .calm-requests { contain: none; overflow: visible; }
+.calm-team-panel .calm-team { contain: none; max-height: 300px; overflow-y: auto; }
+.calm-team-panel { min-height: 0; height: auto; }
+.calm-request { padding: 20px 0; }
+.calm-request p { font-size: 13px; color: var(--portal-muted); }
+.calm-request p small { color: var(--portal-muted); font-size: 12px; }
+.calm-request .admin-button { min-height: 44px; }
+.calm-team small, .calm-panel-footer { color: var(--portal-muted); }
+.calm-dashboard .admin-chart-track span { background: var(--portal-primary); }
+.calm-dashboard .upcoming-calendar { padding: 24px; }
+.calm-dashboard .upcoming-event-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+.employee-home { gap: 24px; }
+.employee-greeting { padding: 0; }
+.employee-today { border-color: var(--portal-border); }
+.employee-card-heading { padding: 20px; }
+.employee-attendance-values { padding: 24px; }
+.employee-attendance-values strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.employee-stats { gap: 0; border: 1px solid var(--portal-border); border-radius: 8px; overflow: hidden; background: white; }
+.employee-stats .employee-stat { border: 0; border-right: 1px solid var(--portal-border); border-radius: 0; padding: 20px; }
+.employee-stats .employee-stat:last-child { border-right: 0; }
+.employee-stat-icon { display: none; }
+.employee-stat strong { font-size: 28px; font-weight: 500; }
+.employee-stat span { font-size: 13px; color: var(--portal-muted); }
+.employee-columns { grid-template-columns: minmax(0,1.6fr) minmax(280px,1fr); gap: 24px; }
+.employee-card table th { text-transform: none; letter-spacing: normal; font-size: 13px; color: var(--portal-muted); }
+.employee-card table td { font-size: 14px; padding: 16px; }
+.employee-quick-actions { flex-wrap: wrap; }
+.stitch-row-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+.stitch-review summary { list-style: none; cursor: pointer; }
+.stitch-review summary::-webkit-details-marker { display: none; }
+.stitch-review-actions { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.stitch-nav-group { padding: 12px 12px 6px; font-size: 12px; color: var(--portal-muted); }
+.stitch-sidebar.is-collapsed .stitch-nav-group { display: none; }
+.stitch-recent-requests ul { padding: 0; margin: 0; list-style: none; }
+.stitch-recent-requests li { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px; border-bottom: 1px solid var(--portal-border); }
+.stitch-request-title { text-align: left; font-size: 14px; font-weight: 500; min-height: 44px; }
+.stitch-request-title:hover { color: var(--portal-primary); text-decoration: underline; }
+.stitch-recent-requests li p { font-size: 13px; color: var(--portal-muted); }
+.stitch-week-calendar { display: block; }
+.stitch-app .admin-page-heading h1 { font-weight: 500; }
+.record-mobile-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.record-mobile-status { flex-shrink: 0; max-width: 40%; font-size: 12px; }
+.record-mobile-sort { display: flex; align-items: center; gap: 12px; padding: 0 16px 16px; font-size: 13px; color: var(--portal-muted); }
+.record-mobile-sort select { min-height: 44px; border: 1px solid var(--portal-border); border-radius: 6px; background: white; padding: 8px; flex: 1; min-width: 0; width: 100%; }
+/* Override legacy workspace rules so the exported tokens are the rendered ones. */
+.stitch-app .admin-workspace .admin-button { min-height: 44px; font-size: 14px !important; font-weight: 500 !important; box-shadow: none; }
+.stitch-app .admin-workspace .admin-button.primary { background: var(--portal-primary); border-color: var(--portal-primary); }
+.stitch-app .admin-workspace .admin-button.primary:hover:not(:disabled) { background: #a71527; border-color: #a71527; }
+.stitch-app .admin-workspace .admin-link { min-height: 44px; }
+.stitch-app .admin-workspace .admin-badge { border-radius: 6px; font-weight: 400; }
+.stitch-app .admin-workspace input:not([type=checkbox]):not([type=radio]), .stitch-app .admin-workspace select, .stitch-app .admin-workspace textarea { min-height: 44px; font-size: 14px; }
+.stitch-filters { border-bottom: 1px solid var(--portal-border); }
+.stitch-filters > summary { cursor: pointer; padding: 16px 20px; font-size: 14px; color: var(--portal-muted); }
+.record-mobile { display: none; }
+.record-table > div:last-child { font-size: 13px; color: var(--portal-muted); }
+@media (min-width:1024px) { [data-mobile-menu=true] { display: none; } }
+@media (max-width:1200px) { .calm-layout, .employee-columns { grid-template-columns: 1fr; } .calm-team-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: none; } }
+@media (max-width:1023px) { .stitch-sidebar { display: none; } .stitch-content { padding: 24px; } }
+@media (max-width:640px) {
+  .workspace-topbar nav { padding: 8px 12px; }
+  .workspace-topbar nav p:first-child { font-size: 15px; }
+  .stitch-content { padding: 24px 16px; }
+  .stitch-login { padding: 24px; }
+  .stitch-app > main > .p-5 { padding: 24px 16px; }
+  .admin-page-heading { flex-direction: column; align-items: stretch; gap: 16px; }
+  .calm-dashboard .calm-heading { align-items: stretch; }
+  .admin-page-heading h1, .calm-dashboard .calm-heading h1, .employee-greeting h1 { font-size: 22px; }
+  .calm-dashboard { gap: 24px; }
+  .stitch-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .stitch-summary button { padding: 16px; }
+  .stitch-summary button:nth-child(2) { border-right: 0; }
+  .stitch-summary button:nth-child(-n+2) { border-bottom: 1px solid var(--portal-border); }
+  .stitch-summary strong { font-size: 26px; }
+  .calm-team-column { display: flex; }
+  .calm-dashboard .upcoming-event-list { grid-template-columns: 1fr; }
+  .admin-panel-title, .calm-dashboard .admin-panel-title, .employee-card-heading { padding: 16px; flex-wrap: wrap; }
+  .admin-panel-title h2, .employee-card-heading h2 { font-size: 17px; }
+  .admin-toolbar { padding: 16px; }
+  .admin-toolbar input[type=search] { min-width: 0; width: 100%; flex-basis: 100%; }
+  .admin-toolbar input[type=date] { width: 100%; }
+  .stitch-attendance .admin-tabs { padding: 0 8px; gap: 0; overflow: visible; }
+  .stitch-attendance .admin-tabs button { flex: 1; min-width: 0; white-space: normal; font-size: 13px; padding: 12px 8px; }
+  .stitch-attendance .admin-tabs .admin-badge { padding: 2px 4px; }
+  .stitch-recent-requests li { padding: 16px; }
+  .employee-calendar-layout .employee-week { display: grid; grid-template-columns: 1fr; min-width: 0; }
+  .record-desktop { display: none; }
+  .record-mobile { display: block; }
+  .record-mobile-row { padding: 20px 16px; border-top: 1px solid var(--portal-border); }
+  .record-mobile-title { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  .record-mobile-row dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 16px 0; }
+  .record-mobile-row dt, .record-mobile-details > div > span { font-size: 12px; color: var(--portal-muted); display: block; margin-bottom: 6px; }
+  .record-mobile-row dd { font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .record-mobile-row summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--portal-primary); font-size: 14px; }
+  .record-mobile-details { display: grid; gap: 16px; padding-top: 12px; }
+  .record-mobile-details .flex { flex-wrap: wrap; }
+  .record-table > div:last-child { padding: 16px; }
+  .record-table > div:last-child nav { gap: 8px; width: 100%; justify-content: space-between; }
+  .record-table > div:last-child .admin-button { padding: 8px 10px; }
+  .employee-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .employee-stats .employee-stat { padding: 16px; border-bottom: 1px solid var(--portal-border); }
+  .employee-stats .employee-stat:nth-child(2n) { border-right: 0; }
+  .employee-stats .employee-stat:nth-child(n+3) { border-bottom: 0; }
+  .employee-attendance-values { padding: 16px; gap: 20px; }
+  .employee-attendance-action .admin-button { width: 100%; }
+  .calm-request p { padding-left: 0; }
+  .calm-review-links { padding: 8px 16px; }
+  .stitch-row-actions { width: 100%; }
+}
+@media (prefers-reduced-motion:reduce) { .stitch-sidebar, .stitch-drawer { scroll-behavior: auto; } }
+@media print { .stitch-sidebar { display: none; } .stitch-content { padding: 0; } .record-desktop { display: block; } .record-mobile { display: none; } }

@@ -27,8 +27,8 @@ export default function ManagerLayout({ user }) {
   const addEmployee = () => setCreateMode(true);
 
   const navigation = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
-    { id: 'pending-attendance', label: 'Attendance approvals', icon: 'clock' },
+    { id: 'dashboard', label: 'Overview', icon: 'dashboard' },
+    { id: 'pending-attendance', label: 'Attendance', icon: 'clock' },
     { id: 'pending-leaves', label: 'Leave requests', icon: 'check' },
     { id: 'schedule', label: 'Calendar', icon: 'calendar' },
     { id: 'employees', label: 'People directory', icon: 'people' },
@@ -44,18 +44,20 @@ export default function ManagerLayout({ user }) {
       
       <WorkspaceNavigation isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} title="Administration">
         <nav aria-label="Administration" className="flex min-h-0 flex-col gap-1 overflow-y-auto px-4 py-3">
-          {navigation.map(item => <button type="button" key={item.id}
+          {navigation.map((item,index) => <React.Fragment key={item.id}>{index === 0 && <span className="stitch-nav-group">Workforce</span>}{item.id === 'report' && <span className="stitch-nav-group">Organization</span>}<button type="button"
             aria-current={activeTab === item.id ? 'page' : undefined}
+            title={item.label}
+            aria-label={item.label}
             onClick={() => navigate(item.id)}
             className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium transition-colors ${activeTab === item.id ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
             <Icon name={item.icon}/><span>{item.label}</span>
-          </button>)}
+          </button></React.Fragment>)}
         </nav>
       </WorkspaceNavigation>
 
       {createMode && <AddEmployeeDialog onClose={() => setCreateMode(false)} onCreated={() => window.dispatchEvent(new Event('peopleUpdated'))} />}
       {/* Main Content Area */}
-      <div className="flex-grow p-4 sm:p-8 bg-[#f7f7f8] print:p-0 print:bg-white flex justify-center w-full min-w-0">
+      <div className="stitch-content flex-grow p-4 sm:p-8 bg-[#f7f7f8] print:p-0 print:bg-white flex justify-center w-full min-w-0">
         {activeTab === 'recommendations' && <Documents admin />}
         {activeTab === 'dashboard' && <ManagerDashboard setActiveTab={navigatePage} navigate={navigate} createMode={createMode} onCreateMode={setCreateMode} onSelectEmployee={openEmployee} />}
         {activeTab === 'pending-attendance' && <PendingAttendance key={approvalFilter} initialFilter={approvalFilter} />}

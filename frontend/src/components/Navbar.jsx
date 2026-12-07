@@ -126,15 +126,15 @@ export default function Navbar({ user, onLogout }) {
     <header className="workspace-topbar sticky top-0 z-50 border-b border-zinc-200 bg-white/95 shadow-[0_3px_20px_rgba(0,0,0,0.035)] backdrop-blur-xl print:hidden">
       <nav aria-label="Top navigation" className="mx-auto flex min-h-[64px] w-full min-w-0 items-center justify-between gap-1.5 px-2 sm:gap-3 sm:px-7 lg:px-10">
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
-          {user && <button type="button" aria-label="Toggle navigation menu" aria-controls="workspace-navigation" aria-expanded={adminMenuOpen} onClick={() => window.dispatchEvent(new Event('toggleMobileMenu'))} className={`shrink-0 rounded-xl border border-zinc-200 p-2.5 text-zinc-800 transition hover:border-red-200 hover:bg-red-50`}>
+          {user && <button type="button" data-mobile-menu="true" aria-label="Toggle navigation menu" aria-controls="workspace-navigation" aria-expanded={adminMenuOpen} onClick={() => window.dispatchEvent(new Event('toggleMobileMenu'))} className={`shrink-0 rounded-xl border border-zinc-200 p-2.5 text-zinc-800 transition hover:border-red-200 hover:bg-red-50`}>
             <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>}
           <a href={user ? `#/${user.role === 'manager' ? 'manager' : 'employee'}/dashboard` : '#'} aria-label="Go to dashboard" className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-red-100 bg-white p-1 shadow-sm sm:h-11 sm:w-11">
             <img src="/images/logo.png" alt="MyOnesmarterPortal logo" className="h-full w-full object-contain" onError={e => { e.currentTarget.style.display = 'none'; }} />
           </a>
           <a href={user ? `#/${user.role === 'manager' ? 'manager' : 'employee'}/dashboard` : '#'} aria-label="Go to dashboard" className="min-w-0">
-            <p className="truncate text-sm font-extrabold sm:text-lg leading-tight tracking-[-.045em] text-zinc-950 sm:text-xl">My<span className="text-[#c7192d]">OneSmarter</span></p>
-            <p className="hidden sm:block mt-0.5 text-[9px] font-bold uppercase tracking-[.22em] text-zinc-500 sm:text-[10px]">Company workspace</p>
+            <p className="truncate text-sm font-medium sm:text-lg leading-tight tracking-[-.045em] text-zinc-950 sm:text-xl">My<span className="text-[#c7192d]">OneSmarter</span></p>
+            <p className="hidden sm:block mt-0.5 text-[9px] font-bold uppercase tracking-[.22em] text-zinc-500 sm:text-[10px]">Employee portal</p>
           </a>
         </div>
         {user ? <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
@@ -177,7 +177,7 @@ export default function Navbar({ user, onLogout }) {
           <div className="hidden text-right sm:block"><p className="text-sm font-bold text-zinc-900">{personName(profile || user)}</p><p className="max-w-[220px] break-words text-[10px] font-semibold uppercase tracking-widest text-red-600">{user.role === 'manager' ? 'Administrator' : profile?.designation?.trim() || (user.role === 'intern' ? 'Intern' : user.role === 'employee' ? 'Employee' : 'Team member')}</p></div>
           <span className="hidden sm:inline-flex"><Avatar person={{...profile,username:user.username}} /></span>
           <button type="button" onClick={onLogout} className="rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-bold text-zinc-800 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 sm:px-5">Sign out</button>
-        </div> : <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-zinc-600"><span className="h-2 w-2 rounded-full bg-[#c7192d]"/>Secure portal</div>}
+        </div> : <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-zinc-600"><span className="h-2 w-2 rounded-full bg-[#c7192d]"/>Internal portal</div>}
       </nav>
     </header>
   );

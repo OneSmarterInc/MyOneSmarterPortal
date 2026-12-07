@@ -1,63 +1,36 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './AdminNavigation.css';
 
 export default function WorkspaceNavigation({ isSidebarOpen, setIsSidebarOpen, title, children }) {
   const menuRef = useRef(null);
-  const scrollLock = useRef(null);
-  const unlockPage = () => {
-    if (!scrollLock.current) return;
-    document.body.style.overflow = scrollLock.current.overflow;
-    document.body.style.paddingRight = scrollLock.current.paddingRight;
-    scrollLock.current = null;
-  };
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const toggle = () => setIsSidebarOpen(value => !value);
+    window.addEventListener('toggleMobileMenu', toggle);
+    return () => window.removeEventListener('toggleMobileMenu', toggle);
+  }, [setIsSidebarOpen]);
   useEffect(() => {
     const menu = menuRef.current;
     window.dispatchEvent(new CustomEvent('adminMenuState', { detail: isSidebarOpen }));
-    if (!menu.open && !isSidebarOpen) return;
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260;
-    if (isSidebarOpen) {
-      if (!scrollLock.current) {
-        const scrollbar = window.innerWidth - document.documentElement.clientWidth;
-        scrollLock.current = { overflow: document.body.style.overflow, paddingRight: document.body.style.paddingRight };
-        const padding = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
-        document.body.style.paddingRight = `${padding + scrollbar}px`;
-        document.body.style.overflow = 'hidden';
-      }
-      if (!menu.open) menu.showModal();
-    }
-    menu.dataset.motion = isSidebarOpen ? 'opening' : 'closing';
-    const animation = menu.animate(
-      isSidebarOpen ? [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }]
-        : [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }],
-      { duration, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' }
-    );
-    let cancelled = false;
-    animation.finished.then(() => {
-      if (cancelled || isSidebarOpen) return;
-      menu.close();
-      unlockPage();
-    }).catch(() => {});
-    return () => { cancelled = true; animation.cancel(); };
-  }, [isSidebarOpen]);
-
-  useEffect(() => () => { unlockPage(); }, []);
-
-  useEffect(() => {
-    const toggleMenu = () => setIsSidebarOpen(prev => !prev);
-    window.addEventListener('toggleMobileMenu', toggleMenu);
-    return () => window.removeEventListener('toggleMobileMenu', toggleMenu);
-  }, []);
-
-
-  return <dialog ref={menuRef} id="workspace-navigation" className="admin-sidebar admin-navigation print:hidden"
-    aria-label={title}
-    onCancel={event => { event.preventDefault(); setIsSidebarOpen(false); }}
-    onClick={event => {
-      if (event.target !== event.currentTarget) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setIsSidebarOpen(false);
-    }}>
-    <div className="p-5 border-b border-slate-100 shrink-0"><span className="text-xs font-bold uppercase tracking-widest text-zinc-700">{title}</span></div>
-    {children}
-  </dialog>;
+    if (!isSidebarOpen) { if (menu.open) menu.close(); return; }
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menu.showModal();
+    const breakpoint = window.matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = () => { if (breakpoint.matches) setIsSidebarOpen(false); };
+    breakpoint.addEventListener('change', closeOnDesktop);
+    return () => { document.body.style.overflow = previous; if (menu.open) menu.close(); breakpoint.removeEventListener('change', closeOnDesktop); };
+  }, [isSidebarOpen, setIsSidebarOpen]);
+  const brand = <><span className="stitch-brand-mark">OS</span><span className="stitch-brand-copy"><strong>OneSmarter</strong><small>{title}</small></span></>;
+  return <>
+    <aside className={'stitch-sidebar' + (collapsed ? ' is-collapsed' : '')} aria-label={title}>
+      <div className="stitch-sidebar-brand">{brand}<button className="stitch-collapse" type="button" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+      {children}
+      <div className="stitch-sidebar-foot">OneSmarter Inc.<small>Employee management portal</small></div>
+    </aside>
+    <dialog ref={menuRef} id="workspace-navigation" className="admin-navigation stitch-drawer" aria-label={title} onCancel={e => { e.preventDefault(); setIsSidebarOpen(false); }} onClick={e => { if(e.target === e.currentTarget) { const r=e.currentTarget.getBoundingClientRect(); if(e.clientX > r.right || e.clientX < r.left) setIsSidebarOpen(false); } }}>
+      <div className="stitch-sidebar-brand">{brand}<button type="button" className="stitch-collapse" aria-label="Close navigation" onClick={() => setIsSidebarOpen(false)}>×</button></div>
+      {children}
+    </dialog>
+  </>;
 }

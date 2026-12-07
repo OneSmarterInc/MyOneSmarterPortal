@@ -33,7 +33,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f7f8] text-zinc-900 flex flex-col justify-between font-sans">
+    <div className="stitch-app min-h-screen bg-[#f7f7f8] text-zinc-900 flex flex-col justify-between font-sans">
       <Navbar user={user} onLogout={handleLogout} />
 
       <main className="flex-grow flex w-full">

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T11:55:53.459751+00:00",
+  "title": "Design System: MyOneSmarterPortal",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "shared-surface",
+        "value": "none",
+        "purpose": "Shared panels, topbar, summary surfaces, and Stitch drawer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Inherited global reduced-motion duration; shared stylesheet introduces no new animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dashboard-stack",
+        "value": "1200px"
+      },
+      {
+        "name": "desktop-navigation",
+        "value": "1024px"
+      },
+      {
+        "name": "mobile-records",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary button from the shared portal visual layer.",
+      "html": "<button class=\"ds-button-primary\">Save changes</button>",
+      "css": ".ds-button-primary {font-family:Inter,\"Segoe UI\",system-ui,sans-serif;min-height:44px;padding:10px 16px;border:1px solid var(--portal-border,#e5e7eb);border-radius:6px;background:var(--portal-primary,#c7192d);color:#fff;font-size:14px;font-weight:500;cursor:pointer} .ds-button-primary:hover {background:#a71527} .ds-button-primary:focus-visible {outline:3px solid #e45160;outline-offset:2px} .ds-button-primary:active {box-shadow:inset 0 1px 2px #0002}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary button from the shared portal visual layer.",
+      "html": "<button class=\"ds-button-secondary\">Cancel</button>",
+      "css": ".ds-button-secondary {font-family:Inter,\"Segoe UI\",system-ui,sans-serif;min-height:44px;padding:10px 16px;border:1px solid var(--portal-border,#e5e7eb);border-radius:6px;background:var(--portal-surface,#fff);color:var(--portal-muted,#4b5563);font-size:14px;font-weight:500;cursor:pointer} .ds-button-secondary:hover {background:#f8f8fa} .ds-button-secondary:focus-visible {outline:3px solid #e45160;outline-offset:2px} .ds-button-secondary:active {box-shadow:inset 0 1px 2px #0002}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field from the shared portal visual layer.",
+      "html": "<label class=\"ds-field\">Employee name<input placeholder=\"Enter name\" /></label>",
+      "css": ".ds-field {font-family:Inter,\"Segoe UI\",system-ui,sans-serif;display:grid;gap:8px;font-size:13px;font-weight:500;color:var(--portal-text,#1f2937)} .ds-field input {font-family:Inter,\"Segoe UI\",system-ui,sans-serif;height:44px;padding:10px 12px;border:1px solid var(--portal-border,#e5e7eb);border-radius:6px;background:var(--portal-surface,#fff);font-size:14px} .ds-field input:hover {border-color:#6b7280} .ds-field input:focus-visible {outline:3px solid #e45160;outline-offset:2px}"
+    },
+    {
+      "name": "Active navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Active navigation from the shared portal visual layer.",
+      "html": "<button class=\"ds-nav\" aria-current=\"page\">Attendance</button>",
+      "css": ".ds-nav {font-family:Inter,\"Segoe UI\",system-ui,sans-serif;min-height:44px;padding:12px;border:0;border-left:2px solid var(--portal-primary,#c7192d);border-radius:6px;background:var(--portal-primary-soft,#fdf2f3);color:#9b1120;font-size:14px;font-weight:500;text-align:left;cursor:pointer} .ds-nav:hover {text-decoration:underline} .ds-nav:focus-visible {outline:3px solid #e45160;outline-offset:2px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Panel from the shared portal visual layer.",
+      "html": "<section class=\"ds-card\"><h2>Attendance</h2><p>Your daily attendance records.</p></section>",
+      "css": ".ds-card {font-family:Inter,\"Segoe UI\",system-ui,sans-serif;padding:20px;border:1px solid var(--portal-border,#e5e7eb);border-radius:8px;background:var(--portal-surface,#fff);color:var(--portal-text,#1f2937)} .ds-card h2 {margin:0;font-size:18px;font-weight:500} .ds-card p {font-size:13px;color:var(--portal-muted,#4b5563)}"
+    },
+    {
+      "name": "Status tag",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Status tag from the shared portal visual layer.",
+      "html": "<span class=\"ds-badge\">Pending</span>",
+      "css": ".ds-badge {font-family:Inter,\"Segoe UI\",system-ui,sans-serif;display:inline-flex;padding:4px 8px;border-radius:6px;background:#f2f3f6;color:#616672;font-size:12px;font-weight:400}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Refined Corporate Minimalism",
+    "overview": "A calm operational workspace uses white surfaces, charcoal text, and restrained red accents to make employee records and decisions easy to scan. Borders and whitespace organize content without decorative weight.",
+    "keyCharacteristics": [
+      "White workspace surfaces and a subtle gray canvas.",
+      "Restrained red branding and active states.",
+      "Medium-weight headings and readable operational records.",
+      "Responsive navigation and expandable mobile records."
+    ],
+    "rules": [],
+    "dos": [
+      "Do preserve the shared page spacing and clear hierarchy.",
+      "Do use red for primary actions, active navigation, and brand identity.",
+      "Do retain keyboard focus, accessible control names, and reduced-motion support.",
+      "Do preserve record actions and text status labels on mobile."
+    ],
+    "donts": [
+      "Don't introduce gradients, heavy shadows, oversized icons, or uppercase section labels into the shared shell.",
+      "Don't squeeze wide desktop tables into mobile layouts.",
+      "Don't imply that static export data, dark mode, or IBM Plex Mono are implemented features."
+    ]
+  }
+}

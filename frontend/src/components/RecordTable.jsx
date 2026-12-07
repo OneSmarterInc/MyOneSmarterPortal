@@ -30,6 +30,9 @@ export default function RecordTable({ children, label = 'Records', searchable = 
   const setPage = number => setPagination({ number, signature });
   const head = sections.find(child => isValidElement(child) && child.type === 'thead');
   const headers = Children.toArray(Children.toArray(head?.props.children)[0]?.props.children);
+  const statusIndex = headers.findIndex(header => /^status$/i.test(textOf(header).trim()));
+  const timeIndices = headers.map((header, index) => /^check-(in|out)$/i.test(textOf(header).trim()) ? index : -1).filter(index => index >= 0);
+  const mobileIndices = timeIndices.length === 2 ? timeIndices : headers.map((_, index) => index).filter(index => index > 0 && index !== statusIndex).slice(0, 2);
   const searchableCells = row => Children.toArray(row.props.children).filter((cell, index) => !headers[index]?.props?.['data-nosort'] && !/^(actions?|decision|select)/i.test(textOf(headers[index]).trim()));
   const visible = dataRows.filter(row => textOf(searchableCells(row)).toLowerCase().includes(query.trim().toLowerCase()));
   if (sort.column != null) visible.sort((a, b) => {
@@ -58,7 +61,18 @@ export default function RecordTable({ children, label = 'Records', searchable = 
       {searchable && <input type="search" aria-label={`Search ${label}`} placeholder={`Search ${label.toLowerCase()}…`} value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} />}
       <label htmlFor={id} className="inline-flex items-center gap-2 text-sm text-slate-600">Rows per page<select id={id} aria-label={`${label} rows per page`} className="border border-slate-300 rounded-lg p-2" value={size} onChange={e => { const value = Number(e.target.value); setSize(value); setPage(1); try { localStorage.setItem('record-page-size', String(value)); } catch {} }}>{[5, 10, 20, 25, 50].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
     </div>
-    <div className="overflow-x-auto">{cloneElement(table, {}, renderSections)}</div>
+    <div className="record-desktop overflow-x-auto">{cloneElement(table, {}, renderSections)}</div>
+    <div className="record-mobile">
+      <label className="record-mobile-sort">Sort by<select aria-label={`Sort ${label}`} value={sort.column == null ? '' : `${sort.column}:${sort.direction}`} onChange={e => { const [column, direction] = e.target.value.split(':'); setSort({ column: column === '' ? null : Number(column), direction: direction || 'asc' }); setPage(1); }}><option value="">Default order</option>{headers.flatMap((header,index) => /^(actions?|decision|select)/i.test(textOf(header).trim()) || header.props['data-nosort'] ? [] : ['asc','desc'].map(direction => <option key={`${index}:${direction}`} value={`${index}:${direction}`}>{textOf(header)} · {direction === 'asc' ? 'ascending' : 'descending'}</option>))}</select></label>
+      {pageRows.length ? pageRows.map(row => {
+        const cells = Children.toArray(row.props.children);
+        return <article className="record-mobile-row" key={row.key}>
+          <div className="record-mobile-heading"><div className="record-mobile-title">{cells[0]?.props.children}</div>{statusIndex >= 0 && <span className="record-mobile-status">{cells[statusIndex]?.props.children}</span>}</div>
+          <dl>{mobileIndices.map(index => <div key={index}><dt>{textOf(headers[index])}</dt><dd>{cells[index]?.props.children}</dd></div>)}</dl>
+          <details><summary>View details</summary><div className="record-mobile-details">{cells.map((cell,index) => index === 0 || mobileIndices.includes(index) ? null : <div key={index}><span>{textOf(headers[index])}</span><div>{cell.props.children}</div></div>)}</div></details>
+        </article>;
+      }) : <p className="admin-empty">{rows.length && !dataRows.length ? textOf(rows) : 'No records match your filters.'}</p>}
+    </div>
     <div className="flex flex-wrap justify-between items-center gap-3 p-4 border-t border-slate-200 text-sm">
       <span role="status">Showing {visible.length ? offset + 1 : 0}–{Math.min(offset + size, visible.length)} of {visible.length}</span>
       <nav aria-label={`${label} pagination`} className="flex flex-wrap items-center gap-3"><button type="button" className="admin-button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>Page {currentPage} of {pages}</span><button type="button" className="admin-button" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Next</button></nav>
