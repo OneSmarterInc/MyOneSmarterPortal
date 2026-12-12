@@ -8,18 +8,42 @@ export default function SentNotifications() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
     setData(null);
     setError('');
-    sentNotifications(page).then(response => {
-      if (active) setData(response.data);
-    }).catch(() => {
-      if (active) setError('Could not load sent notifications.');
-    });
-    return () => { active = false; };
+    setWaiting(false);
+    let timer;
+    let attempts = 0;
+    async function load() {
+      try {
+        const response = await sentNotifications(page);
+        if (active) setData(response.data);
+      } catch (err) {
+        if (!active) return;
+        const status = err.response?.status;
+        if (status === 404 && page > 1) {
+          setPage(1);
+          return;
+        }
+        if ([404, 502, 503, 504].includes(status) && attempts < 24) {
+          attempts += 1;
+          setWaiting(true);
+          timer = window.setTimeout(load, 10000);
+          return;
+        }
+        setError(status === 403 ? 'Manager access is required to view sent notifications.'
+          : 'Could not load sent notifications.');
+      }
+    }
+    load();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [page, reload]);
 
   async function recall(item) {
@@ -39,7 +63,7 @@ export default function SentNotifications() {
 
   return <section className="admin-panel" aria-label="Sent notifications">
     {error && <div className="admin-error" role="alert">{error} <button className="admin-link" onClick={() => setReload(n => n + 1)}>Refresh</button></div>}
-    {!data && !error && <p role="status" className="p-5">Loading sent notifications…</p>}
+    {!data && !error && <p role="status" className="p-5">{waiting ? 'Sent history is temporarily unavailable. Retrying automatically…' : 'Loading sent notifications…'}</p>}
     {data?.count === 0 && <p className="p-5">No notifications sent yet.</p>}
     <div className="divide-y divide-slate-200">
       {data?.results.map(item => <article key={item.id} className="p-5 sm:p-6 space-y-3 [overflow-wrap:anywhere]">
