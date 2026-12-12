@@ -4,6 +4,14 @@ from django.utils import timezone
 from attendance.models import PushDelivery, PushDevice
 
 
+def preview(message):
+    # Leave space for the title and Android options within Firebase's 4 KB limit.
+    encoded = message.encode('utf-8')
+    if len(encoded) <= 2800:
+        return message
+    return encoded[:2797].decode('utf-8', errors='ignore') + '…'
+
+
 def deliver(messaging, report=None):
     # Single worker enforced with flock. Recheck ownership after logout, recall or account switch.
     due = PushDelivery.objects.filter(retry_at__lte=timezone.now()).order_by('pk')
@@ -20,10 +28,9 @@ def deliver(messaging, report=None):
             job.delete()
             continue
         try:
-            # A generic lock-screen alert avoids leaking personnel details or recalled text.
             messaging.send(messaging.Message(
                 token=device.token,
-                notification=messaging.Notification(title='MyOneSmarter', body='You have a new portal notification.'),
+                notification=messaging.Notification(title=note.title, body=preview(note.message)),
                 data={'notification_id': str(note.pk)},
                 android=messaging.AndroidConfig(priority='high', ttl=timedelta(hours=1),
                     notification=messaging.AndroidNotification(channel_id='portal', sound='default', tag=str(note.pk)))))

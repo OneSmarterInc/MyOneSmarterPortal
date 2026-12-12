@@ -75,7 +75,7 @@ def deliver(project_id, key, title, body, user_id):
                     continue
                 batch.append(messaging.Message(
                     token=device.token, data={"id": key, "user_id": str(device.user_id)},
-                    notification=messaging.Notification(title="MyOneSmarter", body="You have a calendar update."),
+                    notification=messaging.Notification(title=title[:160], body=body[:440]),
                     android=messaging.AndroidConfig(priority="high", notification=messaging.AndroidNotification(channel_id="portal"))))
                 if len(batch) == 100:
                     send_batch(messaging, project_id, batch)
