@@ -4,7 +4,7 @@ from django.utils import timezone
 from attendance.models import PushDelivery, PushDevice
 
 
-def deliver(messaging):
+def deliver(messaging, report=None):
     # Single worker enforced with flock. Recheck ownership after logout, recall or account switch.
     due = PushDelivery.objects.filter(retry_at__lte=timezone.now()).order_by('pk')
     for pk in list(due.values_list('pk', flat=True)[:500]):
@@ -12,9 +12,11 @@ def deliver(messaging):
         if not job:
             continue
         device, note = job.device, job.notification
-        if (device.user_id != note.user_id or not device.user.is_active or note.read_at
+        if (device.user_id != note.user_id or not device.user.is_active
                 or device.access_version != device.user.profile.access_version
                 or timezone.now() - note.created_at > timedelta(hours=24)):
+            if report:
+                report(f'Push {pk}: skipped stale or inactive registration')
             job.delete()
             continue
         try:
@@ -26,6 +28,8 @@ def deliver(messaging):
                 android=messaging.AndroidConfig(priority='high', ttl=timedelta(hours=1),
                     notification=messaging.AndroidNotification(channel_id='portal', sound='default', tag=str(note.pk)))))
         except messaging.UnregisteredError:
+            if report:
+                report(f'Push {pk}: unregistered device')
             PushDevice.objects.filter(pk=device.pk, token=device.token, user_id=note.user_id).delete()
         except Exception as exc:
             import logging
@@ -34,6 +38,9 @@ def deliver(messaging):
                 PushDelivery.objects.filter(pk=pk).update(attempts=job.attempts + 1,
                     retry_at=timezone.now() + timedelta(minutes=2 ** job.attempts))
                 continue
+        else:
+            if report:
+                report(f'Push {pk}: accepted by Firebase')
         job.delete()
 
 
@@ -46,4 +53,4 @@ class Command(BaseCommand):
         import firebase_admin
         from firebase_admin import messaging
         firebase_admin.initialize_app(options={'projectId': 'myonesmarterportal', 'httpTimeout': 10})
-        deliver(messaging)
+        deliver(messaging, self.stdout.write)
