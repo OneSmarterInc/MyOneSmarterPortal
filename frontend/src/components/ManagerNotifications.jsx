@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { notificationRecipients, sendNotification } from '../services/api';
 
+import SentNotifications from './SentNotifications';
+
 const presets = [
   'Please come to the lab as soon as possible.',
   'Please join the team meeting now.',
@@ -9,6 +11,7 @@ const presets = [
 ];
 
 export default function ManagerNotifications() {
+  const [history, setHistory] = useState(false);
   const [people, setPeople] = useState(null);
   const [group, setGroup] = useState('selected');
   const [selected, setSelected] = useState([]);
@@ -57,6 +60,11 @@ export default function ManagerNotifications() {
     <header className="admin-page-heading"><div><h1>Notifications</h1>
       <p>Send a message to the notification bell in the employee portal.</p>
     </div></header>
+    <div className="admin-tabs">
+      <button aria-pressed={!history} onClick={() => setHistory(false)}>Compose</button>
+      <button aria-pressed={history} disabled={busy} onClick={() => setHistory(true)}>Sent history</button>
+    </div>
+    {history ? <SentNotifications /> : <>
     {receipt && <p role="status" className="admin-notice">{receipt}</p>}
     {!people ? <p role="status">{error || 'Loading recipients…'}</p> :
       <form className="admin-panel" onSubmit={submit} onChange={() => setReceipt('')}>
@@ -99,6 +107,6 @@ export default function ManagerNotifications() {
             <button type="submit" className="admin-button primary" disabled={busy || !ids.length || !message.trim()}>{busy ? 'Sending…' : 'Send notification'}</button>
           </div>
         </fieldset>
-      </form>}
+      </form>}</> }
   </div>;
 }

@@ -81,11 +81,11 @@ export default function Navbar({ user, onLogout }) {
       } finally { loading = false; }
     };
     refresh();
-    const interval = window.setInterval(refresh, 30000);
+    const interval = window.setInterval(refresh, notificationsOpen ? 5000 : 30000);
     window.addEventListener('focus', refresh);
     window.addEventListener('notificationsRead', refresh);
     return () => { active = false; window.clearInterval(interval); window.removeEventListener('focus', refresh); window.removeEventListener('notificationsRead', refresh); };
-  }, [user?.user_id, user?.role, user?.letter_token]);
+  }, [user?.user_id, user?.role, user?.letter_token, notificationsOpen]);
   const markDecisionRead = async item => {
     if (item.read_at || reading) return;
     setReading(true);

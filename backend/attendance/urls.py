@@ -38,6 +38,8 @@ urlpatterns = [
     path('attendance/punch/', attendance_clock.punch),
     path('attendance/<int:pk>/times/', attendance_clock.edit_times),
     path('notifications/', notifications.inbox),
+    path('notifications/history/', notifications.history),
+    path('notifications/history/<int:pk>/recall/', notifications.recall),
     path('notifications/compose/', notifications.compose),
     path('my-policies/', policy_documents, name='my_policies'),
     path('recommendations/', recommendations.requests),

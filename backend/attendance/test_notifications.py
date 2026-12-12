@@ -104,3 +104,43 @@ class NotificationTests(TestCase):
             result = self.client.post('/notifications/compose/', {'recipients': ids, 'message': message}, format='json')
             self.assertEqual(result.status_code, 400)
         self.assertFalse(Notification.objects.exists())
+
+    def test_recall_only_removes_selected_send_and_keeps_private_history(self):
+        self.other.profile.role = 'intern'
+        self.other.profile.save()
+        self.client.force_authenticate(self.manager)
+        payload = {'recipients': [self.user.pk, self.other.pk], 'message': 'Meeting'}
+        for _ in range(2):
+            self.client.post('/notifications/compose/', payload, format='json')
+        history = '/notifications/history/'
+        latest, older = self.client.get(history).data['results']
+        url = f"{history}{older['id']}/recall/"
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.get(history).status_code, 403)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        Notification.objects.filter(user=self.user).update(read_at=current_ist())
+        self.client.force_authenticate(self.manager)
+        for _ in range(2):
+            self.assertEqual(self.client.post(url).status_code, 200)
+        rows = self.client.get(history).data['results']
+        self.assertIsNone(rows[0]['recalled_at'])
+        self.assertEqual(rows[1]['recalled_by'], 'manager')
+        self.assertEqual(rows[1]['message'], 'Meeting')
+        for person in [self.user, self.other]:
+            self.client.force_authenticate(person)
+            self.assertEqual(len(self.client.get('/notifications/').data['results']), 1)
+            self.assertEqual(Notification.objects.get(user=person).announcement_id, latest['id'])
+
+    def test_legacy_announcement_history(self):
+        from importlib import import_module
+        from django.apps import apps
+        for person in [self.user, self.other, self.user]:
+            Notification.objects.create(user=person, title='Message from manager', message='Meeting', destination='announcement')
+        decision = Notification.objects.create(user=self.user, title='Approved', message='OK', destination='leave')
+        import_module('attendance.migrations.0022_announcement_history').archive_existing(apps, None)
+        self.client.force_authenticate(self.manager)
+        latest, older = self.client.get('/notifications/history/').data['results']
+        self.assertEqual(len(older['recipients']), 2)
+        self.client.post(f"/notifications/history/{older['id']}/recall/")
+        self.assertTrue(Notification.objects.filter(pk=decision.pk).exists())
+        self.assertEqual(Notification.objects.filter(destination='announcement').count(), 1)

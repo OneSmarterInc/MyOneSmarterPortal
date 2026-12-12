@@ -4,7 +4,16 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .letter_auth import LetterAuthentication
-from .models import Notification
+from .models import Notification, Announcement
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.permissions import BasePermission
+from rest_framework.pagination import PageNumberPagination
+
+
+class ManagerOnly(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_superuser or getattr(getattr(request.user, 'profile', None), 'role', None) == 'manager'
 
 
 def notify(user_id, title, message, destination):
@@ -40,12 +49,11 @@ class ManagerMessage(serializers.Serializer):
 
 @api_view(['GET', 'POST'])
 @authentication_classes([LetterAuthentication])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, ManagerOnly])
+@transaction.atomic
 def compose(request):
     from django.contrib.auth.models import User
 
-    if not (request.user.is_superuser or getattr(getattr(request.user, 'profile', None), 'role', None) == 'manager'):
-        return Response({'detail': 'Manager access required.'}, status=403)
     people = User.objects.filter(is_active=True, is_superuser=False,
                                  profile__role__in=['employee', 'intern']).exclude(pk=request.user.pk)
     if request.method == 'GET':
@@ -58,12 +66,40 @@ def compose(request):
     form = ManagerMessage(data=request.data)
     form.is_valid(raise_exception=True)
     ids = set(form.validated_data['recipients'])
-    if people.filter(pk__in=ids).count() != len(ids):
+    recipients = list(people.filter(pk__in=ids).order_by('username'))
+    if len(recipients) != len(ids):
         return Response({'detail': 'The recipient list changed. Refresh and select recipients again.'}, status=400)
     sender = request.user.get_full_name() or request.user.username
+    announcement = Announcement.objects.create(
+        title=f'Message from {sender}'[:200], message=form.validated_data['message'],
+        sent_at=timezone.now(), recipients=[p.get_full_name() or p.username for p in recipients])
     Notification.objects.bulk_create([
-        Notification(user_id=pk, title=f'Message from {sender}'[:200],
+        Notification(user_id=pk, title=announcement.title, announcement=announcement,
                      message=form.validated_data['message'], destination='announcement')
         for pk in ids
     ])
     return Response({'sent': len(ids)}, status=201)
+
+
+@api_view(['GET'])
+@authentication_classes([LetterAuthentication])
+@permission_classes([IsAuthenticated, ManagerOnly])
+def history(request):
+    pages = PageNumberPagination()
+    pages.page_size = 20
+    rows = Announcement.objects.order_by('-sent_at', '-pk').values()
+    return pages.get_paginated_response(pages.paginate_queryset(rows, request))
+
+
+@api_view(['POST'])
+@authentication_classes([LetterAuthentication])
+@permission_classes([IsAuthenticated, ManagerOnly])
+@transaction.atomic
+def recall(request, pk):
+    item = get_object_or_404(Announcement.objects.select_for_update(), pk=pk)
+    if item.recalled_at is None:
+        item.notification_set.all().delete()
+        item.recalled_at = timezone.now()
+        item.recalled_by = request.user.get_full_name() or request.user.username
+        item.save(update_fields=['recalled_at', 'recalled_by'])
+    return Response({'recalled_at': item.recalled_at, 'recalled_by': item.recalled_by})

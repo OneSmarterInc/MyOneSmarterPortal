@@ -77,3 +77,5 @@ export const setUserAccess = (id, is_active) => API.patch(`users/${id}/access/`,
 
 export const notificationRecipients = () => API.get('notifications/compose/', letterConfig());
 export const sendNotification = (recipients, message) => API.post('notifications/compose/', { recipients, message }, letterConfig());
+export const sentNotifications = page => API.get(`notifications/history/?page=${page}`, letterConfig());
+export const recallNotification = id => API.post(`notifications/history/${id}/recall/`, {}, letterConfig());

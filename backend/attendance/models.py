@@ -68,7 +68,17 @@ def create_user_profile(sender, instance, created, **kwargs):
         UserProfile.objects.create(user=instance)
 
 
+class Announcement(models.Model):
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    sent_at = models.DateTimeField()
+    recipients = models.JSONField(default=list)
+    recalled_at = models.DateTimeField(null=True)
+    recalled_by = models.CharField(max_length=301, blank=True)
+
+
 class Notification(models.Model):
+    announcement = models.ForeignKey(Announcement, null=True, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='portal_notifications')
     title = models.CharField(max_length=200)
     message = models.TextField()
