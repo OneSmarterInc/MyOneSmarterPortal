@@ -74,3 +74,6 @@ export const deleteLeaveType = id => API.delete(`leave-types/${id}/`, letterConf
 export const allocateLeaveType = (id, user_ids) => API.post(`leave-types/${id}/allocate/`, { user_ids }, letterConfig());
 
 export const setUserAccess = (id, is_active) => API.patch(`users/${id}/access/`, { is_active }, letterConfig());
+
+export const notificationRecipients = () => API.get('notifications/compose/', letterConfig());
+export const sendNotification = (recipients, message) => API.post('notifications/compose/', { recipients, message }, letterConfig());

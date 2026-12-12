@@ -79,3 +79,28 @@ class NotificationTests(TestCase):
             'start_date':str(current_ist().date()), 'end_date':str(current_ist().date()), 'reason':'Assigned by manager', 'status':'Approved'}, format='json')
         self.assertEqual(response.status_code,201)
         self.assertEqual(Notification.objects.get(user=self.user).destination,'wfh')
+
+    def test_manager_message_delivery_and_access(self):
+        self.other.profile.role = 'intern'
+        self.other.profile.save()
+        url = '/notifications/compose/'
+        payload = {'recipients': [self.user.pk, self.other.pk, self.user.pk], 'message': '  Come to the lab. '}
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.post(url, payload, format='json').status_code, 403)
+        self.client.force_authenticate(self.manager)
+        self.assertEqual({p['id'] for p in self.client.get(url).data}, {self.user.pk, self.other.pk})
+        self.assertEqual(self.client.post(url, payload, format='json').data, {'sent': 2})
+        for person in [self.user, self.other]:
+            self.client.force_authenticate(person)
+            row, = self.client.get('/notifications/').data['results']
+            self.assertEqual(row['message'], 'Come to the lab.')
+            self.assertEqual(row['title'], 'Message from manager')
+            self.assertIsNone(row['read_at'])
+
+    def test_invalid_broadcast_never_partially_sends(self):
+        self.client.force_authenticate(self.manager)
+        for ids, message in [([], 'Hi'), ([self.user.pk], '  '), ([self.user.pk, self.manager.pk], 'Hi')]:
+            result = self.client.post('/notifications/compose/', {'recipients': ids, 'message': message}, format='json')
+            self.assertEqual(result.status_code, 400)
+        self.assertFalse(Notification.objects.exists())

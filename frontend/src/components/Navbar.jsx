@@ -157,10 +157,10 @@ export default function Navbar({ user, onLogout }) {
                 {!notificationError && !decisionError && notifications.length === 0 && decisions.length === 0 && <p className="p-4 text-center text-sm text-zinc-500">No notifications yet.</p>}
                 {decisions.map(n => <div key={`decision-${n.id}`} className={`mb-2 rounded-lg border p-3 ${n.read_at ? 'border-zinc-100' : 'border-red-100 bg-red-50/40'}`}>
                   <p className="text-sm font-semibold text-zinc-900">{n.title}{!n.read_at && <span className="ml-2 text-xs text-red-700">New</span>}</p>
-                  <p className="mt-1 text-xs text-zinc-600">{n.message}</p>
+                  <p className="mt-1 text-xs text-zinc-600 whitespace-pre-wrap [overflow-wrap:anywhere]">{n.message}</p>
                   <p className="mt-1 text-xs text-zinc-500">{new Date(n.created_at).toLocaleString()}</p>
                   <div className="mt-2 flex flex-wrap gap-3">
-                    <a className="text-xs font-semibold text-red-700 underline" href={`#/employee/${n.destination}`} onClick={() => { markDecisionRead(n); setNotificationsOpen(false); }}>View request</a>
+                    {n.destination !== 'announcement' && <a className="text-xs font-semibold text-red-700 underline" href={`#/employee/${n.destination}`} onClick={() => { markDecisionRead(n); setNotificationsOpen(false); }}>View request</a>}
                     {!n.read_at && <button type="button" disabled={reading} className="text-xs font-semibold text-red-700 underline" onClick={() => markDecisionRead(n)}>Mark as read</button>}
                   </div>
                 </div>)}

@@ -31,3 +31,39 @@ def inbox(request):
         {'id': n.pk, 'title': n.title, 'message': n.message, 'destination': n.destination,
          'created_at': n.created_at, 'read_at': n.read_at} for n in rows
     ]})
+
+
+class ManagerMessage(serializers.Serializer):
+    recipients = serializers.ListField(child=serializers.IntegerField(min_value=1), allow_empty=False)
+    message = serializers.CharField(max_length=1000)
+
+
+@api_view(['GET', 'POST'])
+@authentication_classes([LetterAuthentication])
+@permission_classes([IsAuthenticated])
+def compose(request):
+    from django.contrib.auth.models import User
+
+    if not (request.user.is_superuser or getattr(getattr(request.user, 'profile', None), 'role', None) == 'manager'):
+        return Response({'detail': 'Manager access required.'}, status=403)
+    people = User.objects.filter(is_active=True, is_superuser=False,
+                                 profile__role__in=['employee', 'intern']).exclude(pk=request.user.pk)
+    if request.method == 'GET':
+        return Response([
+            {'id': person.pk, 'name': person.get_full_name() or person.username,
+             'role': person.profile.role, 'code': person.profile.employee_id or person.username}
+            for person in people.select_related('profile').order_by('first_name', 'last_name', 'username')
+        ])
+
+    form = ManagerMessage(data=request.data)
+    form.is_valid(raise_exception=True)
+    ids = set(form.validated_data['recipients'])
+    if people.filter(pk__in=ids).count() != len(ids):
+        return Response({'detail': 'The recipient list changed. Refresh and select recipients again.'}, status=400)
+    sender = request.user.get_full_name() or request.user.username
+    Notification.objects.bulk_create([
+        Notification(user_id=pk, title=f'Message from {sender}'[:200],
+                     message=form.validated_data['message'], destination='announcement')
+        for pk in ids
+    ])
+    return Response({'sent': len(ids)}, status=201)

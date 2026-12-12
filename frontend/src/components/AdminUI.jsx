@@ -27,6 +27,7 @@ export function Icon({ name = 'dashboard' }) {
     clock: 'M12 8v4l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
     check: 'M9 12l2 2 4-4 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
     report: 'M4 21V3 M4 21h17 M9 17v-5 M14 17V7 M19 17V4',
+    bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',
     mail: 'M3 5h18v14H3z M3 5l9 7 9-7',
     key: 'M15 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M6 11L2 15v4h4v-3h3l3-3',
     lock: 'M6 10V6a6 6 0 0 1 12 0v4 M4 10h16v12H4z M12 14v4',
