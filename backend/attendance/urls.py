@@ -1,7 +1,7 @@
 from .policy_views import policy_documents
 from django.urls import path, include
 from . import recommendations
-from . import notifications
+from . import notifications, push
 from . import wfh
 from . import leave_types
 from . import attendance_clock
@@ -38,6 +38,7 @@ urlpatterns = [
     path('attendance/punch/', attendance_clock.punch),
     path('attendance/<int:pk>/times/', attendance_clock.edit_times),
     path('notifications/', notifications.inbox),
+    path('push-devices/', push.device),
     path('notifications/history/', notifications.history),
     path('notifications/history/<int:pk>/recall/', notifications.recall),
     path('notifications/compose/', notifications.compose),

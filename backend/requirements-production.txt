@@ -9,3 +9,4 @@ gunicorn
 reportlab>=4.2,<5
 pyHanko==0.25.3
 
+firebase-admin>=7.1,<8

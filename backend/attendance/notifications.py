@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .letter_auth import LetterAuthentication
 from .models import Notification, Announcement
+from .push import send_after_commit
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import BasePermission
@@ -17,7 +18,8 @@ class ManagerOnly(BasePermission):
 
 
 def notify(user_id, title, message, destination):
-    Notification.objects.create(user_id=user_id, title=title, message=message, destination=destination)
+    item = Notification.objects.create(user_id=user_id, title=title, message=message, destination=destination)
+    send_after_commit(f"decision-{item.pk}", title, message, user_id)
 
 
 @api_view(['GET', 'POST'])
@@ -73,11 +75,13 @@ def compose(request):
     announcement = Announcement.objects.create(
         title=f'Message from {sender}'[:200], message=form.validated_data['message'],
         sent_at=timezone.now(), recipients=[p.get_full_name() or p.username for p in recipients])
-    Notification.objects.bulk_create([
+    notifications = Notification.objects.bulk_create([
         Notification(user_id=pk, title=announcement.title, announcement=announcement,
                      message=form.validated_data['message'], destination='announcement')
         for pk in ids
     ])
+    for item in notifications:
+        send_after_commit(f"decision-{item.pk}", item.title, item.message, item.user_id)
     return Response({'sent': len(ids)}, status=201)
 
 

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models, transaction, IntegrityError
 import re
 from django.contrib.auth.models import User
@@ -206,3 +207,8 @@ class LeaveType(models.Model):
 
     class Meta:
         ordering = ['name', 'id']
+
+class PushDevice(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token = models.CharField(max_length=512, unique=True)
+    updated_at = models.DateTimeField(auto_now=True, db_index=True)

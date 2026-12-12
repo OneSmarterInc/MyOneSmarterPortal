@@ -1,3 +1,4 @@
+from .push import publish_calendar_announcement
 from django.shortcuts import get_object_or_404
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
@@ -574,12 +575,12 @@ def save_schedule(request):
         }
     )
     if old_type in ('Holiday', 'Half-Day') and day_type not in ('Holiday', 'Half-Day'):
-        CalendarAnnouncement.objects.create(date=schedule.date, day_type='Cancelled', description=old_description or old_type)
+        publish_calendar_announcement(date=schedule.date, day_type='Cancelled', description=old_description or old_type)
     elif day_type in ('Holiday', 'Half-Day') and (
         old_type != day_type or (old_description or '') != (description or '')
         or old_start != (start_time or '') or old_end != (end_time or '')
     ):
-        CalendarAnnouncement.objects.create(date=schedule.date, day_type=day_type,
+        publish_calendar_announcement(date=schedule.date, day_type=day_type,
             description=description or '', start_time=schedule.start_time, end_time=schedule.end_time)
     return Response({'message': 'Schedule saved successfully!'}, status=status.HTTP_200_OK)
 
@@ -591,7 +592,7 @@ def delete_schedule(request, date_str):
     try:
         schedule = CompanySchedule.objects.get(date=date_str)
         if schedule.day_type in ('Holiday', 'Half-Day'):
-            CalendarAnnouncement.objects.create(date=schedule.date, day_type='Cancelled', description=schedule.description or schedule.day_type)
+            publish_calendar_announcement(date=schedule.date, day_type='Cancelled', description=schedule.description or schedule.day_type)
         schedule.delete()
         return Response({'message': 'Schedule reset to default.'}, status=status.HTTP_200_OK)
     except CompanySchedule.DoesNotExist:
