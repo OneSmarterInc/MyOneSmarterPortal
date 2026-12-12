@@ -3,6 +3,7 @@ from .models import Attendance
 from django.db import transaction
 from .notifications import notify
 from .attendance_time import current_ist
+from .auto_checkout import CHECKOUT_CUTOFF, checkout_time
 
 
 class AttendanceSerializer(serializers.ModelSerializer):
@@ -14,6 +15,8 @@ class AttendanceSerializer(serializers.ModelSerializer):
         # Legacy clients also use server IST; client time/date/status are never
         # authoritative for a new attendance submission.
         now = current_ist()
+        if now.time() >= CHECKOUT_CUTOFF:
+            raise serializers.ValidationError('Check-in is closed after 9:00 PM IST.')
         validated_data['check_in'] = now.time().replace(microsecond=0)
         if validated_data.get('check_out') is not None:
             validated_data['check_out'] = validated_data['check_in']
@@ -44,6 +47,6 @@ class AttendanceSerializer(serializers.ModelSerializer):
             submitted = validated_data.pop('check_out')
             validated_data.pop('status', None)
             if submitted is not None and instance.check_out is None:
-                validated_data['check_out'] = current_ist().time().replace(microsecond=0)
+                validated_data['check_out'] = checkout_time(current_ist(), instance)
                 validated_data['status'] = 'Pending'
         return super().update(instance, validated_data)

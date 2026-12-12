@@ -52,6 +52,7 @@ jobs:
           "$TEST_ENV/bin/python" manage.py test \
             attendance.test_checkout_approval \
             attendance.test_attendance_clock \
+            attendance.test_auto_checkout \
             attendance.test_names_and_delete \
             attendance.test_tag_visibility \
             attendance.test_employee_details \
@@ -110,6 +111,30 @@ jobs:
           .venv/bin/python manage.py check
           .venv/bin/python manage.py migrate --noinput
           .venv/bin/python manage.py collectstatic --noinput
+
+      - name: Schedule automatic attendance checkout
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          command -v crontab
+          # Fail visibly if scheduling is unavailable; never deploy a silent no-op.
+          systemctl is-active --quiet cron || systemctl is-active --quiet crond
+          CRON_FILE="$(mktemp)"
+          CRON_ERROR="$(mktemp)"
+          trap 'rm -f -- "$CRON_FILE" "$CRON_ERROR"' EXIT
+          if ! crontab -l > "$CRON_FILE" 2> "$CRON_ERROR"; then
+            if ! grep -q 'no crontab for' "$CRON_ERROR"; then
+              cat "$CRON_ERROR"
+              exit 1
+            fi
+          fi
+          # Preserve other jobs and replace only this application's named entry.
+          sed -i '/# onesmarter-auto-checkout$/d' "$CRON_FILE"
+          printf '%s\n' '* * * * * cd /var/www/MyOneSmarterPortal/backend && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python manage.py auto_checkout >> /var/www/MyOneSmarterPortal/backend/auto-checkout.log 2>&1 # onesmarter-auto-checkout' >> "$CRON_FILE"
+          crontab "$CRON_FILE"
+          crontab -l | grep -F '# onesmarter-auto-checkout'
+          cd "$APP_DIR/backend"
+          .venv/bin/python manage.py auto_checkout
 
       - name: Restart backend and verify health
         run: |

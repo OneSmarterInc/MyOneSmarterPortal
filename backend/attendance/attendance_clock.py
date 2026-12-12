@@ -1,4 +1,5 @@
 from .attendance_time import current_ist
+from .auto_checkout import CHECKOUT_CUTOFF, checkout_time
 from django.contrib.auth.models import User
 from django.db import transaction
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
@@ -29,6 +30,8 @@ def punch(request):
         record = Attendance.objects.select_for_update().filter(user=request.user, date=now.date()).order_by('-id').first()
         if action == 'check_in':
             if record is None:
+                if now.time() >= CHECKOUT_CUTOFF:
+                    return Response({'error': 'Check-in is closed after 9:00 PM IST.'}, status=400)
                 record = Attendance.objects.create(user=request.user, check_in=now.time().replace(microsecond=0), status='Pending')
                 # The legacy auto_now_add date uses the host's date. Set the IST
                 # attendance day explicitly without changing historic records.
@@ -38,7 +41,7 @@ def punch(request):
             if record is None or not record.check_in:
                 return Response({'error': 'No check-in found for today in IST. Refresh and check in first.'}, status=400)
             if not record.check_out:
-                record.check_out = now.time().replace(microsecond=0)
+                record.check_out = checkout_time(now, record)
                 record.status = 'Pending'
                 record.save(update_fields=['check_out', 'status'])
         return Response({'record': AttendanceSerializer(record).data, 'now': now.isoformat(), 'timezone': 'Asia/Kolkata'})
