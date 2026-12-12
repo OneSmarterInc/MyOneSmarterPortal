@@ -1,0 +1,49 @@
+from datetime import timedelta
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+from attendance.models import PushDelivery, PushDevice
+
+
+def deliver(messaging):
+    # Single worker enforced with flock. Recheck ownership after logout, recall or account switch.
+    due = PushDelivery.objects.filter(retry_at__lte=timezone.now()).order_by('pk')
+    for pk in list(due.values_list('pk', flat=True)[:500]):
+        job = due.select_related('notification', 'device__user__profile').filter(pk=pk).first()
+        if not job:
+            continue
+        device, note = job.device, job.notification
+        if (device.user_id != note.user_id or not device.user.is_active or note.read_at
+                or device.access_version != device.user.profile.access_version
+                or timezone.now() - note.created_at > timedelta(hours=24)):
+            job.delete()
+            continue
+        try:
+            # A generic lock-screen alert avoids leaking personnel details or recalled text.
+            messaging.send(messaging.Message(
+                token=device.token,
+                notification=messaging.Notification(title='MyOneSmarter', body='You have a new portal notification.'),
+                data={'notification_id': str(note.pk)},
+                android=messaging.AndroidConfig(priority='high', ttl=timedelta(hours=1),
+                    notification=messaging.AndroidNotification(channel_id='portal', sound='default', tag=str(note.pk)))))
+        except messaging.UnregisteredError:
+            PushDevice.objects.filter(pk=device.pk, token=device.token, user_id=note.user_id).delete()
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).warning('Push delivery %s failed: %s', pk, type(exc).__name__)
+            if job.attempts < 5:
+                PushDelivery.objects.filter(pk=pk).update(attempts=job.attempts + 1,
+                    retry_at=timezone.now() + timedelta(minutes=2 ** job.attempts))
+                continue
+        job.delete()
+
+
+class Command(BaseCommand):
+    help = 'Send queued Android alerts using Firebase Application Default Credentials.'
+
+    def handle(self, **options):
+        if not PushDelivery.objects.filter(retry_at__lte=timezone.now()).exists():
+            return
+        import firebase_admin
+        from firebase_admin import messaging
+        firebase_admin.initialize_app(options={'projectId': 'myonesmarterportal', 'httpTimeout': 10})
+        deliver(messaging)

@@ -38,6 +38,7 @@ urlpatterns = [
     path('attendance/punch/', attendance_clock.punch),
     path('attendance/<int:pk>/times/', attendance_clock.edit_times),
     path('notifications/', notifications.inbox),
+    path('notifications/devices/', push.device, {'capacitor': True}),
     path('push-devices/', push.device),
     path('notifications/history/', notifications.history),
     path('notifications/history/<int:pk>/recall/', notifications.recall),

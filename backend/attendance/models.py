@@ -212,3 +212,12 @@ class PushDevice(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     token = models.CharField(max_length=512, unique=True)
     updated_at = models.DateTimeField(auto_now=True, db_index=True)
+    # A null version identifies clients using the original data-only protocol.
+    access_version = models.PositiveIntegerField(null=True)
+
+
+class PushDelivery(models.Model):
+    notification = models.ForeignKey(Notification, on_delete=models.CASCADE)
+    device = models.ForeignKey(PushDevice, on_delete=models.CASCADE)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    retry_at = models.DateTimeField(db_index=True)

@@ -23,14 +23,21 @@ class DeviceInput(serializers.Serializer):
 @api_view(["POST", "DELETE"])
 @authentication_classes([LetterAuthentication])
 @permission_classes([IsAuthenticated])
-def device(request):
+def device(request, capacitor=False):
     form = DeviceInput(data=request.data)
     form.is_valid(raise_exception=True)
     token = form.validated_data["token"]
     if request.method == "DELETE":
         PushDevice.objects.filter(user=request.user, token=token).delete()
     else:
-        PushDevice.objects.update_or_create(token=token, defaults={"user": request.user})
+        with transaction.atomic():
+            version = request.user.profile.access_version if capacitor else None
+            registered, _ = PushDevice.objects.update_or_create(
+                token=token, defaults={"user": request.user, "access_version": version})
+            if capacitor:
+                registered.pushdelivery_set.exclude(notification__user=request.user).delete()
+            else:
+                registered.pushdelivery_set.all().delete()
     return Response(status=204)
 
 
@@ -60,9 +67,20 @@ def deliver(project_id, key, title, body, user_id):
             updated_at__gte=timezone.now() - timedelta(days=30),
         )
         if user_id is not None:
-            devices = devices.filter(user_id=user_id)
+            devices = devices.filter(user_id=user_id, access_version__isnull=True)
         batch = []
         for device in devices.iterator(chunk_size=100):
+            if device.access_version is not None:
+                if device.access_version != device.user.profile.access_version:
+                    continue
+                batch.append(messaging.Message(
+                    token=device.token, data={"id": key, "user_id": str(device.user_id)},
+                    notification=messaging.Notification(title="MyOneSmarter", body="You have a calendar update."),
+                    android=messaging.AndroidConfig(priority="high", notification=messaging.AndroidNotification(channel_id="portal"))))
+                if len(batch) == 100:
+                    send_batch(messaging, project_id, batch)
+                    batch = []
+                continue
             batch.append(messaging.Message(
                 token=device.token,
                 data={"id": key, "user_id": str(device.user_id), "title": title[:160], "body": body[:440]},
@@ -98,3 +116,14 @@ def publish_calendar_announcement(**fields):
         body = f"{item.date} · {item.description}" if item.description else str(item.date)
         send_after_commit(f"calendar-event-{item.pk}", title, body)
     return item
+
+
+def enqueue(rows):
+    from .models import PushDelivery
+    by_user = {n.user_id: n for n in rows}
+    now = timezone.now()
+    devices = PushDevice.objects.filter(user_id__in=by_user, access_version__isnull=False)
+    PushDelivery.objects.bulk_create([
+        PushDelivery(device_id=pk, notification=by_user[uid], retry_at=now)
+        for pk, uid in devices.values_list('pk', 'user_id')
+    ])

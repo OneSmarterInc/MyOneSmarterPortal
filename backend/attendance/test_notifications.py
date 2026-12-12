@@ -144,3 +144,48 @@ class NotificationTests(TestCase):
         self.client.post(f"/notifications/history/{older['id']}/recall/")
         self.assertTrue(Notification.objects.filter(pk=decision.pk).exists())
         self.assertEqual(Notification.objects.filter(destination='announcement').count(), 1)
+
+    def test_android_delivery_and_recall(self):
+        from unittest.mock import Mock
+        from .models import PushDelivery
+        from .management.commands.send_push import deliver
+        url = '/notifications/devices/'
+        token = {'token': 'example-device-token-for-tests'}
+        self.assertEqual(self.client.post(url, token, format='json').status_code, 401)
+        self.client.force_authenticate(self.user)
+        for _ in range(2):
+            self.assertEqual(self.client.post(url, token, format='json').status_code, 204)
+        self.client.force_authenticate(self.manager)
+        payload = {'recipients': [self.user.pk], 'message': 'Private message'}
+        self.client.post('/notifications/compose/', payload, format='json')
+        job = PushDelivery.objects.get()
+        self.client.post(f'/notifications/history/{job.notification.announcement_id}/recall/')
+        self.assertFalse(PushDelivery.objects.exists())
+        self.client.post('/notifications/compose/', payload, format='json')
+        firebase = Mock()
+        deliver(firebase)
+        firebase.send.assert_called_once()
+        self.assertEqual(firebase.Message.call_args.kwargs['token'], token['token'])
+        self.assertNotIn(payload['message'], str(firebase.mock_calls))
+        self.assertFalse(PushDelivery.objects.exists())
+
+    def test_android_account_switch_logout_and_delivery_retry(self):
+        from unittest.mock import Mock
+        from .models import PushDelivery, PushDevice
+        from .notifications import notify
+        from .management.commands.send_push import deliver
+        url = '/notifications/devices/'
+        token = {'token': 'another-android-device-token'}
+        self.client.force_authenticate(self.user)
+        self.client.post(url, token, format='json')
+        notify(self.user.pk, 'Decision', 'Private details', 'leave')
+        firebase = Mock()
+        firebase.UnregisteredError = KeyError
+        firebase.send.side_effect = TimeoutError()
+        deliver(firebase)
+        self.assertEqual(PushDelivery.objects.get().attempts, 1)
+        self.client.force_authenticate(self.other)
+        self.client.post(url, token, format='json')
+        self.assertFalse(PushDelivery.objects.exists())
+        self.client.delete(url, token, format='json')
+        self.assertFalse(PushDevice.objects.exists())
