@@ -7,6 +7,7 @@ import android.os.Build;
 import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
@@ -17,7 +18,42 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PortalDevice.class);
         shortcut = AttendanceWidget.OPEN.equals(getIntent().getAction());
         super.onCreate(state);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                handlePortalBack();
+            }
+        });
     }
+    private boolean backPending;
+    private AlertDialog exitDialog;
+
+    private void handlePortalBack() {
+        if (backPending || !active || isFinishing()) return;
+        if (bridge == null || bridge.getWebView() == null) {
+            confirmExit();
+            return;
+        }
+        backPending = true;
+        // dispatchEvent returns false when the workspace consumed the press.
+        bridge.getWebView().evaluateJavascript(
+            "window.dispatchEvent(new Event('portalBack', {cancelable:true}))",
+            result -> {
+                backPending = false;
+                if (!"false".equals(result)) confirmExit();
+            });
+    }
+
+    private void confirmExit() {
+        if (!active || isFinishing() || isDestroyed() ||
+            (exitDialog != null && exitDialog.isShowing())) return;
+        exitDialog = new AlertDialog.Builder(this)
+            .setTitle("Exit MyOneSmarter?")
+            .setMessage("Do you want to close the app?")
+            .setNegativeButton("Stay", null)
+            .setPositiveButton("Exit", (dialog, which) -> finish())
+            .show();
+    }
+
     boolean takeShortcut() {
         boolean open = shortcut;
         shortcut = false;
@@ -77,6 +113,7 @@ public class MainActivity extends BridgeActivity {
         active = false;
         ++session;
         if (prompt != null) prompt.dismiss();
+        if (exitDialog != null) exitDialog.dismiss();
         super.onStop();
     }
 

@@ -132,7 +132,7 @@ export default function Navbar({ user, page, go }) {
               className="fixed left-3 right-3 top-[72px] z-[100] w-auto max-h-[min(70dvh,420px)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl ">
               <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
                 <strong className="text-sm text-zinc-900">Notifications</strong>
-                <button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)} className="text-zinc-500 hover:text-red-600">✕</button>
+                <button type="button" data-dismiss-inbox="" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)} className="text-zinc-500 hover:text-red-600">✕</button>
               </div>
               <div className="max-h-[min(55dvh,340px)] overflow-y-auto p-2">
                 {notificationError && <p role="alert" className="p-3 text-xs text-red-700">{notificationError}</p>}

@@ -15,6 +15,7 @@ import EmployeeWFH from '/src/components/EmployeeWFH';
 import EmployeePolicies from '/src/components/EmployeePolicies';
 import React,{useState,useEffect} from 'react'
 import {Icon} from '/src/components/AdminUI'
+import {createNavigation,handleBack} from './backNavigation'
 import {useWorkspacePage} from '/src/utils/useWorkspacePage'
 import Top from './Top'
 import Corrections from './Corrections'
@@ -28,6 +29,13 @@ const manager=[['dashboard','Home','home'],['pending-attendance','Approvals','ch
 export default function Workspace({user,logout,installed}){
  const admin=user.role==='manager', items=admin?manager:employee
  const [page,go]=useWorkspacePage(admin?'manager':'employee',items.map(x=>x[0]))
+ const [navigation]=useState(createNavigation)
+ React.useLayoutEffect(()=>{
+   navigation.visit(page)
+   const back=event=>handleBack(event,document,navigation,go)
+   window.addEventListener('portalBack',back)
+   return ()=>window.removeEventListener('portalBack',back)
+ },[page,navigation,go])
  const [dark,setDark]=useState(()=>document.documentElement.classList.contains('night'))
  const [selectedDay,chooseDay]=useState('')
  function correct(day=''){chooseDay(day);go('corrections')}
