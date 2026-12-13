@@ -69,6 +69,8 @@ class CompanyCelebration(models.Model):
     THEMES = ('general', 'birthday', 'christmas', 'halloween', 'diwali', 'holi',
               'new-year', 'independence', 'republic', 'onam', 'navratri',
               'anniversary', 'achievement', 'welcome', 'gratitude')
+    recipient = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE,
+                                  related_name='personal_celebrations')
     theme = models.CharField(max_length=24, choices=[(key, key) for key in THEMES])
     title = models.CharField(max_length=90)
     message = models.CharField(max_length=400, blank=True)

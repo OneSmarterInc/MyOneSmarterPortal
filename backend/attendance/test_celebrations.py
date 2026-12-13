@@ -74,6 +74,24 @@ class CelebrationsTest(TestCase):
         self.assertEqual(self.client.delete(item).status_code, 204)
         self.assertEqual(self.client.get(url).data['events'], [])
 
+    def test_automatic_brand_scope(self, clock):
+        url = '/manager/celebrations/'
+        self.client.force_authenticate(user=self.manager)
+        body = dict(title='Great work', theme='achievement', day='2026-12-13')
+        self.assertEqual(self.client.post(url, body).status_code, 400)
+        body['recipient'] = self.staff.pk
+        self.assertEqual(self.client.post(url, body).status_code, 201)
+        for kind in ('birthday','anniversary','welcome'):
+            self.assertEqual(self.client.post(url, dict(body, theme=kind)).status_code, 400)
+        for person in self.people:
+            self.client.force_authenticate(user=person)
+            result = self.client.get('/celebrations/?company=1').json()
+            self.assertEqual(result['joined'], '2022-01-01' if person != self.manager else None)
+            awards = [e for e in result['events'] if e['kind']=='company']
+            self.assertEqual(len(awards), int(person==self.staff))
+            if awards:
+                self.assertTrue(awards[0]['own'])
+
     def test_private_alerts(self, clock):
         self.assertEqual(daily_alerts(), 2)
         self.assertFalse(Notification.objects.filter(user=self.manager).exists())

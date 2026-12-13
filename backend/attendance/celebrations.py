@@ -16,10 +16,36 @@ from .models import CompanyCelebration, CelebrationRun, CelebrationSettings, Not
 from .push import enqueue
 
 
+PERSONAL = {'birthday', 'anniversary', 'achievement', 'gratitude', 'welcome'}
+
+
 class CompanyEvent(serializers.ModelSerializer):
     class Meta:
         model = CompanyCelebration
-        fields = ('id', 'title', 'message', 'theme', 'day')
+        fields = ('id', 'title', 'message', 'theme', 'day', 'recipient', 'recipient_name')
+
+    recipient_name = serializers.SerializerMethodField()
+
+    def get_recipient_name(self, event):
+        if event.recipient_id:
+            return event.recipient.get_full_name() or event.recipient.username
+        return None
+
+    def validate(self, attrs):
+        if self.instance and self.instance.recipient_id and attrs['theme'] != self.instance.theme:
+            raise serializers.ValidationError({'theme': 'Cannot change a private milestone to a broadcast.'})
+        if attrs['theme'] not in PERSONAL:
+            attrs['recipient'] = None
+            return attrs
+        recipient = attrs.get('recipient')
+        profile = getattr(recipient, 'profile', None)
+        if not profile or not recipient.is_active or profile.role not in ('intern', 'employee'):
+            raise serializers.ValidationError({'recipient': 'Select an active employee or intern.'})
+        if attrs['theme'] not in ('achievement', 'gratitude'):
+            raise serializers.ValidationError({'theme': 'Profile dates determine this celebration automatically.'})
+        if self.instance and self.instance.recipient_id != recipient.pk:
+            raise serializers.ValidationError({'recipient': 'Cannot transfer a milestone.'})
+        return attrs
 
     def validate_day(self, value):
         if value < current_ist().date():
@@ -34,7 +60,7 @@ class CompanyEvent(serializers.ModelSerializer):
 def manage_celebrations(request, pk=None):
     today = current_ist().date()
     if request.method == 'GET' and pk is None:
-        events = CompanyCelebration.objects.filter(day__gte=today)
+        events = CompanyCelebration.objects.filter(day__gte=today).select_related("recipient")
         return Response(dict(today=today, events=CompanyEvent(events, many=True).data))
     if request.method == 'POST' and pk is None:
         form = CompanyEvent(data=request.data)
@@ -113,12 +139,14 @@ def celebrations(request):
     # Older Android versions understand personal milestones only.
     if request.query_params.get('company') == '1':
         company = CompanyCelebration.objects.filter(day__range=(today, today + timedelta(days=30)))
-        for event in company:
+        for event in company.filter(Q(recipient=None) | Q(recipient=user)):
             events.append(dict(id=f'{event.day}-company-{event.pk}', kind='company',
                                name=event.title, message=event.message, day=event.day,
-                               theme=event.theme, own=False))
+                               theme=event.theme, own=event.recipient_id == user.pk))
     events.sort(key=lambda e: (e['day'], not e['own'], e['name']))
-    return Response(dict(today=today, events=events, settings=Preferences(preferences(user)).data))
+    profile = getattr(user, 'profile', None)
+    joined = profile.joining_date if profile and profile.role in ('employee', 'intern') else None
+    return Response(dict(today=today, events=events, joined=joined, settings=Preferences(preferences(user)).data))
 
 
 @transaction.atomic
@@ -135,9 +163,10 @@ def daily_alerts():
             private.setdefault(profile.user_id, set()).add(kind)
             if getattr(preferences(profile.user), 'share_' + kind):
                 shared.add(kind)
-    company_day = CompanyCelebration.objects.filter(day=now.date()).exists()
+    recipients = set(CompanyCelebration.objects.filter(day=now.date()).values_list('recipient_id', flat=True))
     notes = []
     for profile in profiles:
+        company_day = None in recipients or profile.user_id in recipients
         mine = private.get(profile.user_id, set())
         if not (mine or shared or company_day) or not preferences(profile.user).alerts:
             continue
