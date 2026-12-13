@@ -28,7 +28,7 @@ import Approvals from './Approvals'
 const common=[['more','More','menu'],['profile','My profile','people'],['recommendations','Documents','mail'],['corrections','Attendance regularization','clock'],['settings','Settings','menu']]
 const employee=[['dashboard','Home','home'],['attendance','Attendance','check'],['calendar','Calendar','calendar'],['leave','Leave','calendar'],...common,['wfh','Work from home','home'],['policies','Policies & procedures','report']]
 const manager=[['dashboard','Home','home'],['pending-attendance','Approvals','check'],['employees','People','people'],['notifications','Notices','bell'],...common,['celebrations','Celebrations','calendar'],['workforce','Live workforce','people'],['versions','App versions','report'],['pending-leaves','Leave requests','check'],['schedule','Company calendar','calendar'],['leaves','Leave quotas','calendar'],['wfh','Work from home','home'],['report','Reports','report'],['email','Email settings','mail']]
-export default function Workspace({user,logout,installed,logo}){
+export default function Workspace({user,logout,installed,logo,setUser}){
  const admin=user.role==='manager', items=admin?manager:employee
  const [page,go]=useWorkspacePage(admin?'manager':'employee',items.map(x=>x[0]))
  const [navigation]=useState(createNavigation)
@@ -45,7 +45,7 @@ export default function Workspace({user,logout,installed,logo}){
  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[page])
  const main=items.slice(0,5), selected=main.some(x=>x[0]===page)?page:'more'
  return <>
- <Top logo={logo} user={user} page={page} go={go}/>
+ <Top setUser={setUser} logout={logout} logo={logo} user={user} page={page} go={go}/>
  <main className="phoneBody admin-workspace">
  {page==='settings'&&<section className="pile"><h2>Settings</h2>
    <label className="panel line"><div><b>Dark mode</b><small>Use a dark appearance on this device</small></div>
@@ -54,7 +54,9 @@ export default function Workspace({user,logout,installed,logo}){
      setDark(enabled)
      document.documentElement.classList.toggle('night',enabled)
      localStorage.setItem('portal.dark',enabled?'yes':'no')
-   }}/></label><CelebrationSettings user={user}/><ReleaseInfo installed={installed}/></section>}
+   }}/></label><CelebrationSettings user={user}/><section className="panel"><b>Home screen &amp; Quick Settings</b>
+   <p>Use the arrows on the OneSmarter widget to see attendance, leave, holidays and birthdays. Shared names may appear on your home screen.</p>
+   {!admin && <p>Swipe down twice, tap Edit and add the OneSmarter tile to check in or out.</p>}</section><ReleaseInfo installed={installed}/></section>}
  {page==='corrections'&&<Corrections user={user} admin={admin} selectedDay={selectedDay}/>}
  {page==='more'&&<section className="panel menuList">{items.slice(5).map(([id,title,icon])=><button key={id} onClick={()=>id==="corrections"?correct():go(id)}><Icon name={icon}/>{title}<span>›</span></button>)}<button onClick={logout}><Icon name="people"/>Switch account<span>›</span></button><button className="red" onClick={logout}><Icon name="lock"/>Sign out</button></section>}
  {page==='profile'&&<EmployeeProfile user={user}/>}

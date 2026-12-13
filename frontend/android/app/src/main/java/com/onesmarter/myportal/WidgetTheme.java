@@ -41,6 +41,10 @@ final class WidgetTheme {
             case "general": bg=R.drawable.widget_teal; art=R.drawable.brand_general;
                 button=R.drawable.punch_general; left=R.drawable.trim_general_left; right=R.drawable.trim_general_right; break;
         }
+        view.setImageViewResource(R.id.widget_art,art);
+        view.setInt(R.id.widget_root,"setBackgroundResource",bg);
+        view.setTextViewText(R.id.widget_brand,title);
+        if (width == 0) return;
         view.setInt(R.id.action_frame, "setBackgroundResource", button);
         view.setTextColor(R.id.widget_action, 0xFFFFFFFF);
         // Keep the full button tappable and leave room for larger accessibility text.
@@ -52,8 +56,5 @@ final class WidgetTheme {
         view.setViewPadding(R.id.action_right, inset, 0, 0, 0);
         view.setImageViewResource(R.id.action_left, decorate ? left : 0);
         view.setImageViewResource(R.id.action_right, decorate ? right : 0);
-        view.setImageViewResource(R.id.widget_art,art);
-        view.setInt(R.id.widget_root,"setBackgroundResource",bg);
-        view.setTextViewText(R.id.widget_brand,title);
     }
 }

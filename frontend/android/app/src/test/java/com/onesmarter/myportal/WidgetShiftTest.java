@@ -4,6 +4,15 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class WidgetShiftTest {
+    @Test public void widgetPagesWrapInBothDirections() {
+        assertEquals(3, WidgetPages.step(0,-1));
+        assertEquals(0, WidgetPages.step(3,1));
+        for (int i=0; i<4; i++) {
+            assertEquals(i, WidgetPages.step(WidgetPages.step(i,1),-1));
+            assertEquals(i, WidgetPages.step(i,0));
+        }
+    }
+
     private static final String DAY = "2026-12-13";
     private static final String NOW = DAY + "T16:15:00+05:30";
 

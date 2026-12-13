@@ -34,7 +34,7 @@ export function useDevice(user){
       return
     }
     const manager=user.role==='manager'
-    const configured=show({manager,token:manager?undefined:user.letter_token,account:String(user.user_id)})
+    const configured=show({manager,token:user.letter_token,account:String(user.user_id)})
     const controller=new AbortController()
     const config={...attendanceAuth(),signal:controller.signal,timeout:12000}
     let revision=0, reported=0, reporting=false

@@ -1,3 +1,4 @@
+import AccountMenu from './AccountMenu';
 import { personName } from '/src/utils/personName';
 import React, { useState, useEffect } from 'react';
 import API, { getProfile, getCalendarAnnouncements, getNotifications } from '/src/services/api';
@@ -5,7 +6,7 @@ import { attendanceAuth } from '/src/services/attendanceClock';
 import { connectPush } from '/src/services/mobilePush';
 import { Avatar, Icon } from '/src/components/AdminUI';
 
-export default function Navbar({ user, page, go, logo }) {
+export default function Navbar({ user, page, go, logo, logout, setUser }) {
 
   const [notifications, setNotifications] = useState([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -158,8 +159,8 @@ export default function Navbar({ user, page, go, logo }) {
               </div>
             </div>}
           </div>}
-    <button className="identity portalPortrait" aria-label="My profile" onClick={()=>go('profile')}>
+    <AccountMenu user={user} setUser={setUser} logout={logout} go={go} closeInbox={()=>setNotificationsOpen(false)}>
       <Avatar person={profile||user}/>
-    </button>
+    </AccountMenu>
   </div></header>
 }

@@ -14,7 +14,7 @@ function read(){
   } catch { return [] }
 }
 
-export function useAccounts(setUser,setUsername,setPassword){
+export function useAccounts(setUser,setUsername,setPassword,beforeEnter){
   const [accounts, setAccounts] = useState(read)
   const [manual, chooseManual] = useState(!accounts.length)
   const [ask, prompt] = useState(false)
@@ -29,6 +29,7 @@ export function useAccounts(setUser,setUsername,setPassword){
     update([{user_id,username,full_name,role,lastLogin:Date.now()},...accounts.filter(a=>a.user_id!==user_id)])
   }
   function enter(data){
+    beforeEnter?.()
     window.location.hash=''
     localStorage.setItem('user',JSON.stringify(data))
     setUser(data)
@@ -100,7 +101,7 @@ export function useAccounts(setUser,setUsername,setPassword){
   </div> : null
   const back = accounts.length>0 && <button type="button" className="savedBack" disabled={loading}
     onClick={()=>{chooseManual(false);setPassword('');fail('');prompt(false)}}>Choose a saved account</button>
-  return {login,choices,back,error,loading,ask,prompt}
+  return {login,choices,back,error,loading,ask,prompt,accounts:read(),useSaved}
 }
 
 export function SaveChoice({login,username,password,loading,prompt}){

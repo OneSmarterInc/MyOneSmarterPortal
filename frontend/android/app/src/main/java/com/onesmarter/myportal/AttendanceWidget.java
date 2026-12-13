@@ -22,12 +22,12 @@ import java.util.concurrent.TimeUnit;
 
 public final class AttendanceWidget extends AppWidgetProvider {
     static final String OPEN = "com.onesmarter.myportal.OPEN_WIDGET";
-    private static final String TAP = "com.onesmarter.myportal.WIDGET_TAP";
+    static final String TAP = "com.onesmarter.myportal.WIDGET_TAP";
     private static final ScheduledExecutorService pool = Executors.newScheduledThreadPool(2);
     private static Job current;
     private static long lastPunch;
 
-    private static SharedPreferences prefs(Context c) {
+    static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("widget",Context.MODE_PRIVATE);
     }
 
@@ -36,13 +36,18 @@ public final class AttendanceWidget extends AppWidgetProvider {
         SharedPreferences.Editor edit = prefs(c).edit().clear().putBoolean("manager",manager);
         if (account != null) {
             edit.putString("account",account);
-            if (account.equals(prefs(c).getString("account",null)))
-                edit.putString("themes",prefs(c).getString("themes","{}"));
+            if (account.equals(prefs(c).getString("account",null))) {
+                SharedPreferences old = prefs(c);
+                edit.putString("themes",old.getString("themes","{}"));
+                for (int id : AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,AttendanceWidget.class)))
+                    edit.putInt("page"+id,old.getInt("page"+id,0));
+                edit.putString("summary",old.getString("summary","{}")).putLong("fetched",old.getLong("fetched",0));
+            }
         }
         if (manager) edit.putString("session",session);
-        if (!manager && token != null && !token.isEmpty()) {
+        if (token != null && !token.isEmpty()) {
             try {
-                edit.putString("credential",WidgetKey.seal(token)).putString("session",session);
+                edit.putString(manager ? "summaryCredential" : "credential",WidgetKey.seal(token)).putString("session",session);
             } catch (Exception e) {
                 edit.putString("error","Unlock phone and reopen the app");
             }
@@ -50,6 +55,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
         edit.apply();
         lastPunch = 0;
         render(c);
+        WidgetPages.refresh(c,null,AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,AttendanceWidget.class)));
         return session;
     }
 
@@ -69,25 +75,32 @@ public final class AttendanceWidget extends AppWidgetProvider {
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         render(context);
+        WidgetPages.refresh(context, this, ids);
+    }
+
+    @Override public void onDeleted(Context c, int[] ids) {
+        SharedPreferences.Editor editor = prefs(c).edit();
+        for (int id : ids) editor.remove("page"+id);
+        editor.apply();
     }
 
     @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager manager, int id, Bundle options) {
         render(c);
     }
 
-    private static String now() {
+    static String now() {
         SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH",Locale.US);
         fmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
         return fmt.format(new Date());
     }
 
-    private static String action(SharedPreferences p, String time) {
+    static String action(SharedPreferences p, String time) {
         if (p.contains("error") || Integer.parseInt(time.substring(11)) >= 21) return WidgetShift.REFRESH;
         if (!time.startsWith(p.getString("day","-"))) return WidgetShift.IN;
         return p.getString("action",WidgetShift.REFRESH);
     }
 
-    private static Uri target(SharedPreferences p, String time) {
+    static Uri target(SharedPreferences p, String time) {
         return new Uri.Builder().scheme("portal-widget").authority("attendance")
             .appendPath(p.getString("session","")).appendPath(time.substring(0,10))
             .appendPath(action(p,time)).build();
@@ -136,8 +149,10 @@ public final class AttendanceWidget extends AppWidgetProvider {
             Intent event = new Intent(c,AttendanceWidget.class).setAction(TAP).setData(target(p,time));
             button = PendingIntent.getBroadcast(c,17,event,flags);
         }
+        AttendanceTile.changed();
         AppWidgetManager manager = AppWidgetManager.getInstance(c);
         for (int id : manager.getAppWidgetIds(new ComponentName(c,AttendanceWidget.class))) {
+            if (WidgetPages.show(c,manager,id,theme,day)) continue;
             Bundle options = manager.getAppWidgetOptions(id);
             int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 230);
             int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110);
@@ -147,6 +162,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
             int actionWidth = width - 16 - (layout == R.layout.widget_compact ? 0 :
                 layout == R.layout.widget_large ? 116 : 80);
             WidgetTheme.apply(c,view,theme,actionWidth);
+            WidgetPages.arrows(c,view,id);
             view.setTextViewText(R.id.widget_status,title);
             view.setTextViewText(R.id.widget_action,label);
             if (layout != R.layout.widget_compact) view.setTextViewText(R.id.widget_time,detail);
@@ -159,6 +175,10 @@ public final class AttendanceWidget extends AppWidgetProvider {
     }
 
     @Override public void onReceive(Context context, Intent intent) {
+        if (WidgetPages.PAGE.equals(intent.getAction())) {
+            WidgetPages.move(context,this,intent);
+            return;
+        }
         if (!TAP.equals(intent.getAction())) {
             super.onReceive(context,intent);
             return;
@@ -180,6 +200,8 @@ public final class AttendanceWidget extends AppWidgetProvider {
             pool.execute(job);
         }
     }
+
+    static synchronized boolean busy() { return current != null; }
 
     private static final class Job implements Runnable {
         final Context context;

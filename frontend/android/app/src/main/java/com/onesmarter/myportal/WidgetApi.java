@@ -20,7 +20,20 @@ final class WidgetApi {
 
     static WidgetShift fetch(String token, String action) throws Exception {
         boolean post = action != null;
-        HttpsURLConnection connection = (HttpsURLConnection)new URL(BASE + (post ? "punch/" : "today/")).openConnection();
+        JSONObject data = request(token, post ? "punch/" : "today/", action);
+        JSONObject record = post ? data.getJSONObject("record") : data;
+        return new WidgetShift(data.getString("now"),
+            optional(record,post ? "check_in" : "start"),
+            optional(record,post ? "check_out" : "end"),
+            optional(record,post ? "status" : "approval"));
+    }
+
+    static JSONObject summary(String token) throws Exception {
+        return request(token, "summary/", null);
+    }
+
+    private static JSONObject request(String token, String path, String action) throws Exception {
+        HttpsURLConnection connection = (HttpsURLConnection)new URL(BASE + path).openConnection();
         try {
             connection.setConnectTimeout(3000);
             connection.setReadTimeout(4000);
@@ -28,7 +41,7 @@ final class WidgetApi {
             connection.setUseCaches(false);
             connection.setRequestProperty("Authorization", "Bearer " + token);
             connection.setRequestProperty("Accept", "application/json");
-            if (post) {
+            if (action != null) {
                 byte[] body = new JSONObject().put("action",action).toString().getBytes(StandardCharsets.UTF_8);
                 connection.setRequestMethod("POST");
                 connection.setRequestProperty("Content-Type","application/json");
@@ -47,12 +60,7 @@ final class WidgetApi {
                     if (bytes.size() + n > 16384) throw new IOException("Unexpected response");
                     bytes.write(buf,0,n);
                 }
-                JSONObject data = new JSONObject(bytes.toString("UTF-8"));
-                JSONObject record = post ? data.getJSONObject("record") : data;
-                return new WidgetShift(data.getString("now"),
-                    optional(record,post ? "check_in" : "start"),
-                    optional(record,post ? "check_out" : "end"),
-                    optional(record,post ? "status" : "approval"));
+                return new JSONObject(bytes.toString("UTF-8"));
             }
         } finally { connection.disconnect(); }
     }

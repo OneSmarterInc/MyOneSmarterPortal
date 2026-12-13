@@ -90,3 +90,11 @@ main.phoneBody{padding:18px 16px calc(108px + env(safe-area-inset-bottom));displ
 .portalGreeting b,.portalGreeting small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phoneTop .portalPortrait .admin-avatar{width:36px;height:36px}
 @media(max-width:360px){.phoneTop>div{padding-inline:8px;gap:5px}}
+
+.portalPortrait{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.portalPortrait>*{pointer-events:none}
+dialog.accountSheet{margin:auto;width:min(92vw,390px);max-height:80dvh;background:transparent;border:0;border-radius:18px;padding:0}
+.accountSheet::backdrop{background:rgba(10,19,37,.48)}
+.accountSheet .panel{padding:20px;overflow-wrap:anywhere}
+.accountSheet button{min-height:48px;width:100%;text-align:left}
+.night .accountSheet .panel{background:#1f2937;color:white}
