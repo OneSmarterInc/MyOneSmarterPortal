@@ -7,50 +7,196 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.SystemClock;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public final class AttendanceWidget extends AppWidgetProvider {
     static final String OPEN = "com.onesmarter.myportal.OPEN_WIDGET";
+    private static final String TAP = "com.onesmarter.myportal.WIDGET_TAP";
+    private static final ScheduledExecutorService pool = Executors.newScheduledThreadPool(2);
+    private static Job current;
+    private static long lastPunch;
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences("widget",Context.MODE_PRIVATE);
+    }
+
+    static synchronized String configure(Context c, boolean manager, String token) {
+        String session = UUID.randomUUID().toString();
+        SharedPreferences.Editor edit = prefs(c).edit().clear().putBoolean("manager",manager);
+        if (!manager && token != null && !token.isEmpty()) {
+            try {
+                edit.putString("credential",WidgetKey.seal(token)).putString("session",session);
+            } catch (Exception e) {
+                edit.putString("error","Unlock phone and reopen the app");
+            }
+        }
+        edit.apply();
+        lastPunch = 0;
+        render(c);
+        return session;
+    }
+
+    static synchronized void snapshot(Context c, String session, WidgetShift shift) {
+        if (current != null || !session.equals(prefs(c).getString("session",""))) return;
+        prefs(c).edit().putString("day",shift.day).putString("title",shift.title)
+            .putString("detail",shift.detail).putString("action",shift.action).remove("error").apply();
+        render(c);
+    }
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         render(context);
     }
 
-    static void render(Context context) {
-        SharedPreferences snapshot = context.getSharedPreferences("widget", Context.MODE_PRIVATE);
-        RemoteViews view = new RemoteViews(context.getPackageName(), R.layout.attendance_widget);
-        SimpleDateFormat date = new SimpleDateFormat("yyyy-MM-dd HH", Locale.US);
-        date.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-        String now = date.format(new Date());
-        boolean manager = snapshot.getBoolean("manager", false);
-        boolean sameDay = now.substring(0,10).equals(snapshot.getString("day",""));
-        String title = "My attendance", detail = "Sign in to view your shift", action = "Open";
-        if (manager) {
-            title = "Live workforce";
-            detail = "View today’s team attendance";
-        } else if (sameDay) {
-            title = snapshot.getString("title", title);
-            detail = snapshot.getString("detail", detail);
-            action = snapshot.getString("action", action);
-            if (Integer.parseInt(now.substring(11)) >= 21 && !"Open".equals(action)) {
+    private static String now() {
+        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH",Locale.US);
+        fmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+        return fmt.format(new Date());
+    }
+
+    private static String action(SharedPreferences p, String time) {
+        if (p.contains("error") || Integer.parseInt(time.substring(11)) >= 21) return WidgetShift.REFRESH;
+        if (!time.startsWith(p.getString("day","-"))) return WidgetShift.IN;
+        return p.getString("action",WidgetShift.REFRESH);
+    }
+
+    private static Uri target(SharedPreferences p, String time) {
+        return new Uri.Builder().scheme("portal-widget").authority("attendance")
+            .appendPath(p.getString("session","")).appendPath(time.substring(0,10))
+            .appendPath(action(p,time)).build();
+    }
+
+    private static synchronized void render(Context c) {
+        SharedPreferences p = prefs(c);
+        RemoteViews view = new RemoteViews(c.getPackageName(), R.layout.attendance_widget);
+        String time = now();
+        String title, detail, label;
+        PendingIntent button;
+        int flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
+        if (!p.contains("credential")) {
+            boolean manager = p.getBoolean("manager",false);
+            title = manager ? "Live workforce" : "My attendance";
+            detail = manager ? "View today’s team attendance" : p.getString("error","Sign in to enable the widget");
+            label = manager ? "Open" : "Sign in";
+            Intent open = new Intent(c, MainActivity.class).setAction(OPEN)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            button = PendingIntent.getActivity(c,16,open,flags);
+        } else {
+            boolean today = time.startsWith(p.getString("day","-"));
+            String next = action(p,time);
+            label = WidgetShift.IN.equals(next) ? "Check in" : WidgetShift.OUT.equals(next) ? "Check out" : "Refresh";
+            title = today ? p.getString("title","My attendance") : "My attendance";
+            detail = today ? p.getString("detail","") : "Tap to verify today’s attendance";
+            if (Integer.parseInt(time.substring(11)) >= 21 && !"Checked out".equals(title)) {
                 title = "Shift closed";
-                detail = "Open to sync today’s attendance";
-                action = "Open";
+                detail = "9 PM IST cutoff · Tap Refresh";
             }
-        } else if (snapshot.contains("day")) {
-            detail = "Tap to refresh today’s attendance";
+            if (p.contains("error")) {
+                title = "Sync needed";
+                detail = p.getString("error","");
+            }
+            if (current != null && current.session.equals(p.getString("session",""))) {
+                label = "Wait…";
+                title = "Syncing attendance…";
+                detail = "Waiting for the portal";
+            }
+            Intent event = new Intent(c,AttendanceWidget.class).setAction(TAP).setData(target(p,time));
+            button = PendingIntent.getBroadcast(c,17,event,flags);
         }
-        view.setTextViewText(R.id.widget_status, title);
-        view.setTextViewText(R.id.widget_action, action + "  ›");
-        view.setTextViewText(R.id.widget_time, detail);
-        Intent open = new Intent(context, MainActivity.class).setAction(OPEN)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        view.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, 16, open,
-            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        AppWidgetManager.getInstance(context).updateAppWidget(new ComponentName(context, AttendanceWidget.class), view);
+        view.setTextViewText(R.id.widget_status,title);
+        view.setTextViewText(R.id.widget_action,label);
+        view.setTextViewText(R.id.widget_time,detail);
+        // Clear the legacy whole-card shortcut when the launcher reuses its view.
+        view.setOnClickPendingIntent(R.id.widget_root,p.contains("credential") ? null : button);
+        view.setOnClickPendingIntent(R.id.widget_action,button);
+        AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c,AttendanceWidget.class),view);
+    }
+
+    @Override public void onReceive(Context context, Intent intent) {
+        if (!TAP.equals(intent.getAction())) {
+            super.onReceive(context,intent);
+            return;
+        }
+        synchronized (AttendanceWidget.class) {
+            Context c = context.getApplicationContext();
+            SharedPreferences p = prefs(c);
+            String time = now();
+            if (current != null || !p.contains("credential") || !target(p,time).equals(intent.getData())) {
+                render(c);
+                return;
+            }
+            long elapsed = SystemClock.elapsedRealtime();
+            if (lastPunch != 0 && elapsed-lastPunch < 3000) return;
+            Job job = new Job(c,p,time,goAsync());
+            current = job;
+            render(c);
+            pool.schedule(() -> job.finish(null,false), 8500, TimeUnit.MILLISECONDS);
+            pool.execute(job);
+        }
+    }
+
+    private static final class Job implements Runnable {
+        final Context context;
+        final String session, sealed, day, requested;
+        final PendingResult result;
+        final long started = SystemClock.elapsedRealtime();
+        Job(Context c, SharedPreferences p, String time, PendingResult pending) {
+            context = c;
+            result = pending;
+            session = p.getString("session","");
+            sealed = p.getString("credential","");
+            day = time.substring(0,10);
+            requested = action(p,time);
+        }
+        boolean valid() {
+            return session.equals(prefs(context).getString("session",null));
+        }
+        @Override public void run() {
+            String token;
+            try { token = WidgetKey.open(sealed); }
+            catch (Exception e) { finish(null,true); return; }
+            try {
+                WidgetShift shift = WidgetApi.fetch(token,null);
+                if (shift.accepts(day,requested)) {
+                    synchronized (AttendanceWidget.class) {
+                        if (current != this || !valid() || SystemClock.elapsedRealtime()-started > 5500) {
+                            finish(null,false);
+                            return;
+                        }
+                    }
+                    shift = WidgetApi.fetch(token,requested);
+                }
+                finish(shift,false);
+            } catch (WidgetApi.Expired e) { finish(null,true); }
+            catch (Exception e) { finish(null,false); }
+        }
+        void finish(WidgetShift shift, boolean expired) {
+            synchronized (AttendanceWidget.class) {
+                if (current != this) return;
+                current = null;
+                try {
+                    if (!valid()) { render(context); return; }
+                    if (expired) {
+                        prefs(context).edit().clear().putString("error","Session expired · Sign in again").apply();
+                    } else if (shift == null) {
+                        prefs(context).edit().putString("error","Unconfirmed · Refresh to check").apply();
+                    } else {
+                        if (!WidgetShift.REFRESH.equals(requested)) lastPunch = SystemClock.elapsedRealtime();
+                        snapshot(context,session,shift);
+                        return;
+                    }
+                    render(context);
+                } finally { result.finish(); }
+            }
+        }
     }
 }

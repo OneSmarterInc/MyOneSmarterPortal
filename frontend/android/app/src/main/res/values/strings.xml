@@ -5,6 +5,6 @@
     <string name="package_name">com.onesmarter.myportal</string>
     <string name="custom_url_scheme">com.onesmarter.myportal</string>
     <string name="widget_title">My attendance</string>
-    <string name="widget_description">See shift status and open the portal to check in or out.</string>
+    <string name="widget_description">Check in or out directly from your home screen.</string>
     <string name="widget_open">Open</string>
 </resources>

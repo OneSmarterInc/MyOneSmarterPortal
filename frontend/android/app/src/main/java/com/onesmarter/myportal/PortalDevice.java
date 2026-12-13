@@ -31,15 +31,18 @@ public class PortalDevice extends Plugin {
     }
 
     @PluginMethod public void widget(PluginCall call) {
-        SharedPreferences.Editor prefs = getContext().getSharedPreferences("widget", Context.MODE_PRIVATE).edit().clear();
-        if (call.getBoolean("manager", false)) prefs.putBoolean("manager", true);
-        else if (call.getString("day") != null) {
-            for (String key : new String[]{"day","title","detail","action"})
-                prefs.putString(key, call.getString(key));
+        String session = call.getString("session");
+        if (session == null) {
+            String id = AttendanceWidget.configure(getContext(), call.getBoolean("manager",false),
+                call.getString("token"));
+            JSObject response = new JSObject();
+            response.put("session", id);
+            call.resolve(response);
+        } else {
+            AttendanceWidget.snapshot(getContext(),session,new WidgetShift(call.getString("now"),
+                call.getString("start"),call.getString("end"),call.getString("approval")));
+            call.resolve();
         }
-        prefs.apply();
-        AttendanceWidget.render(getContext());
-        call.resolve();
     }
 
     @PluginMethod public void takeShortcut(PluginCall call) {

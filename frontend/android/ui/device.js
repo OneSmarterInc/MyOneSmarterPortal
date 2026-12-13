@@ -4,7 +4,7 @@ import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
 
 const device=registerPlugin('PortalDevice')
-const show = data => device.widget(data).catch(()=>{})
+const show = data => device.widget(data).catch(()=>null)
 export function useDevice(user){
   const [installed,setInstalled]=useState(null)
   useEffect(()=>{
@@ -13,6 +13,7 @@ export function useDevice(user){
       return
     }
     const manager=user.role==='manager'
+    const configured=show(manager?{manager:true}:{token:user.letter_token})
     const controller=new AbortController()
     const config={...attendanceAuth(),signal:controller.signal,timeout:12000}
     let revision=0, reported=0, reporting=false
@@ -30,17 +31,15 @@ export function useDevice(user){
     async function sync(){
       if(document.hidden)return
       report()
-      if(manager){show({manager:true});return}
+      if(manager)return
       const request=++revision
       try{
         const {data}=await API.get('attendance/today/',config)
         if(request!==revision || controller.signal.aborted)return
+        const binding=await configured
+        if(!binding || request!==revision || controller.signal.aborted)return
         const {start,end,approval,now}=data
-        const rejected=approval==='Absent'
-        const title=rejected?'Attendance rejected':end?'Checked out':start?'Checked in':'Not checked in'
-        const action=rejected||end?'Open':start?'Check out':'Check in'
-        const hours=start?start.slice(0,5)+(end?' – '+end.slice(0,5):'')+' · ':''
-        await show({day:now.slice(0,10),title,action,detail:hours+'As of '+now.slice(11,16)+' IST'})
+        await show({session:binding.session,now,start,end,approval})
       }catch{/* keep timestamped last successful snapshot */}
     }
     async function shortcut(){
