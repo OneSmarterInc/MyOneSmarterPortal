@@ -58,6 +58,17 @@ class UserProfile(models.Model):
     def __str__(self):
         return f"{self.user.username} ({self.role})"
 
+class CelebrationSettings(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='celebrations')
+    share_birthday = models.BooleanField(default=False)
+    share_anniversary = models.BooleanField(default=False)
+    alerts = models.BooleanField(default=True)
+
+
+class CelebrationRun(models.Model):
+    day = models.DateField(primary_key=True)
+
+
 class EmployeeIDSequence(models.Model):
     joining_date = models.DateField(unique=True)
     next_number = models.PositiveIntegerField(default=1)

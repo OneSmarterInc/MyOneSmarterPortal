@@ -68,6 +68,7 @@ jobs:
             attendance.test_user_access \
             attendance.test_policy_documents \
             attendance.test_birthdays \
+            attendance.test_celebrations \
             attendance.test_recommendations \
             --settings=test_settings --noinput
 
@@ -136,6 +137,8 @@ jobs:
           printf '%s\n' '* * * * * cd /var/www/MyOneSmarterPortal/backend && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python manage.py auto_checkout >> /var/www/MyOneSmarterPortal/backend/auto-checkout.log 2>&1 # onesmarter-auto-checkout' >> "$CRON_FILE"
           sed -i '/# onesmarter-push$/d' "$CRON_FILE"
           printf '%s\n' '* * * * * cd /var/www/MyOneSmarterPortal/backend && flock -n .push.lock .venv/bin/python -B manage.py send_push >> push.log 2>&1 # onesmarter-push' >> "$CRON_FILE"
+          sed -i '/# onesmarter-celebrations$/d' "$CRON_FILE"
+          printf '%s\n' '*/5 * * * * cd /var/www/MyOneSmarterPortal/backend && .venv/bin/python -B manage.py celebrations >> push.log 2>&1 # onesmarter-celebrations' >> "$CRON_FILE"
           crontab "$CRON_FILE"
           crontab -l | grep -F '# onesmarter-auto-checkout'
           cd "$APP_DIR/backend"
@@ -170,4 +173,3 @@ jobs:
           /usr/bin/systemctl status \
             onesmarter-backend.service --no-pager -l || true
           exit 1
-

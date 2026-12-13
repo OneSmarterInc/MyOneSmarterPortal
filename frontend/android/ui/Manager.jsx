@@ -4,8 +4,9 @@ import {istCalendarDate} from '/src/services/attendanceClock'
 import {localDate,Avatar,Icon,Status} from '/src/components/AdminUI'
 import {personName} from '/src/utils/personName'
 import {formatAttendanceTime} from '/src/utils/attendanceTime'
+import Celebrations from './Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar'
-export default function Manager({go,add}){
+export default function Manager({go,add,user}){
  const [data,set]=useState(null),[error,fail]=useState(false),[revision,reload]=useState(0)
  useEffect(()=>{
    let active=true
@@ -43,6 +44,7 @@ export default function Manager({go,add}){
  <h2>Quick actions</h2>
  <button className="cta review" onClick={()=>go('pending-attendance')}><Icon name="check"/><div>Review attendance approvals<small>{pending} waiting for action</small></div><span>›</span></button>
  <div className="duo"><button className="panel quick" onClick={()=>go('notifications')}><Icon name="bell"/>Send notice</button><button className="panel quick" onClick={add}><Icon name="people"/>Add staff</button></div>
+ <Celebrations user={user}/>
  <h2>Recent activity</h2>
  <section className="panel feed">{[...records].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,4).map(r=>{
  const u=users.find(p=>p.id===r.user)||{}

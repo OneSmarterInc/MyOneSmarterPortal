@@ -1,4 +1,5 @@
 import RecordTable from '/src/components/RecordTable';
+import Celebrations from './Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar';
 import '/src/components/UpcomingCalendar.css';
 import { personName } from '/src/utils/personName';
@@ -153,6 +154,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       <button className="cta" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}><Icon name="clock"/>{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':record?'Check out now':now.getHours()>=21?'Check-in closed':'Check in now'}</button>
       <small>Automatic check-out is scheduled at 9:00 PM IST if you haven’t checked out manually.</small>
     </section>
+    <Celebrations user={user}/>
     <div className="duo"><button className="panel" onClick={()=>onNavigate('attendance')}><small>{now.toLocaleString('en',{month:'short'})} attendance</small><strong>{valueOrDash(data.attendance,total)} days</strong><small>{present.filter(r=>r.status==='Late').length} late</small></button>
     <button className="panel" onClick={()=>onNavigate('leave')}><small>Leave balance</small><strong>{valueOrDash(data.leaves&&data.allocations,balance)} days</strong><small>View leave details</small></button></div>
     <h2>Quick actions</h2><div className="duo">{[['leave','Apply leave','calendar'],['wfh','Work from home','home'],['attendance','Attendance log','clock'],['recommendations','Documents','mail']].map(([id,label,icon])=><button className="panel quick" key={id} onClick={()=>onNavigate(id)}><Icon name={icon}/>{label}</button>)}</div>

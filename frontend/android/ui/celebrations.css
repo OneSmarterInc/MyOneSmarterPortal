@@ -1,0 +1,17 @@
+.occasionToday{position:relative;overflow:hidden;border-inline-start:3px solid var(--red)}
+.occasionRow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;overflow-wrap:anywhere}
+.occasionRow+.occasionRow,.occasionList label+label{border-top:1px solid var(--line)}
+.occasionPhoto{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;color:var(--red);background:var(--paper);font-weight:600}
+.occasionPhoto img{width:44px;height:44px;object-fit:cover}
+.occasionRow time{font-size:13px;color:var(--muted)}
+.occasionRow button{height:48px;width:48px;font-size:22px;color:var(--muted)}
+.occasionList summary{line-height:24px;padding:12px 0;font-weight:600;cursor:pointer}
+.occasionList label{padding:14px 0;gap:16px}
+.occasionList small,.occasionToday small{display:block;color:var(--muted);margin-top:4px}
+.occasionFlakes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .occasionFlakes i{position:absolute;top:-10px;width:5px;height:8px;background:var(--red);animation:occasionFall 1.7s ease-out forwards}
+ .occasionFlakes i:nth-child(even){background:#db9b30}
+ .occasionFlakes i:nth-child(3n){background:#569b98}
+ @keyframes occasionFall{to{transform:translate(12px,145px) rotate(275deg);opacity:0}}
+}

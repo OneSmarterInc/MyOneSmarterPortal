@@ -17,6 +17,7 @@ import React,{useState,useEffect} from 'react'
 import {Icon} from '/src/components/AdminUI'
 import {createNavigation,handleBack} from './backNavigation'
 import {useWorkspacePage} from '/src/utils/useWorkspacePage'
+import {CelebrationSettings} from './Celebrations'
 import Top from './Top'
 import Corrections from './Corrections'
 import Staff from './Staff'
@@ -52,7 +53,7 @@ export default function Workspace({user,logout,installed}){
      setDark(enabled)
      document.documentElement.classList.toggle('night',enabled)
      localStorage.setItem('portal.dark',enabled?'yes':'no')
-   }}/></label><ReleaseInfo installed={installed}/></section>}
+   }}/></label><CelebrationSettings user={user}/><ReleaseInfo installed={installed}/></section>}
  {page==='corrections'&&<Corrections user={user} admin={admin} selectedDay={selectedDay}/>}
  {page==='more'&&<section className="panel menuList">{items.slice(5).map(([id,title,icon])=><button key={id} onClick={()=>id==="corrections"?correct():go(id)}><Icon name={icon}/>{title}<span>›</span></button>)}<button className="red" onClick={logout}><Icon name="lock"/>Sign out</button></section>}
  {page==='profile'&&<EmployeeProfile user={user}/>}
@@ -60,7 +61,7 @@ export default function Workspace({user,logout,installed}){
  {admin ? <>
  {page==='workforce'&&<Workforce key="live"/>}
  {page==='versions'&&<Workforce key="versions" versions/>}
- {page==='dashboard'&&<Manager go={go} add={()=>setAdd(true)}/>}
+ {page==='dashboard'&&<Manager user={user} go={go} add={()=>setAdd(true)}/>}
  {page==='pending-attendance'&&<Approvals corrections={()=>correct()}/>}
  {page==='employees'&&<ManageEmployees onAddEmployee={()=>setAdd(true)}/>}
  {page==='notifications'&&<ManagerNotifications/>}
