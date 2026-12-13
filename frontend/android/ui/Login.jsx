@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {useAccounts, SaveChoice} from '/src/components/AccountPicker';
 
-export default function Login({ setUser }) {
+export default function Login({ setUser, logo }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -12,9 +12,9 @@ export default function Login({ setUser }) {
     if(!loading)prompt(true)
   }
   const alternate = choices || (ask && <SaveChoice {...accounts} username={username} password={password}/>)
-  if(alternate)return <section className="signin">{alternate}</section>
+  if(alternate)return <section className="signin"><div className="brand"><img src={logo} alt="OneSmarter"/></div>{alternate}</section>
   return <section className="signin">
-  <div className="brand"><img src="/logo.png" alt=""/><div><strong>MyOneSmarter</strong><small>OneSmarter Inc.</small></div></div>
+  <div className="brand"><img src={logo} alt=""/><div><strong>MyOneSmarter</strong><small>OneSmarter Inc.</small></div></div>
   <h1>Welcome back</h1><p>Sign in with your corporate credentials to manage attendance and leave.</p>
   <form className="panel" onSubmit={handleLogin}>
     <label htmlFor="name">Username</label>

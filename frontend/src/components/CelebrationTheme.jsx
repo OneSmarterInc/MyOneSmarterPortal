@@ -1,27 +1,27 @@
 import React from 'react'
 
 export const themes = {
-  general: ['General','/celebrations/general.svg','#bc2646'],
-  birthday: ['Birthday','/celebrations/birthday.svg','#c53e80'],
-  christmas: ['Christmas','/celebrations/christmas.svg','#167452'],
-  halloween: ['Halloween','/celebrations/halloween.svg','#c95110'],
-  diwali: ['Diwali','/celebrations/diwali.svg','#c87508'],
-  holi: ['Holi','/celebrations/holi.svg','#ba3c96'],
-  'new-year': ['New Year','/celebrations/new-year.svg','#5947bc'],
-  independence: ['Independence Day','/celebrations/independence.svg','#16854d'],
-  republic: ['Republic Day','/celebrations/republic.svg','#2553a0'],
-  onam: ['Onam','/celebrations/onam.svg','#b8830c'],
-  navratri: ['Navratri','/celebrations/navratri.svg','#ac2762'],
-  anniversary: ['Work anniversary','/celebrations/anniversary.svg','#2465a9'],
-  achievement: ['Team achievement','/celebrations/achievement.svg','#aa6d14'],
-  welcome: ['Welcome','/celebrations/welcome.svg','#28748b'],
-  gratitude: ['Appreciation','/celebrations/gratitude.svg','#9846aa']
+  general: ['General','/celebrations/general.png','#bc2646'],
+  birthday: ['Birthday','/celebrations/birthday.png','#c53e80'],
+  christmas: ['Christmas','/celebrations/christmas.png','#167452'],
+  halloween: ['Halloween','/celebrations/halloween.png','#c95110'],
+  diwali: ['Diwali','/celebrations/diwali.png','#c87508'],
+  holi: ['Holi','/celebrations/holi.png','#ba3c96'],
+  'new-year': ['New Year','/celebrations/new-year.png','#5947bc'],
+  independence: ['Independence Day','/celebrations/independence.png','#16854d'],
+  republic: ['Republic Day','/celebrations/republic.png','#2553a0'],
+  onam: ['Onam','/celebrations/onam.png','#b8830c'],
+  navratri: ['Navratri','/celebrations/navratri.png','#ac2762'],
+  anniversary: ['Work anniversary','/celebrations/anniversary.png','#2465a9'],
+  achievement: ['Achievement','/celebrations/achievement.png','#aa6d14'],
+  welcome: ['Welcome','/celebrations/welcome.png','#28748b'],
+  gratitude: ['Appreciation','/celebrations/gratitude.png','#9846aa']
 }
 
-export function ThemeCard({theme,title,message,day,dismiss}){
+export function ThemeCard({theme,title,message,day,dismiss,showLogo=true}){
   const [label,icon,color] = themes[theme] || themes.general
   return <article className="festivalCard" style={{'--accent':color}}>
-    <img className="celebrationArt" src={icon} alt=""/>
+    <img className="celebrationArt" src={showLogo ? icon : '/logo.png'} alt=""/>
     <div><small>{label}{day && ' · ' + day}</small>
       <b>{title || label}</b>
       {message && <p>{message}</p>}

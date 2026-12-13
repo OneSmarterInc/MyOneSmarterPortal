@@ -3,19 +3,38 @@ import {useEffect,useState} from 'react'
 import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
 
-import {widgetThemes} from './widgetThemes'
+import {widgetThemes,sharedThemes} from './widgetThemes'
 
 const device=registerPlugin('PortalDevice')
+const ist = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'})
+const cacheKey = 'portal.activeBrand'
+function cachedBrand(user){
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey))
+    if(user?.user_id && user.user_id===cached?.id)return cached
+  }catch{}
+  return null
+}
 const show = data => device.widget(data).catch(()=>null)
 export function useDevice(user){
+  const [day,setDay]=useState(()=>ist.format(new Date()))
+  useEffect(()=>{
+    const refresh=()=>setDay(ist.format(new Date()))
+    const timer=setInterval(refresh,30000)
+    document.addEventListener('visibilitychange',refresh)
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
+  },[])
+  const [brand,setBrand]=useState(()=>cachedBrand(user))
   const [installed,setInstalled]=useState(null)
   useEffect(()=>{
     if(!user?.letter_token || user.is_first_login){
+      setBrand(null)
+      localStorage.removeItem(cacheKey)
       show({})
       return
     }
     const manager=user.role==='manager'
-    const configured=show(manager?{manager:true}:{token:user.letter_token})
+    const configured=show({manager,token:manager?undefined:user.letter_token,account:String(user.user_id)})
     const controller=new AbortController()
     const config={...attendanceAuth(),signal:controller.signal,timeout:12000}
     let revision=0, reported=0, reporting=false
@@ -38,7 +57,13 @@ export function useDevice(user){
         const binding=await configured
         if(!binding || controller.signal.aborted)return
         const {data}=await API.get('celebrations/?company=1',config)
-        if(!controller.signal.aborted)await show({session:binding.session,themes:JSON.stringify(widgetThemes(data))})
+        if(controller.signal.aborted)return
+        const schedule=widgetThemes(data)
+        const updated={id:user.user_id,schedule}
+        localStorage.setItem('portal.festivalBrand',JSON.stringify(sharedThemes(data)))
+        setBrand(updated)
+        await show({session:binding.session,themes:JSON.stringify(schedule)})
+        if(!controller.signal.aborted)localStorage.setItem(cacheKey,JSON.stringify(updated))
       }catch{/* Keep the last dated schedule offline. */}finally{syncingThemes=false}
     }
     async function sync(){
@@ -83,5 +108,8 @@ export function useDevice(user){
       window.removeEventListener('portalShortcut',shortcut)
     }
   },[user?.user_id,user?.letter_token,user?.is_first_login,user?.role])
-  return installed
+  let shared
+  try{shared=JSON.parse(localStorage.getItem('portal.festivalBrand'))?.[day]}catch{}
+  const theme=brand && brand.id===user?.user_id ? brand.schedule[day] : shared
+  return {installed,logo:theme ? '/celebrations/'+theme+'.png' : '/logo.png'}
 }

@@ -5,7 +5,7 @@ import { attendanceAuth } from '/src/services/attendanceClock';
 import { connectPush } from '/src/services/mobilePush';
 import { Avatar, Icon } from '/src/components/AdminUI';
 
-export default function Navbar({ user, page, go }) {
+export default function Navbar({ user, page, go, logo }) {
 
   const [notifications, setNotifications] = useState([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -116,7 +116,8 @@ export default function Navbar({ user, page, go }) {
   const title = {attendance:'Attendance log',calendar:'Calendar','pending-attendance':'Attendance approvals',more:'More',workforce:'Live workforce',versions:'App versions',settings:'Settings',corrections:'Corrections'}[page];
   useEffect(()=>{setNotificationsOpen(false)},[page]);
   return <header className="phoneTop"><div>
-    <button className="identity" onClick={()=>go('profile')}>
+    <button aria-label="Home" style={{flex:'none'}} onClick={()=>go('dashboard')}><img src={logo} width="42" height="42" alt="OneSmarter"/></button>
+    <button className="identity" style={{minWidth:0,flex:1,overflowWrap:'anywhere'}} onClick={()=>go('profile')}>
       <Avatar person={profile||user}/><span><small>{isEmployee ? title ? 'My workspace' : greeting : 'Admin & manager'}</small>
       <b>{title || (personName(profile||user)==='Name not provided'? user.username : personName(profile||user))}</b></span>
     </button>

@@ -19,7 +19,7 @@ document.documentElement.classList.toggle('night',localStorage.getItem('portal.d
 function saved(){try{return JSON.parse(localStorage.getItem('user'))}catch{return null}}
 function MobileApp(){
   const [user,setUser]=useState(saved)
-  const installed=useDevice(user)
+  const {installed,logo}=useDevice(user)
   const [starting,start]=useState(true)
   useEffect(()=>{
     const timer=setTimeout(()=>start(false),950)
@@ -29,9 +29,9 @@ function MobileApp(){
   },[])
   function logout(){disconnectPush(user);localStorage.removeItem('user');window.location.hash='';setUser(null)}
   function changed(token){const next={...user,letter_token:token,is_first_login:false};localStorage.setItem('user',JSON.stringify(next));setUser(next)}
-  if(starting)return <div className="splash"><img src="/logo.png" alt=""/><h1>MyOneSmarter</h1><p>Enterprise Workforce &amp; Attendance</p><progress aria-label="Loading workspace"/><small>Syncing workspace…</small><footer>OneSmarter Inc. · v2.3</footer></div>
-  if(!user)return <Login setUser={setUser}/>
+  if(starting)return <div className="splash"><img src={logo} alt=""/><h1>MyOneSmarter</h1><p>Enterprise Workforce &amp; Attendance</p><progress aria-label="Loading workspace"/><small>Syncing workspace…</small><footer>OneSmarter Inc. · v2.4</footer></div>
+  if(!user)return <Login logo={logo} setUser={setUser}/>
   if(user.is_first_login)return <div className="signin"><ChangePassword user={user} onComplete={changed}/><button onClick={logout}>Sign out</button></div>
-  return <NameGate user={user}><Workspace installed={installed} key={user.user_id} user={user} logout={logout}/></NameGate>
+  return <NameGate user={user}><Workspace logo={logo} installed={installed} key={user.user_id} user={user} logout={logout}/></NameGate>
 }
 createRoot(document.getElementById('root')).render(<MobileApp/>)

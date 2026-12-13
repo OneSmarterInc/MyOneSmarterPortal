@@ -34,7 +34,7 @@ public class PortalDevice extends Plugin {
         String session = call.getString("session");
         if (session == null) {
             String id = AttendanceWidget.configure(getContext(), call.getBoolean("manager",false),
-                call.getString("token"));
+                call.getString("token"),call.getString("account"));
             JSObject response = new JSObject();
             response.put("session", id);
             call.resolve(response);

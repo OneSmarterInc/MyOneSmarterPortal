@@ -15,8 +15,11 @@ function Portrait({event}) {
   </span>
 }
 
-function Occasion({event, today, dismiss}) {
-  if(event.kind === 'company') return <ThemeCard theme={event.theme} title={event.name}
+function Occasion({event, today, dismiss, joined, currentDay}) {
+  const personal = ['birthday','anniversary','welcome','achievement','gratitude'].includes(event.theme)
+  const since = (Date.parse(currentDay)-Date.parse(joined))/86400000
+  const allowed = event.own && today && (event.theme !== 'welcome' || (since >= 0 && since < 7))
+  if(event.kind === 'company') return <ThemeCard theme={event.theme} title={event.name} showLogo={!personal || allowed}
     message={today ? event.message : ''} day={!today && shortDate.format(new Date(event.day))}
     dismiss={today ? dismiss : undefined}/>
   const birthday = event.kind === 'birthday'
@@ -24,10 +27,10 @@ function Occasion({event, today, dismiss}) {
   const detail = birthday ? 'Wishing you a wonderful year ahead.' :
     event.years + (event.years === 1 ? ' year' : ' years') + ' at OneSmarter'
   return <div className="occasionRow">
-    <div className="milestoneArt">
+    {today && event.own ? <div className="milestoneArt">
       <img src={themes[event.kind][1]} alt=""/>
       <Portrait event={event}/>
-    </div>
+    </div> : <Portrait event={event}/>}
     <div>
       <b>{today ? 'Happy ' + label.toLowerCase() + ', ' + event.name + '!' : event.name}</b>
       <small>{today ? detail : birthday ? label : label + ' · ' + detail}</small>
@@ -62,6 +65,11 @@ export default function Celebrations({user}) {
   }, [])
   if(!data) return null
   const today = data.events.filter(e=>e.day === data.today && !hidden.includes(e.id))
+  const sinceJoining = (Date.parse(data.today)-Date.parse(data.joined))/86400000
+  if(sinceJoining>=0 && sinceJoining<7 && !hidden.includes(data.today+'-welcome')){
+    today.push({id:data.today+'-welcome',day:data.today,kind:'company',theme:'welcome',own:true,
+      name:'Welcome to OneSmarter!',message:'We’re glad you’re here.'})
+  }
   const upcoming = data.events.filter(e=>e.day > data.today)
   function dismiss(id){
     const next = [...hidden.filter(x=>x.startsWith(data.today)), id]
@@ -73,12 +81,12 @@ export default function Celebrations({user}) {
       <div aria-hidden="true" className="occasionFlakes">{Array.from({length:14},(_,i)=>
         <i key={i} style={{left:(i*7+3)+'%', animationDelay:(i%4)*110+'ms'}}/>)}</div>
       <h2>Celebrating today</h2>
-      {today.map(e=><Occasion key={e.id} event={e} today dismiss={()=>dismiss(e.id)}/>)}
+      {today.map(e=><Occasion joined={data.joined} currentDay={data.today} key={e.id} event={e} today dismiss={()=>dismiss(e.id)}/>)}
     </section>}
     <details className="panel admin-panel occasionList">
       <summary>Upcoming celebrations · {upcoming.length}</summary>
       <small>{upcoming.length ? 'Next 30 days' : 'No upcoming celebrations in the next 30 days.'}</small>
-      {upcoming.map(e=><Occasion key={e.id} event={e}/>)}
+      {upcoming.map(e=><Occasion joined={data.joined} currentDay={data.today} key={e.id} event={e}/>)}
     </details>
   </>
 }

@@ -1,3 +1,4 @@
+import ProfileMilestone from './ProfileMilestone';
 import ManagerDialog from './ManagerDialog';
 import './LeaveManagement.css';
 import RecordTable from './RecordTable';
@@ -269,6 +270,8 @@ export default function ManageEmployees({ onAddEmployee, initialUserId = null })
               </div>
             </div>
 
+            {['employee','intern'].includes(viewingProfile.role) &&
+              <ProfileMilestone key={viewingProfile.id} person={viewingProfile}/>}
             <div className="flex justify-end mt-8 pt-4 border-t border-slate-100">
               <button onClick={() => setViewingProfile(null)} className="admin-button primary ">
                 Close Profile

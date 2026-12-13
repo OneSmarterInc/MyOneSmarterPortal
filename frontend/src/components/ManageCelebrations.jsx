@@ -9,6 +9,7 @@ const path = 'manager/celebrations/'
 const formatDay = date => date && new Date(date).toLocaleDateString('en-IN', {
   timeZone:'UTC', day:'numeric', month:'short', year:'numeric'
 })
+const personal = ['birthday','anniversary','achievement','gratitude','welcome']
 const empty = day => ({theme:'general', title:'', message:'', day})
 
 export default function ManageCelebrations(){
@@ -54,7 +55,7 @@ export default function ManageCelebrations(){
     } finally { setBusy(false) }
   }
   async function cancel(item){
-    if(busy || !await portalConfirm('Remove “' + item.title + '” from everyone’s dashboard?',true)) return
+    if(busy || !await portalConfirm('Remove “' + item.title + '” from the schedule?',true)) return
     setBusy(true)
     fail('')
     announce('')
@@ -70,7 +71,7 @@ export default function ManageCelebrations(){
   if(!data) return error ? <button className="admin-button" onClick={load}>{error} Retry</button> : <p>Loading celebrations…</p>
   return <div className="festivalPage">
     <header className="admin-page-heading"><h1>Celebrations</h1>
-      <p>Plan a greeting for everyone on the portal and Android app.</p></header>
+      <p>Plan a company greeting. Birthdays, anniversaries and welcome logos follow profile dates. Record achievements and appreciation in People.</p></header>
     {error && <p className="admin-error" role="alert">{error}</p>}
     {notice && <p role="status" className="admin-panel festivalNotice">{notice}</p>}
     <div className="festivalColumns">
@@ -81,7 +82,7 @@ export default function ManageCelebrations(){
         <label>Date (IST)<input type="date" min={data.today} required value={draft.day}
           onChange={e=>field('day',e.target.value)}/></label>
         <fieldset><legend>Choose a theme</legend>
-          <div className="themeOptions">{Object.entries(themes).map(([key,[name,icon,color]])=>
+          <div className="themeOptions">{Object.entries(themes).filter(([key])=>!personal.includes(key)).map(([key,[name,icon,color]])=>
             <button type="button" key={key} style={{'--accent':color}} aria-pressed={draft.theme===key}
               onClick={()=>field('theme',key)}><img className="celebrationArt" src={icon} alt=""/>{name}</button>)}</div>
         </fieldset>
@@ -99,9 +100,10 @@ export default function ManageCelebrations(){
         <h2>Today and upcoming</h2>
         {!data.events.length && <p>No company celebrations scheduled yet.</p>}
         {data.events.map(item=><div key={item.id}>
-          <ThemeCard {...item} day={formatDay(item.day)}/>
+          {item.recipient_name && <small>Private · {item.recipient_name}</small>}
+          <ThemeCard {...item} showLogo={!personal.includes(item.theme)} day={formatDay(item.day)}/>
           <div className="festivalActions">
-            <button disabled={busy} className="admin-button" onClick={()=>edit(item)}>Edit</button>
+            {!personal.includes(item.theme) && <button disabled={busy} className="admin-button" onClick={()=>edit(item)}>Edit</button>}
             <button disabled={busy} className="admin-button danger" onClick={()=>cancel(item)}>Remove</button>
           </div>
         </div>)}

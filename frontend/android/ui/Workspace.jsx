@@ -28,7 +28,7 @@ import Approvals from './Approvals'
 const common=[['more','More','menu'],['profile','My profile','people'],['recommendations','Documents','mail'],['corrections','Attendance regularization','clock'],['settings','Settings','menu']]
 const employee=[['dashboard','Home','home'],['attendance','Attendance','check'],['calendar','Calendar','calendar'],['leave','Leave','calendar'],...common,['wfh','Work from home','home'],['policies','Policies & procedures','report']]
 const manager=[['dashboard','Home','home'],['pending-attendance','Approvals','check'],['employees','People','people'],['notifications','Notices','bell'],...common,['celebrations','Celebrations','calendar'],['workforce','Live workforce','people'],['versions','App versions','report'],['pending-leaves','Leave requests','check'],['schedule','Company calendar','calendar'],['leaves','Leave quotas','calendar'],['wfh','Work from home','home'],['report','Reports','report'],['email','Email settings','mail']]
-export default function Workspace({user,logout,installed}){
+export default function Workspace({user,logout,installed,logo}){
  const admin=user.role==='manager', items=admin?manager:employee
  const [page,go]=useWorkspacePage(admin?'manager':'employee',items.map(x=>x[0]))
  const [navigation]=useState(createNavigation)
@@ -45,7 +45,7 @@ export default function Workspace({user,logout,installed}){
  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[page])
  const main=items.slice(0,5), selected=main.some(x=>x[0]===page)?page:'more'
  return <>
- <Top user={user} page={page} go={go}/>
+ <Top logo={logo} user={user} page={page} go={go}/>
  <main className="phoneBody admin-workspace">
  {page==='settings'&&<section className="pile"><h2>Settings</h2>
    <label className="panel line"><div><b>Dark mode</b><small>Use a dark appearance on this device</small></div>

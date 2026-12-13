@@ -31,9 +31,14 @@ public final class AttendanceWidget extends AppWidgetProvider {
         return c.getSharedPreferences("widget",Context.MODE_PRIVATE);
     }
 
-    static synchronized String configure(Context c, boolean manager, String token) {
+    static synchronized String configure(Context c, boolean manager, String token, String account) {
         String session = UUID.randomUUID().toString();
         SharedPreferences.Editor edit = prefs(c).edit().clear().putBoolean("manager",manager);
+        if (account != null) {
+            edit.putString("account",account);
+            if (account.equals(prefs(c).getString("account",null)))
+                edit.putString("themes",prefs(c).getString("themes","{}"));
+        }
         if (manager) edit.putString("session",session);
         if (!manager && token != null && !token.isEmpty()) {
             try {
@@ -88,10 +93,13 @@ public final class AttendanceWidget extends AppWidgetProvider {
             .appendPath(action(p,time)).build();
     }
 
-    private static synchronized void render(Context c) {
+    static synchronized void render(Context c) {
         SharedPreferences p = prefs(c);
 
         String time = now();
+        // Pre-2.4 schedules could include a colleague's birthday.
+        String schedule = p.contains("account") ? p.getString("themes","{}") : "{}";
+        BrandIcon.update(c,schedule,time.substring(0,10));
         String title, detail, label;
         PendingIntent button;
         int flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
@@ -133,7 +141,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
             int layout = width < 226 ? R.layout.widget_compact :
                 width >= 318 && height >= 136 ? R.layout.widget_large : R.layout.attendance_widget;
             RemoteViews view = new RemoteViews(c.getPackageName(), layout);
-            WidgetTheme.apply(c,view,p.getString("themes","{}"),time.substring(0,10));
+            WidgetTheme.apply(c,view,schedule,time.substring(0,10));
             view.setTextViewText(R.id.widget_status,title);
             view.setTextViewText(R.id.widget_action,label);
             if (layout != R.layout.widget_compact) view.setTextViewText(R.id.widget_time,detail);
