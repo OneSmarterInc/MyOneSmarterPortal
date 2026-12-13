@@ -1,6 +1,6 @@
 import { personName } from '../utils/personName';
 import React, { useState, useEffect } from 'react';
-import { getProfile, getCalendarAnnouncements, getNotifications, readNotifications } from '../services/api';
+import { getProfile, getCalendarAnnouncements, getNotifications, readAllNotifications } from '../services/api';
 import { Avatar } from './AdminUI';
 
 export default function Navbar({ user, onLogout }) {
@@ -12,7 +12,7 @@ export default function Navbar({ user, onLogout }) {
   const [decisions, setDecisions] = useState([]);
   const [decisionCount, setDecisionCount] = useState(0);
   const [decisionError, setDecisionError] = useState('');
-  const [reading, setReading] = useState(false);
+
   const isEmployee = user && user.role !== 'manager';
   const storageKey = user?.user_id ? `employee-calendar-read:${user.user_id}` : '';
   const today = () => {
@@ -75,7 +75,20 @@ export default function Navbar({ user, onLogout }) {
       loading = true;
       try {
         const { data } = await getNotifications();
-        if (active) { setDecisions(data.results); setDecisionCount(data.unread_count); setDecisionError(''); }
+        if (!active) return;
+        setDecisions(data.results);
+        setDecisionCount(data.unread_count);
+        setDecisionError('');
+        if (notificationsOpen && data.unread_count) {
+          try {
+            const result = await readAllNotifications();
+            if (!active) return;
+            setDecisionCount(result.data.unread_count);
+            setDecisions(data.results.map(n => n.read_at ? n : {...n, read_at: new Date().toISOString()}));
+          } catch {
+            if (active) setDecisionError('Could not mark notifications as read. Retrying…');
+          }
+        }
       } catch (error) {
         if (active) setDecisionError(error.response?.status === 401 ? 'Please sign in again to load request notifications.' : 'Could not load request notifications. Calendar updates are still available.');
       } finally { loading = false; }
@@ -86,35 +99,15 @@ export default function Navbar({ user, onLogout }) {
     window.addEventListener('notificationsRead', refresh);
     return () => { active = false; window.clearInterval(interval); window.removeEventListener('focus', refresh); window.removeEventListener('notificationsRead', refresh); };
   }, [user?.user_id, user?.role, user?.letter_token, notificationsOpen]);
-  const markDecisionRead = async item => {
-    if (item.read_at || reading) return;
-    setReading(true);
-    try {
-      const { data } = await readNotifications([item.id]);
-      setDecisionCount(data.unread_count);
-      setDecisions(list => list.map(n => n.id === item.id ? { ...n, read_at: new Date().toISOString() } : n));
-      setDecisionError('');
-      window.dispatchEvent(new Event('notificationsRead'));
-    } catch { setDecisionError('Could not mark the notification as read. Please try again.'); }
-    finally { setReading(false); }
-  };
+
   const unreadCount = decisionCount + notifications.filter(n => !readKeys.includes(n.key)).length;
-  const dismissNotification = key => {
-    const keys = [...new Set([...readStorage(), key])].slice(-500);
+  useEffect(() => {
+    if (!notificationsOpen || !notifications.length || !storageKey) return;
+    const keys = [...new Set([...readStorage(), ...notifications.map(n => n.key)])].slice(-500);
     setReadKeys(keys);
-    setNotifications(items => items.filter(n => n.key !== key));
-    try { localStorage.setItem(storageKey, JSON.stringify(keys)); } catch { /* storage unavailable */ }
-  };
-  const openNotifications = () => {
-    if (!notificationsOpen) {
-      const keys = [...new Set([...readStorage(), ...notifications.map(n => n.key)])].slice(-500);
-      setReadKeys(keys);
-      try { localStorage.setItem(storageKey, JSON.stringify(keys)); } catch { /* storage unavailable */ }
-    } else {
-      setNotifications([]);
-    }
-    setNotificationsOpen(value => !value);
-  };
+    try { localStorage.setItem(storageKey, JSON.stringify(keys)); } catch {}
+  }, [notificationsOpen, notifications, storageKey]);
+  const openNotifications = () => setNotificationsOpen(value => !value);
   useEffect(() => {
     const syncMenu = event => setAdminMenuOpen(event.detail);
     window.addEventListener('adminMenuState', syncMenu);
@@ -160,15 +153,13 @@ export default function Navbar({ user, onLogout }) {
                   <p className="mt-1 text-xs text-zinc-600 whitespace-pre-wrap [overflow-wrap:anywhere]">{n.message}</p>
                   <p className="mt-1 text-xs text-zinc-500">{new Date(n.created_at).toLocaleString()}</p>
                   <div className="mt-2 flex flex-wrap gap-3">
-                    {n.destination !== 'announcement' && <a className="text-xs font-semibold text-red-700 underline" href={`#/employee/${n.destination}`} onClick={() => { markDecisionRead(n); setNotificationsOpen(false); }}>View request</a>}
-                    {!n.read_at && <button type="button" disabled={reading} className="text-xs font-semibold text-red-700 underline" onClick={() => markDecisionRead(n)}>Mark as read</button>}
+                    {n.destination !== 'announcement' && <a className="text-xs font-semibold text-red-700 underline" href={`#/employee/${n.destination}`} onClick={() => { setNotificationsOpen(false); }}>View request</a>}
                   </div>
                 </div>)}
                 {notifications.map(n => <div key={n.key} className="mb-1 rounded-lg border border-zinc-100 p-3 last:mb-0">
                   <p className="text-sm font-semibold text-zinc-900">{n.day_type === 'Holiday' ? 'Company holiday' : n.day_type === 'Cancelled' ? 'Holiday / half-day cancelled' : 'Company half-day'}</p>
                   <p className="mt-1 text-xs font-medium text-red-700">{new Date(`${n.date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
                   {n.description && <p className="mt-1 text-xs text-zinc-600">{n.description}</p>}
-                  <button type="button" className="mt-2 text-xs font-semibold text-red-700 underline" onClick={() => dismissNotification(n.key)}>Mark as read</button>
                    {n.day_type === 'Half-Day' && n.start_time && n.end_time && <p className="mt-1 text-xs text-zinc-600">{n.start_time.slice(0,5)} – {n.end_time.slice(0,5)}</p>}
                 </div>)}
               </div>

@@ -1,0 +1,50 @@
+.portal-tools,.bulk-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.portal-tools{justify-content:space-between;padding:18px 20px;color:var(--portal-muted)}
+.portal-tools h2,.correction-form h2{font-size:18px;font-weight:500;color:var(--portal-text)}
+.portal-tools p,.correction-form p,.correction-row p{font-size:13px;color:var(--portal-muted)}
+.employee-home>.portal-tools{margin-block:-10px;padding:0;font-size:13px}
+.portal-switch{flex:none;width:48px;height:28px;border-radius:20px;background:#64748b;padding:4px}
+.portal-switch:before{display:block;content:"";background:white;width:20px;height:20px;border-radius:50%;transition:transform .15s}
+.portal-switch[aria-checked=true]{background:#c7192d}
+.portal-switch[aria-checked=true]:before{transform:translateX(20px)}
+.bulk-toolbar{margin-left:auto}
+.admin-workspace input.bulk-pick{width:18px;height:18px;min-height:0;flex:none;accent-color:#c7192d;cursor:pointer}
+.correction-columns{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);align-items:start;gap:24px}
+.correction-form,.correction-row{display:grid;min-width:0;gap:16px;padding:22px;overflow-wrap:anywhere}
+.correction-form label{display:grid;min-width:0;gap:6px;font-weight:500}
+.correction-form :is(input,textarea){color:var(--portal-text);background:var(--portal-surface);min-height:44px;min-width:0;width:100%;padding:10px;border:1px solid var(--portal-border);border-radius:6px;font-weight:400}
+.correction-row+.correction-row{border-top:1px solid var(--portal-border)}
+.correction-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.correction-columns{grid-template-columns:minmax(0,1fr)}.bulk-toolbar{margin-left:0}}
+@media(max-width:440px){.correction-row,.correction-form{padding:14px}.correction-form .correction-times{grid-template-columns:minmax(0,1fr)}}
+
+@media screen {
+  html.portal-night {
+    color-scheme:dark;
+    --portal-primary:#ff95a2;
+    --portal-primary-soft:#48252e;
+    --portal-background:#101620;
+    --portal-surface:#1b2432;
+    --portal-text:#eff4fb;
+    --portal-muted:#b6c3d5;
+    --portal-border:#364355;
+    --raised:#263245;
+    background:var(--portal-background);color:var(--portal-text)
+  }
+  .portal-night .stitch-app :is(.workspace-topbar,.stitch-sidebar,.stitch-drawer,.stitch-login,.employee-card,.employee-stats,.employee-stat,.admin-panel,.admin-people-card,.admin-metric,.calm-metric,.stitch-summary,.upcoming-calendar,.admin-modal,.manager-detail-dialog,.policies-page,.record-mobile-row,.bg-white,dialog,.people-icon-button,.admin-form-footer,.admin-record-button,.workspace-quick-actions>button,.admin-button:not(.primary)){
+    background:var(--portal-surface);color:var(--portal-text);border-color:var(--portal-border)
+  }
+  .portal-night .workspace-topbar p.text-zinc-950 span{color:var(--portal-primary)}
+  .portal-night .stitch-app :is(.text-zinc-950,.text-zinc-900,.text-zinc-800,.text-zinc-700,.text-gray-900,.text-slate-900,.text-slate-800,.text-slate-700,h1,h2,h3,h4,.admin-person strong,.employee-stat strong,.employee-attendance-values strong,.employee-profile strong,.employee-week strong,.calm-heading,.calm-metric strong,.stitch-summary strong,.stitch-request-title,.admin-table td,.employee-card td,.admin-field label,.record-mobile-title,.stitch-brand-copy strong){color:var(--portal-text)}
+  .portal-night .stitch-app :is(.employee-stat span,.employee-stat small,.employee-date,.text-slate-600,.text-slate-500,.text-slate-400,.text-zinc-600,.text-zinc-500,.text-gray-500,.text-gray-600,.admin-page-heading p,.admin-empty,.employee-profile span,.employee-attendance-values span,.employee-week small,.employee-week span,.calm-dashboard small,.admin-tabs button,.admin-person small,.employee-card p,.admin-panel-title p,.admin-toolbar label,.admin-settings-section p){color:var(--portal-muted)}
+  .portal-night .stitch-app :is(.bg-zinc-50,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-zinc-100,.admin-avatar,.admin-table th,.employee-card table th,.admin-tags span,.employee-week>div,.admin-chart-track,.calm-icon,.admin-metric-icon,.employee-profile,.admin-badge:not([class*="status-"])){background:var(--raised);color:var(--portal-muted)}
+  .portal-night .stitch-app :is(input:not([type=checkbox]):not([type=radio]),textarea,select,option){background:#121b28;color:var(--portal-text);border-color:var(--portal-border)}
+  .portal-night .stitch-app :is(input,textarea)::placeholder{color:#98a8bf}
+  .portal-night .stitch-app :is(.border,.border-b,.border-t,th,td,li,.employee-week>div,.admin-tabs,.admin-tabs button,.admin-panel-title,.employee-stat,.record-mobile-row,.stitch-filters,.employee-card-heading,.stitch-login-help){border-color:var(--portal-border)}
+  .portal-night .stitch-app :is(.admin-link,.text-red-700,.text-red-600,.admin-button.danger,.admin-tabs button[aria-pressed=true],.stitch-sidebar nav button[aria-current],.stitch-drawer nav button[aria-current]){color:var(--portal-primary)}
+  .portal-night .stitch-app :is(.admin-tabs button[aria-pressed=true],.stitch-sidebar nav button[aria-current],.stitch-drawer nav button[aria-current]){background:var(--portal-primary-soft);border-color:var(--portal-primary)}
+  .portal-night .stitch-app :is(.admin-error,.bg-red-50,.employee-status.rejected){background:#48252e;color:#ffb8c0}
+  .portal-night .stitch-app :is(.admin-notice,.employee-notice){background:#193c3a;color:#adf0d4}
+  .portal-night .stitch-app :is(.admin-button.primary,.stitch-brand-mark,.stitch-login form>button,.bg-brand){background:#c7192d;color:white;border-color:#c7192d}
+  .portal-night .stitch-app :is(.admin-table tr:hover td,.stitch-summary button:hover,.admin-button:not(.primary):hover,.stitch-collapse:hover,.calm-team-member:hover,nav button:not([aria-current]):hover){background:var(--raised);color:var(--portal-text)}
+}

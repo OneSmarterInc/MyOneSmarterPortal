@@ -1,3 +1,5 @@
+import PortalSettings from './PortalSettings';
+import AttendanceCorrections from './AttendanceCorrections';
 import Documents from './Documents';
 import React, { useState } from 'react';
 import { useWorkspacePage } from '../utils/useWorkspacePage';
@@ -11,7 +13,7 @@ import EmployeeWFH from './EmployeeWFH';
 import EmployeePolicies from './EmployeePolicies';
 
 export default function EmployeeLayout({ user }) {
-  const [activeTab, navigatePage] = useWorkspacePage('employee', ['dashboard', 'leave', 'wfh', 'profile', 'policies', 'recommendations']);
+  const [activeTab, navigatePage] = useWorkspacePage('employee', ['dashboard', 'leave', 'wfh', 'profile', 'policies', 'recommendations', 'settings', 'corrections']);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const navigate = tab => {
@@ -21,11 +23,13 @@ export default function EmployeeLayout({ user }) {
 
   const navigation = [
     { id: 'dashboard', label: 'My overview', icon: 'dashboard' },
+    { id: 'corrections', label: 'Attendance corrections', icon: 'edit' },
     { id: 'leave', label: 'Leave & time off', icon: 'calendar' },
     { id: 'wfh', label: 'Work from home', icon: 'home' },
     { id: 'policies', label: 'Policies & Procedures', icon: 'shield' },
     { id: 'profile', label: 'My profile', icon: 'people' },
-    { id: 'recommendations', label: 'Documents', icon: 'mail' }
+    { id: 'recommendations', label: 'Documents', icon: 'mail' },
+    { id: 'settings', label: 'Settings', icon: 'settings' }
   ];
 
   return (
@@ -43,6 +47,8 @@ export default function EmployeeLayout({ user }) {
         </nav>
       </WorkspaceNavigation>
       <div className="stitch-content min-w-0 flex-1 bg-[#f7f7f8] px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8 print:p-0 print:bg-white flex justify-center w-full">
+        {activeTab === 'settings' && <PortalSettings />}
+        {activeTab === 'corrections' && <AttendanceCorrections user={user} />}
         {activeTab === 'recommendations' && <Documents />}
         {activeTab === 'dashboard' && <EmployeeDashboard user={user} onNavigate={navigate} />}
         {activeTab === 'profile' && <EmployeeProfile user={user} />}

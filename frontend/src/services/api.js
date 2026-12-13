@@ -54,6 +54,7 @@ const letterConfig = () => {
 };
 export const getRecommendations = () => API.get('recommendations/', letterConfig());
 export const getNotifications = () => API.get('notifications/', letterConfig());
+export const readAllNotifications = () => API.post('notifications/', { all: true }, letterConfig());
 export const readNotifications = ids => API.post('notifications/', { ids }, letterConfig());
 export const requestRecommendation = data => API.post('recommendations/', data, letterConfig());
 export const saveRecommendation = (id, data) => API.post(`recommendations/${id}/draft/`, data, letterConfig());

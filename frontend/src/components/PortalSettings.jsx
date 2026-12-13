@@ -1,0 +1,22 @@
+import React, { useState } from 'react';
+
+const preference = 'portal.web.dark';
+try {
+  document.documentElement.classList.toggle('portal-night', localStorage.getItem(preference) === 'yes');
+} catch { /* Storage disabled, start in light mode. */ }
+
+export default function PortalSettings() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('portal-night'));
+  function toggle() {
+    document.documentElement.classList.toggle('portal-night', !dark);
+    setDark(!dark);
+    try { localStorage.setItem(preference, dark ? 'no' : 'yes'); } catch { /* Session only. */ }
+  }
+  return <div className="space-y-5">
+    <header className="admin-page-heading"><h1>Settings</h1></header>
+    <section className="admin-panel portal-tools">
+      <div><h2>Dark mode</h2><p>Use a dark background in this browser.</p></div>
+      <button className="portal-switch" role="switch" aria-label="Dark mode" aria-checked={dark} onClick={toggle}/>
+    </section>
+  </div>;
+}

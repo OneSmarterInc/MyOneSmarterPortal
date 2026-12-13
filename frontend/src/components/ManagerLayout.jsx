@@ -1,6 +1,8 @@
 import ManagerNotifications from './ManagerNotifications';
 import AddEmployeeDialog from './AddEmployeeDialog';
 import EmployeeProfile from './EmployeeProfile';
+import PortalSettings from './PortalSettings';
+import AttendanceCorrections from './AttendanceCorrections';
 import Documents from './Documents';
 import './AdminUI.css';
 import React, { useState } from 'react';
@@ -18,7 +20,7 @@ import PendingLeaves from './PendingLeaves';
 import ManageWFH from './ManageWFH'; // <-- Import the new component
 
 export default function ManagerLayout({ user }) {
-  const [activeTab, navigatePage] = useWorkspacePage('manager', ['dashboard', 'pending-attendance', 'pending-leaves', 'schedule', 'employees', 'leaves', 'wfh', 'report', 'notifications', 'email', 'profile', 'recommendations']);
+  const [activeTab, navigatePage] = useWorkspacePage('manager', ['dashboard', 'pending-attendance', 'pending-leaves', 'schedule', 'employees', 'leaves', 'wfh', 'report', 'notifications', 'email', 'profile', 'recommendations', 'settings', 'corrections']);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [createMode,setCreateMode] = useState(false);
   const [approvalFilter,setApprovalFilter] = useState('all');
@@ -30,6 +32,7 @@ export default function ManagerLayout({ user }) {
   const navigation = [
     { id: 'dashboard', label: 'Overview', icon: 'dashboard' },
     { id: 'pending-attendance', label: 'Attendance', icon: 'clock' },
+    { id: 'corrections', label: 'Attendance corrections', icon: 'edit' },
     { id: 'pending-leaves', label: 'Leave requests', icon: 'check' },
     { id: 'schedule', label: 'Calendar', icon: 'calendar' },
     { id: 'employees', label: 'People directory', icon: 'people' },
@@ -39,7 +42,8 @@ export default function ManagerLayout({ user }) {
     { id: 'notifications', label: 'Notifications', icon: 'bell' },
     { id: 'email', label: 'Email settings', icon: 'mail' },
     { id: 'profile', label: 'My profile', icon: 'people' },
-    { id: 'recommendations', label: 'Documents', icon: 'mail' }
+    { id: 'recommendations', label: 'Documents', icon: 'mail' },
+    { id: 'settings', label: 'Settings', icon: 'settings' }
   ];
   return (
     <div className="admin-workspace flex w-full min-h-[calc(100vh-64px)] sm:min-h-[calc(100vh-80px)]">
@@ -60,6 +64,8 @@ export default function ManagerLayout({ user }) {
       {createMode && <AddEmployeeDialog onClose={() => setCreateMode(false)} onCreated={() => window.dispatchEvent(new Event('peopleUpdated'))} />}
       {/* Main Content Area */}
       <div className="stitch-content flex-grow p-4 sm:p-8 bg-[#f7f7f8] print:p-0 print:bg-white flex justify-center w-full min-w-0">
+        {activeTab === 'settings' && <PortalSettings />}
+        {activeTab === 'corrections' && <AttendanceCorrections user={user} admin/>}
         {activeTab === 'recommendations' && <Documents admin />}
         {activeTab === 'dashboard' && <ManagerDashboard setActiveTab={navigatePage} navigate={navigate} createMode={createMode} onCreateMode={setCreateMode} onSelectEmployee={openEmployee} />}
         {activeTab === 'pending-attendance' && <PendingAttendance key={approvalFilter} initialFilter={approvalFilter} />}

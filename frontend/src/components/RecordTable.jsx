@@ -13,7 +13,7 @@ function textOf(node, sorting = false) {
   return props.value != null ? String(props.value) : textOf(props.children, sorting);
 }
 
-export default function RecordTable({ children, label = 'Records', searchable = true }) {
+export default function RecordTable({ children, label = 'Records', searchable = true, pageActions }) {
   const id = useId();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState({ column: null, direction: 'asc' });
@@ -60,6 +60,7 @@ export default function RecordTable({ children, label = 'Records', searchable = 
     <div className="admin-toolbar flex flex-wrap gap-3 p-3">
       {searchable && <input type="search" aria-label={`Search ${label}`} placeholder={`Search ${label.toLowerCase()}…`} value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} />}
       <label htmlFor={id} className="inline-flex items-center gap-2 text-sm text-slate-600">Rows per page<select id={id} aria-label={`${label} rows per page`} className="border border-slate-300 rounded-lg p-2" value={size} onChange={e => { const value = Number(e.target.value); setSize(value); setPage(1); try { localStorage.setItem('record-page-size', String(value)); } catch {} }}>{[5, 10, 20, 25, 50].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+      {pageActions?.(pageRows)}
     </div>
     <div className="record-desktop overflow-x-auto">{cloneElement(table, {}, renderSections)}</div>
     <div className="record-mobile">
