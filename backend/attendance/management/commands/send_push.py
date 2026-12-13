@@ -30,7 +30,8 @@ def deliver(messaging, report=None):
         try:
             messaging.send(messaging.Message(
                 token=device.token,
-                notification=messaging.Notification(title=note.title, body=preview(note.message)),
+                notification=messaging.Notification(title=None if note.destination == 'announcement' else note.title,
+                                                    body=preview(note.message)),
                 data={'notification_id': str(note.pk)},
                 android=messaging.AndroidConfig(priority='high', ttl=timedelta(hours=1),
                     notification=messaging.AndroidNotification(channel_id='portal', sound='default', tag=str(note.pk)))))

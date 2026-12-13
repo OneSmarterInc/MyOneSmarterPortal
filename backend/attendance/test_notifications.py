@@ -176,7 +176,8 @@ class NotificationTests(TestCase):
         report.assert_called_once()
         self.assertIn('accepted by Firebase', report.call_args.args[0])
         self.assertEqual(firebase.Message.call_args.kwargs['token'], token['token'])
-        firebase.Notification.assert_called_once_with(title='Message from manager', body=payload['message'])
+        firebase.Notification.assert_called_once_with(title=None, body=payload['message'])
+        self.assertEqual(note.title, 'Message from manager')
 
         from .management.commands.send_push import preview
         self.assertEqual(preview('Please come to the lab.'), 'Please come to the lab.')
