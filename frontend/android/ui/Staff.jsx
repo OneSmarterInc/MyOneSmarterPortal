@@ -1,5 +1,5 @@
 import RecordTable from '/src/components/RecordTable';
-import Celebrations from './Celebrations'
+import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar';
 import '/src/components/UpcomingCalendar.css';
 import { personName } from '/src/utils/personName';

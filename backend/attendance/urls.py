@@ -32,10 +32,12 @@ from .views import (
 router = DefaultRouter()
 router.register(r'attendance', AttendanceViewSet)
 
-from .celebrations import celebrations
+from .celebrations import celebrations, manage_celebrations
 
 urlpatterns = [
     path('celebrations/', celebrations),
+    path('manager/celebrations/', manage_celebrations),
+    path('manager/celebrations/<int:pk>/', manage_celebrations),
     path('manager/workforce/', workforce.live),
     path('manager/app-versions/', workforce.versions),
     path('android/installation/', workforce.report),

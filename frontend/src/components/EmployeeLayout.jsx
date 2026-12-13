@@ -47,7 +47,7 @@ export default function EmployeeLayout({ user }) {
         </nav>
       </WorkspaceNavigation>
       <div className="stitch-content min-w-0 flex-1 bg-[#f7f7f8] px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8 print:p-0 print:bg-white flex justify-center w-full">
-        {activeTab === 'settings' && <PortalSettings />}
+        {activeTab === 'settings' && <PortalSettings user={user} />}
         {activeTab === 'corrections' && <AttendanceCorrections user={user} />}
         {activeTab === 'recommendations' && <Documents />}
         {activeTab === 'dashboard' && <EmployeeDashboard user={user} onNavigate={navigate} />}

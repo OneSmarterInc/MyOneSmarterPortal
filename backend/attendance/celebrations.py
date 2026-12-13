@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.shortcuts import get_object_or_404
 from django.db import transaction
 from django.db.models import Q
 from django.views.decorators.cache import never_cache
@@ -10,8 +11,46 @@ from rest_framework.response import Response
 
 from .attendance_time import current_ist
 from .letter_auth import LetterAuthentication
-from .models import CelebrationRun, CelebrationSettings, Notification, UserProfile
+from .notifications import ManagerOnly
+from .models import CompanyCelebration, CelebrationRun, CelebrationSettings, Notification, UserProfile
 from .push import enqueue
+
+
+class CompanyEvent(serializers.ModelSerializer):
+    class Meta:
+        model = CompanyCelebration
+        fields = ('id', 'title', 'message', 'theme', 'day')
+
+    def validate_day(self, value):
+        if value < current_ist().date():
+            raise serializers.ValidationError('Choose today or a future date in India.')
+        return value
+
+
+@never_cache
+@api_view(['GET', 'POST', 'PUT', 'DELETE'])
+@authentication_classes([LetterAuthentication])
+@permission_classes([IsAuthenticated, ManagerOnly])
+def manage_celebrations(request, pk=None):
+    today = current_ist().date()
+    if request.method == 'GET' and pk is None:
+        events = CompanyCelebration.objects.filter(day__gte=today)
+        return Response(dict(today=today, events=CompanyEvent(events, many=True).data))
+    if request.method == 'POST' and pk is None:
+        form = CompanyEvent(data=request.data)
+        form.is_valid(raise_exception=True)
+        form.save(created_by=request.user)
+        return Response(form.data, status=201)
+    if pk and request.method in ('PUT', 'DELETE'):
+        event = get_object_or_404(CompanyCelebration, pk=pk, day__gte=today)
+        if request.method == 'DELETE':
+            event.delete()
+            return Response(status=204)
+        form = CompanyEvent(event, data=request.data)
+        form.is_valid(raise_exception=True)
+        form.save()
+        return Response(form.data)
+    return Response(status=405)
 
 
 class Preferences(serializers.ModelSerializer):
@@ -71,6 +110,13 @@ def celebrations(request):
                                name=person.get_full_name() or person.username, own=own,
                                years=years, photo=request.build_absolute_uri(
                                    profile.profile_photo.url) if profile.profile_photo else None))
+    # Older Android versions understand personal milestones only.
+    if request.query_params.get('company') == '1':
+        company = CompanyCelebration.objects.filter(day__range=(today, today + timedelta(days=30)))
+        for event in company:
+            events.append(dict(id=f'{event.day}-company-{event.pk}', kind='company',
+                               name=event.title, message=event.message, day=event.day,
+                               theme=event.theme, own=False))
     events.sort(key=lambda e: (e['day'], not e['own'], e['name']))
     return Response(dict(today=today, events=events, settings=Preferences(preferences(user)).data))
 
@@ -89,14 +135,17 @@ def daily_alerts():
             private.setdefault(profile.user_id, set()).add(kind)
             if getattr(preferences(profile.user), 'share_' + kind):
                 shared.add(kind)
+    company_day = CompanyCelebration.objects.filter(day=now.date()).exists()
     notes = []
     for profile in profiles:
         mine = private.get(profile.user_id, set())
-        if not (mine or shared) or not preferences(profile.user).alerts:
+        if not (mine or shared or company_day) or not preferences(profile.user).alerts:
             continue
         if mine:
             message = ' and '.join('happy birthday' if k == 'birthday' else
                                    'happy work anniversary' for k in sorted(mine)).capitalize() + '!'
+        elif company_day:
+            message = 'See today’s celebrations on your OneSmarter dashboard.'
         else:
             message = 'Celebrate ' + ' and '.join('birthdays' if k == 'birthday' else
                 'work anniversaries' for k in sorted(shared)) + ' with your team today.'

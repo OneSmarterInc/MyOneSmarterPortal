@@ -4,7 +4,7 @@ import {istCalendarDate} from '/src/services/attendanceClock'
 import {localDate,Avatar,Icon,Status} from '/src/components/AdminUI'
 import {personName} from '/src/utils/personName'
 import {formatAttendanceTime} from '/src/utils/attendanceTime'
-import Celebrations from './Celebrations'
+import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar'
 export default function Manager({go,add,user}){
  const [data,set]=useState(null),[error,fail]=useState(false),[revision,reload]=useState(0)

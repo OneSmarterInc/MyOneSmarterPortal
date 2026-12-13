@@ -1,4 +1,5 @@
 import RecordTable from './RecordTable';
+import Celebrations from './Celebrations';
 import UpcomingCalendar from './UpcomingCalendar';
 import './UpcomingCalendar.css';
 import { personName } from '../utils/personName';
@@ -131,7 +132,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
       <section className="employee-card stitch-recent-requests"><div className="employee-card-heading"><h2>Recent requests</h2><button className="admin-link" onClick={() => onNavigate('leave')}>View all</button></div>
       {busy ? <p className="admin-empty">Loading requests…</p> : !data.leaves || !data.documents ? <p className="admin-empty">Some requests are unavailable. Refresh to try again.</p> : !requests.length ? <p className="admin-empty">No requests yet. Your leave and document requests will appear here.</p> : <ul>{requests.slice(0,5).map(r => <li key={r.key}><div><button className="stitch-request-title" onClick={() => onNavigate(r.page)}>{r.title}</button><p>{dateLabel(r.date)}</p></div><Status value={r.status}/></li>)}</ul>}
       <div className="employee-quick-actions">{[['Request leave','leave'],['Work from home','wfh'],['Request document','recommendations']].map(([label,page]) => <button className="admin-button" key={page} onClick={() => onNavigate(page)}>{label}</button>)}</div></section>
-      <aside className="employee-side"><UpcomingCalendar key={user.user_id} refreshKey={data.leaves} />
+      <aside className="employee-side"><Celebrations key={"celebrations-" + user.user_id} user={user} /><UpcomingCalendar key={user.user_id} refreshKey={data.leaves} />
       <section className="employee-card"><div className="employee-card-heading"><h2>Your profile</h2><button className="admin-link" onClick={() => onNavigate('profile')}>View →</button></div><div className="employee-profile"><div className="employee-profile-person"><Avatar large person={{ ...profile, username: name }}/><div><strong>{name}</strong><span>{user.role === 'intern' ? 'Intern' : 'Employee'}{profile.designation ? ` · ${profile.designation}` : ''}</span></div></div><dl><div><dt>Employee ID</dt><dd>{profile.employee_id || '—'}</dd></div><div><dt>Joining date</dt><dd>{dateLabel(profile.joining_date)}</dd></div></dl></div></section>
       </aside>
     </div>

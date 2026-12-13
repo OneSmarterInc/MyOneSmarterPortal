@@ -10,7 +10,7 @@ import React, { useState, useEffect } from 'react';
 import { formatAttendanceTime, toTimeParts, toApiTime } from '../utils/attendanceTime';
 import { getAttendance, managerCreateUser, getLeaveRequests, getUsers, updateAttendance } from '../services/api';
 
-export default function ManagerDashboard({ setActiveTab, createMode = false, onCreateMode, navigate, onSelectEmployee }) {
+export default function ManagerDashboard({ user, setActiveTab, createMode = false, onCreateMode, navigate, onSelectEmployee }) {
   const [allRecords, setAllRecords] = useState([]);
   const todayDate = () => localDate(istCalendarDate(new Date()));
   const [historyDate, setHistoryDate] = useState(todayDate);
@@ -77,7 +77,7 @@ export default function ManagerDashboard({ setActiveTab, createMode = false, onC
   return (
     <div className="w-full max-w-7xl flex flex-col gap-4 relative">
 
-      <AdminOverview records={allRecords} users={usersList} pendingLeaves={pendingLeaves.length} leaveRequests={pendingLeaves} busy={dataBusy} error={dataError} retry={fetchAllData} navigate={navigate || setActiveTab} onSelectEmployee={onSelectEmployee} addEmployee={()=>onCreateMode(true)} />
+      <AdminOverview user={user} records={allRecords} users={usersList} pendingLeaves={pendingLeaves.length} leaveRequests={pendingLeaves} busy={dataBusy} error={dataError} retry={fetchAllData} navigate={navigate || setActiveTab} onSelectEmployee={onSelectEmployee} addEmployee={()=>onCreateMode(true)} />
 
       <details className="admin-panel admin-history">
       <summary>Attendance history · {historicalLogs.length} resolved records</summary>

@@ -1,4 +1,5 @@
 import Workforce from './Workforce';
+import ManageCelebrations from './ManageCelebrations';
 import ManagerNotifications from './ManagerNotifications';
 import AddEmployeeDialog from './AddEmployeeDialog';
 import EmployeeProfile from './EmployeeProfile';
@@ -21,7 +22,7 @@ import PendingLeaves from './PendingLeaves';
 import ManageWFH from './ManageWFH'; // <-- Import the new component
 
 export default function ManagerLayout({ user }) {
-  const [activeTab, navigatePage] = useWorkspacePage('manager', ['dashboard', 'workforce', 'versions', 'pending-attendance', 'pending-leaves', 'schedule', 'employees', 'leaves', 'wfh', 'report', 'notifications', 'email', 'profile', 'recommendations', 'settings', 'corrections']);
+  const [activeTab, navigatePage] = useWorkspacePage('manager', ['dashboard', 'workforce', 'versions', 'pending-attendance', 'pending-leaves', 'schedule', 'employees', 'leaves', 'wfh', 'report', 'notifications', 'celebrations', 'email', 'profile', 'recommendations', 'settings', 'corrections']);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [createMode,setCreateMode] = useState(false);
   const [approvalFilter,setApprovalFilter] = useState('all');
@@ -41,6 +42,7 @@ export default function ManagerLayout({ user }) {
     { id: 'leaves', label: 'Leave quotas', icon: 'calendar' },
     { id: 'wfh', label: 'Work from home', icon: 'home' },
     { id: 'report', label: 'Reports', icon: 'report' },
+    { id: 'celebrations', label: 'Celebrations', icon: 'calendar' },
     { id: 'notifications', label: 'Notifications', icon: 'bell' },
     { id: 'versions', label: 'App versions', icon: 'report' },
     { id: 'email', label: 'Email settings', icon: 'mail' },
@@ -69,10 +71,10 @@ export default function ManagerLayout({ user }) {
       <div className="stitch-content flex-grow p-4 sm:p-8 bg-[#f7f7f8] print:p-0 print:bg-white flex justify-center w-full min-w-0">
         {activeTab === 'workforce' && <Workforce key="live" />}
         {activeTab === 'versions' && <Workforce key="versions" versions />}
-        {activeTab === 'settings' && <PortalSettings />}
+        {activeTab === 'settings' && <PortalSettings user={user} />}
         {activeTab === 'corrections' && <AttendanceCorrections user={user} admin/>}
         {activeTab === 'recommendations' && <Documents admin />}
-        {activeTab === 'dashboard' && <ManagerDashboard setActiveTab={navigatePage} navigate={navigate} createMode={createMode} onCreateMode={setCreateMode} onSelectEmployee={openEmployee} />}
+        {activeTab === 'dashboard' && <ManagerDashboard user={user} setActiveTab={navigatePage} navigate={navigate} createMode={createMode} onCreateMode={setCreateMode} onSelectEmployee={openEmployee} />}
         {activeTab === 'pending-attendance' && <PendingAttendance key={approvalFilter} initialFilter={approvalFilter} />}
         {activeTab === 'pending-leaves' && <PendingLeaves />}
         {activeTab === 'schedule' && <ManagerSchedule />}
@@ -80,6 +82,7 @@ export default function ManagerLayout({ user }) {
         {activeTab === 'leaves' && <ManageLeaves />}
         {activeTab === 'wfh' && <ManageWFH />} {/* <-- Render new component */}
         {activeTab === 'report' && <ManagerReport />}
+        {activeTab === 'celebrations' && <ManageCelebrations />}
         {activeTab === 'notifications' && <ManagerNotifications />}
         {activeTab === 'email' && <EmailSettings />}
         {activeTab === 'profile' && <EmployeeProfile user={user} />}

@@ -17,7 +17,8 @@ import React,{useState,useEffect} from 'react'
 import {Icon} from '/src/components/AdminUI'
 import {createNavigation,handleBack} from './backNavigation'
 import {useWorkspacePage} from '/src/utils/useWorkspacePage'
-import {CelebrationSettings} from './Celebrations'
+import {CelebrationSettings} from '/src/components/Celebrations'
+import ManageCelebrations from '/src/components/ManageCelebrations'
 import Top from './Top'
 import Corrections from './Corrections'
 import Staff from './Staff'
@@ -26,7 +27,7 @@ import Approvals from './Approvals'
 
 const common=[['more','More','menu'],['profile','My profile','people'],['recommendations','Documents','mail'],['corrections','Attendance regularization','clock'],['settings','Settings','menu']]
 const employee=[['dashboard','Home','home'],['attendance','Attendance','check'],['calendar','Calendar','calendar'],['leave','Leave','calendar'],...common,['wfh','Work from home','home'],['policies','Policies & procedures','report']]
-const manager=[['dashboard','Home','home'],['pending-attendance','Approvals','check'],['employees','People','people'],['notifications','Notices','bell'],...common,['workforce','Live workforce','people'],['versions','App versions','report'],['pending-leaves','Leave requests','check'],['schedule','Company calendar','calendar'],['leaves','Leave quotas','calendar'],['wfh','Work from home','home'],['report','Reports','report'],['email','Email settings','mail']]
+const manager=[['dashboard','Home','home'],['pending-attendance','Approvals','check'],['employees','People','people'],['notifications','Notices','bell'],...common,['celebrations','Celebrations','calendar'],['workforce','Live workforce','people'],['versions','App versions','report'],['pending-leaves','Leave requests','check'],['schedule','Company calendar','calendar'],['leaves','Leave quotas','calendar'],['wfh','Work from home','home'],['report','Reports','report'],['email','Email settings','mail']]
 export default function Workspace({user,logout,installed}){
  const admin=user.role==='manager', items=admin?manager:employee
  const [page,go]=useWorkspacePage(admin?'manager':'employee',items.map(x=>x[0]))
@@ -64,6 +65,7 @@ export default function Workspace({user,logout,installed}){
  {page==='dashboard'&&<Manager user={user} go={go} add={()=>setAdd(true)}/>}
  {page==='pending-attendance'&&<Approvals corrections={()=>correct()}/>}
  {page==='employees'&&<ManageEmployees onAddEmployee={()=>setAdd(true)}/>}
+ {page==='celebrations'&&<ManageCelebrations/>}
  {page==='notifications'&&<ManagerNotifications/>}
  {page==='pending-leaves'&&<PendingLeaves/>}
  {page==='schedule'&&<ManagerSchedule/>}

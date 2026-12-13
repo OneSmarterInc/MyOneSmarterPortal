@@ -47,6 +47,33 @@ class CelebrationsTest(TestCase):
         self.intern.save()
         self.assertEqual(len(self.events(self.manager)), 1)
 
+    def test_company_schedule(self, clock):
+        url = '/manager/celebrations/'
+        body = dict(title='Festival of lights', theme='diwali', day='2026-12-13', message='Happy Diwali!')
+        self.client.force_authenticate(user=self.intern)
+        self.assertEqual(self.client.post(url, body).status_code, 403)
+        self.client.force_authenticate(user=self.manager)
+        for invalid in [dict(day='2026-12-12'), dict(theme='invalid'), dict(title=' ')]:
+            self.assertEqual(self.client.post(url, {**body, **invalid}).status_code, 400)
+        response = self.client.post(url, body)
+        self.assertEqual(response.status_code, 201)
+        item = url + str(response.data['id']) + '/'
+        self.assertEqual(len(self.client.get(url).data['events']), 1)
+        self.assertEqual(self.events(self.manager), [])
+        self.client.force_authenticate(user=self.staff)
+        self.assertEqual(self.client.delete(item).status_code, 403)
+        self.assertEqual(self.client.put(item, body).status_code, 403)
+        feed = '/celebrations/?company=1'
+        self.assertTrue(any(e.get('theme') == 'diwali' for e in self.client.get(feed).data['events']))
+        self.assertEqual(daily_alerts(), 3)
+        self.assertEqual(daily_alerts(), 0)
+        self.client.force_authenticate(user=self.manager)
+        body['day'] = '2027-01-15'
+        self.assertEqual(self.client.put(item, body).status_code, 200)
+        self.assertEqual(self.client.get(feed).data['events'], [])
+        self.assertEqual(self.client.delete(item).status_code, 204)
+        self.assertEqual(self.client.get(url).data['events'], [])
+
     def test_private_alerts(self, clock):
         self.assertEqual(daily_alerts(), 2)
         self.assertFalse(Notification.objects.filter(user=self.manager).exists())

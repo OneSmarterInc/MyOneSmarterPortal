@@ -1,0 +1,49 @@
+.stitch-app :is(.occasionToday,.occasionList,.festivalPage){
+ --paper:var(--portal-background,#f7f8fa);--ink:var(--portal-text,#172033);--line:var(--portal-border,#e5e7eb);
+ --red:var(--portal-primary,#c7192d);--muted:var(--portal-muted,#64748b);--surface:var(--portal-surface,white)
+}
+.admin-workspace :is(.occasionList,.occasionToday,.festivalForm,.festivalSchedule,.festivalNotice){padding:clamp(14px,2vw,22px);min-width:0;color:var(--ink)}
+.occasionChoice{display:flex;align-items:center;justify-content:space-between}
+.admin-workspace .occasionSwitch{flex:none;width:48px;height:28px;border-radius:20px;background:#64748b;padding:4px}
+.occasionSwitch:before{display:block;content:"";background:white;width:20px;height:20px;border-radius:50%;transition:transform .15s}
+.admin-workspace .occasionSwitch[aria-checked=true]{background:#c7192d}
+.occasionSwitch[aria-checked=true]:before{transform:translateX(20px)}
+.festivalPage,.festivalForm,.festivalSchedule{display:grid;align-content:start;gap:18px;width:100%;min-width:0}
+.festivalPage{max-width:1200px;align-self:start}
+.festivalColumns{display:grid;gap:22px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.festivalPage h2,.occasionToday h2,.occasionList h2{font-size:18px;font-weight:600}
+.festivalPage p,.festivalPage small{font-size:14px;color:var(--muted)}
+.festivalForm label{display:grid;gap:6px;min-width:0}
+.festivalForm fieldset{min-width:0}
+.festivalForm :is(input,textarea){padding:10px 12px;border:1px solid var(--line);border-radius:9px;min-height:44px;background:var(--surface,white);color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.themeOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin-top:8px}
+.themeOptions button{display:flex;align-items:center;gap:8px;min-height:48px;text-align:left;line-height:1.35;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.themeOptions span{font-size:19px}
+.themeOptions button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 1px var(--accent)}
+.festivalCard{display:flex;align-items:center;gap:12px;padding:16px 12px;margin-top:10px;background:color-mix(in srgb,var(--accent) 9%,transparent);border-inline-start:4px solid var(--accent);border-radius:12px;overflow-wrap:anywhere}
+.festivalCard>span{font-size:30px}
+.festivalCard>div{min-width:0;flex:1}
+.festivalCard b,.festivalCard small{display:block}
+.festivalCard small{color:var(--muted);font-size:12px;margin:0 0 4px}
+.festivalCard p{white-space:pre-wrap;color:var(--ink);font-size:14px;margin-top:4px}
+.festivalCard button{width:48px;height:48px;flex:none;font-size:22px}
+.festivalActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.festivalActions button{min-height:44px}
+@media(max-width:1080px){.festivalColumns{grid-template-columns:minmax(0,1fr)}}
+.occasionToday{position:relative;overflow:hidden;border-inline-start:3px solid var(--red)}
+.occasionRow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;overflow-wrap:anywhere}
+.occasionRow+.occasionRow,.occasionList label+label{border-top:1px solid var(--line)}
+.occasionPhoto{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;color:var(--red);background:var(--paper);font-weight:600}
+.occasionPhoto img{width:44px;height:44px;object-fit:cover}
+.occasionRow time{font-size:13px;color:var(--muted)}
+.occasionRow button{height:48px;width:48px;font-size:22px;color:var(--muted)}
+.occasionList summary{line-height:24px;padding:12px 0;font-weight:600;cursor:pointer}
+.occasionList label{padding:14px 0;gap:16px}
+.occasionList small,.occasionToday small{display:block;color:var(--muted);margin-top:4px}
+.occasionFlakes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .occasionFlakes i{position:absolute;top:-10px;width:5px;height:8px;background:var(--red);animation:occasionFall 1.7s ease-out forwards}
+ .occasionFlakes i:nth-child(even){background:#db9b30}
+ .occasionFlakes i:nth-child(3n){background:#569b98}
+ @keyframes occasionFall{to{transform:translate(12px,145px) rotate(275deg);opacity:0}}
+}

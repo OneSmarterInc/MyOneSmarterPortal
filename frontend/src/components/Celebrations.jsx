@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
+import {ThemeCard} from './CelebrationTheme'
 import './celebrations.css'
 
 const path = 'celebrations/'
@@ -15,6 +16,9 @@ function Portrait({event}) {
 }
 
 function Occasion({event, today, dismiss}) {
+  if(event.kind === 'company') return <ThemeCard theme={event.theme} title={event.name}
+    message={today ? event.message : ''} day={!today && shortDate.format(new Date(event.day))}
+    dismiss={today ? dismiss : undefined}/>
   const birthday = event.kind === 'birthday'
   const label = birthday ? 'Birthday' : 'Work anniversary'
   const detail = birthday ? 'Wishing you a wonderful year ahead.' :
@@ -43,7 +47,7 @@ export default function Celebrations({user}) {
       if(document.hidden || pending) return
       pending = true
       try {
-        const {data} = await API.get(path, attendanceAuth())
+        const {data} = await API.get(path + '?company=1', attendanceAuth())
         if(active) setData(data)
       } catch { if(active) setData(null) }
       finally { pending = false }
@@ -62,13 +66,13 @@ export default function Celebrations({user}) {
     try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* Session only */ }
   }
   return <>
-    {today.length > 0 && <section className="panel occasionToday">
+    {today.length > 0 && <section className="panel admin-panel occasionToday">
       <div aria-hidden="true" className="occasionFlakes">{Array.from({length:14},(_,i)=>
         <i key={i} style={{left:(i*7+3)+'%', animationDelay:(i%4)*110+'ms'}}/>)}</div>
       <h2>Celebrating today</h2>
       {today.map(e=><Occasion key={e.id} event={e} today dismiss={()=>dismiss(e.id)}/>)}
     </section>}
-    <details className="panel occasionList">
+    <details className="panel admin-panel occasionList">
       <summary>Upcoming celebrations · {upcoming.length}</summary>
       <small>{upcoming.length ? 'Next 30 days' : 'No upcoming celebrations in the next 30 days.'}</small>
       {upcoming.map(e=><Occasion key={e.id} event={e}/>)}
@@ -93,14 +97,14 @@ export function CelebrationSettings({user}){
   const choices = [
     ['share_birthday','Share my birthday','Show my name, photo, day and month to colleagues. My age and birth year stay private.'],
     ['share_anniversary','Share my work anniversary','Show my name, photo, anniversary and years of service to colleagues.'],
-    ['alerts','Celebration alerts','One reminder at 9 AM IST on celebration days, including your own private occasions.']
+    ['alerts','Celebration alerts','A portal alert and Android push at 9 AM IST on celebration days, including your own private occasions.']
   ]
-  return <section className="panel occasionList">
+  return <section className="panel admin-panel occasionList">
     <h2>Celebrations</h2>
     {values && choices.filter(([field])=>field==='alerts'||user.role!=='manager').map(([field,title,detail])=>
-      <label className="line" key={field}><div><b>{title}</b><small>{detail}</small></div>
-        <input className="modeSwitch" type="checkbox" role="switch" checked={values[field]} disabled={busy}
-          onChange={e=>update({[field]:e.target.checked})}/>
+      <label className="line occasionChoice" key={field}><div><b>{title}</b><small>{detail}</small></div>
+        <button type="button" className="occasionSwitch" role="switch" aria-label={title} aria-checked={values[field]} disabled={busy}
+          onClick={()=>update({[field]:!values[field]})}/>
       </label>)}
     {busy && <small role="status">{values?'Saving…':'Loading…'}</small>}
     {error && <p role="alert">Could not {values?'save':'load'} preferences. <button className="red" onClick={()=>update()}>Reload</button></p>}

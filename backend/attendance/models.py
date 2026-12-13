@@ -65,6 +65,20 @@ class CelebrationSettings(models.Model):
     alerts = models.BooleanField(default=True)
 
 
+class CompanyCelebration(models.Model):
+    THEMES = ('general', 'birthday', 'christmas', 'halloween', 'diwali', 'holi',
+              'eid', 'new-year', 'independence', 'republic', 'onam', 'navratri',
+              'anniversary', 'achievement', 'welcome', 'gratitude')
+    theme = models.CharField(max_length=24, choices=[(key, key) for key in THEMES])
+    title = models.CharField(max_length=90)
+    message = models.CharField(max_length=400, blank=True)
+    day = models.DateField(db_index=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+
+    class Meta:
+        ordering = ['day', 'pk']
+
+
 class CelebrationRun(models.Model):
     day = models.DateField(primary_key=True)
 

@@ -1,3 +1,4 @@
+import Celebrations from './Celebrations';
 import UpcomingCalendar from './UpcomingCalendar';
 import './UpcomingCalendar.css';
 import RecordTable from './RecordTable';
@@ -8,7 +9,7 @@ import { formatAttendanceTime } from '../utils/attendanceTime';
 import { Person, Avatar, Status, Icon, localDate } from './AdminUI';
 import './CalmDashboard.css';
 
-export default function AdminOverview({ records, users, pendingLeaves, leaveRequests = [], busy, error, retry, navigate, addEmployee, onSelectEmployee }) {
+export default function AdminOverview({ user, records, users, pendingLeaves, leaveRequests = [], busy, error, retry, navigate, addEmployee, onSelectEmployee }) {
   const now = new Date();
   const today = localDate(now);
   const todays = records.filter(r => r.date === today);
@@ -64,6 +65,7 @@ export default function AdminOverview({ records, users, pendingLeaves, leaveRequ
         </section>
       </div>
     </div>
+    <Celebrations key={user.user_id} user={user} />
     <UpcomingCalendar />
   </div>;
 }
