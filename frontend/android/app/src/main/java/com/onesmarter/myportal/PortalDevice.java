@@ -38,11 +38,31 @@ public class PortalDevice extends Plugin {
             JSObject response = new JSObject();
             response.put("session", id);
             call.resolve(response);
+        } else if (call.getString("themes") != null) {
+            AttendanceWidget.schedule(getContext(),session,call.getString("themes"));
+            call.resolve();
         } else {
             AttendanceWidget.snapshot(getContext(),session,new WidgetShift(call.getString("now"),
                 call.getString("start"),call.getString("end"),call.getString("approval")));
             call.resolve();
         }
+    }
+
+    @PluginMethod public void savedAccount(PluginCall call) {
+        String id = call.getString("id", "");
+        if (!id.matches("[0-9]+")) { call.reject("Invalid account"); return; }
+        SharedPreferences saved = getContext().getSharedPreferences("saved_accounts", Context.MODE_PRIVATE);
+        JSObject result = new JSObject();
+        try {
+            if (call.getBoolean("remove",false)) {
+                saved.edit().remove(id).apply();
+            } else if (call.getString("token") != null) {
+                saved.edit().putString(id,WidgetKey.seal(call.getString("token"))).apply();
+            } else if (saved.contains(id)) {
+                result.put("token",WidgetKey.open(saved.getString(id,"")));
+            }
+            call.resolve(result);
+        } catch (Exception e) { call.reject("Unlock the device and try again."); }
     }
 
     @PluginMethod public void takeShortcut(PluginCall call) {

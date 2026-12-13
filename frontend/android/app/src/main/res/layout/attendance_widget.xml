@@ -6,7 +6,7 @@
         android:layout_width="match_parent" android:layout_height="wrap_content">
         <ImageView android:src="@drawable/portal_logo" android:layout_width="20dp" android:layout_height="20dp"
             android:contentDescription="@string/app_name"/>
-        <TextView android:text="@string/app_name" android:textColor="#F8FAFC" android:textSize="13sp"
+        <TextView android:id="@+id/widget_brand" android:maxLines="2" android:ellipsize="end" android:text="@string/app_name" android:textColor="#F8FAFC" android:textSize="13sp"
             android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:layout_height="wrap_content"/>
         <TextView android:id="@+id/widget_action" android:text="@string/widget_open" android:textColor="#FFFFFF" android:gravity="center"
             android:background="@drawable/widget_button" android:minWidth="92dp"

@@ -21,6 +21,14 @@ export default function PortalSettings({user}) {
       <button className="portal-switch" role="switch" aria-label="Dark mode" aria-checked={dark} onClick={toggle}/>
     </section>
     <CelebrationSettings key={user.user_id} user={user}/>
+    <section className="admin-panel portal-tools">
+      <div><h2>Switch account</h2><p>Sign out and choose a saved account or use another login.</p></div>
+      <button className="admin-button" onClick={()=>{
+        localStorage.removeItem('user')
+        window.location.hash=''
+        window.dispatchEvent(new Event('userUpdated'))
+      }}>Switch account</button>
+    </section>
     <ReleaseInfo />
   </div>;
 }

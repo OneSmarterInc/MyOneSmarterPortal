@@ -1,0 +1,10 @@
+.savedPicker{display:grid;gap:14px;margin:22px 0;min-width:0;overflow-wrap:anywhere}
+.savedPicker h2{font-size:20px;font-weight:600}
+.savedPicker button,.savedBack{min-height:46px;font-weight:600;color:var(--red,var(--portal-primary,#b51b30))}
+.savedPicker .primary{color:white}
+.savedPerson{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line,var(--portal-border,#dde1e8));border-radius:14px}
+.savedPerson button:first-child{display:flex;flex:1;min-width:0;align-items:center;gap:12px;text-align:left;color:inherit}
+.savedPerson span{border-radius:50%;display:grid;place-items:center;width:42px;height:42px;flex:none;background:#fce6ea;color:#952033}
+.savedPerson small{display:block;font-weight:400}
+.savedPerson button:last-child{font-size:12px}
+.savedPicker button:disabled{opacity:.55}

@@ -60,6 +60,7 @@ export default function ManageCelebrations(){
     announce('')
     try {
       await API.delete(path + item.id + '/',attendanceAuth())
+      window.dispatchEvent(new Event("celebrationsChanged"))
       setData({...data,events:data.events.filter(row=>row.id!==item.id)})
       if(item.id===draft.id) setDraft(empty(data.today))
       announce('Celebration removed.')

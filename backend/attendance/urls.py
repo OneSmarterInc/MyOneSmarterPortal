@@ -32,6 +32,7 @@ from .views import (
 router = DefaultRouter()
 router.register(r'attendance', AttendanceViewSet)
 
+from .saved_login import saved_login
 from .celebrations import celebrations, manage_celebrations
 
 urlpatterns = [
@@ -69,6 +70,7 @@ urlpatterns = [
     path('leaves/', leave_requests_list, name='leave_requests_list'),
     path('leaves/<int:pk>/', update_leave_request, name='update_leave_request'),
     path('register/', register_user, name='register'),
+    path('saved-login/', saved_login),
     path('login/', login_user, name='login'),
     path('manager/create-user/', manager_create_user, name='manager_create_user'),
     path('smtp-settings/', smtp_settings_view, name='smtp_settings'),

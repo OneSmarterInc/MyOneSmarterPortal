@@ -275,27 +275,32 @@ def login_user(request):
     user = authenticate(username=account.username if account else username, password=password)
     
     if user is not None:
-        if user.is_superuser:
-            role = 'manager'
-            is_first_login = False
-        else:
-            profile = user.profile if hasattr(user, 'profile') else None
-            role = profile.role if profile else 'student'
-            is_first_login = profile.is_first_login if profile else False
-            
-        return Response({
-            'message': 'Login successful', 
-            'user_id': user.id, 
-            'letter_token': issue_letter_token(user),
-            'username': user.username,
-            'first_name': user.first_name, 'last_name': user.last_name,
-            'full_name': user.get_full_name().strip(),
-            'needs_name': not (user.first_name.strip() and user.last_name.strip()),
-            'role': role,
-            'is_first_login': is_first_login
-        }, status=status.HTTP_200_OK)
-        
+        from .saved_login import remember
+        return remember(request, user, login_response(user))
+
     return Response({'error': 'Invalid username or password'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+def login_response(user):
+    if user.is_superuser:
+        role = 'manager'
+        is_first_login = False
+    else:
+        profile = user.profile if hasattr(user, 'profile') else None
+        role = profile.role if profile else 'student'
+        is_first_login = profile.is_first_login if profile else False
+
+    return Response({
+        'message': 'Login successful',
+        'user_id': user.id,
+        'letter_token': issue_letter_token(user),
+        'username': user.username,
+        'first_name': user.first_name, 'last_name': user.last_name,
+        'full_name': user.get_full_name().strip(),
+        'needs_name': not (user.first_name.strip() and user.last_name.strip()),
+        'role': role,
+        'is_first_login': is_first_login
+    }, status=status.HTTP_200_OK)
 
 @api_view(['POST'])
 def change_password(request):

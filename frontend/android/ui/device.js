@@ -3,6 +3,8 @@ import {useEffect,useState} from 'react'
 import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
 
+import {widgetThemes} from './widgetThemes'
+
 const device=registerPlugin('PortalDevice')
 const show = data => device.widget(data).catch(()=>null)
 export function useDevice(user){
@@ -28,6 +30,17 @@ export function useDevice(user){
         reported=Date.now()
       }catch{/* retry at next sync */}finally{reporting=false}
     }
+    let syncingThemes=false
+    async function syncThemes(){
+      if(document.hidden || syncingThemes)return
+      syncingThemes=true
+      try{
+        const binding=await configured
+        if(!binding || controller.signal.aborted)return
+        const {data}=await API.get('celebrations/?company=1',config)
+        if(!controller.signal.aborted)await show({session:binding.session,themes:JSON.stringify(widgetThemes(data))})
+      }catch{/* Keep the last dated schedule offline. */}finally{syncingThemes=false}
+    }
     async function sync(){
       if(document.hidden)return
       report()
@@ -51,12 +64,19 @@ export function useDevice(user){
     }
     sync()
     shortcut()
+    syncThemes()
+    const themeTimer=setInterval(syncThemes,300000)
+    document.addEventListener('visibilitychange',syncThemes)
+    window.addEventListener('celebrationsChanged',syncThemes)
     const timer=setInterval(sync,60000)
     document.addEventListener('visibilitychange',sync)
     window.addEventListener('punchSaved',sync)
     window.addEventListener('portalShortcut',shortcut)
     return ()=>{
       controller.abort()
+      clearInterval(themeTimer)
+      document.removeEventListener('visibilitychange',syncThemes)
+      window.removeEventListener('celebrationsChanged',syncThemes)
       clearInterval(timer)
       document.removeEventListener('visibilitychange',sync)
       window.removeEventListener('punchSaved',sync)

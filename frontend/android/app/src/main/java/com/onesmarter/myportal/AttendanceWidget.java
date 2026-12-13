@@ -33,6 +33,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
     static synchronized String configure(Context c, boolean manager, String token) {
         String session = UUID.randomUUID().toString();
         SharedPreferences.Editor edit = prefs(c).edit().clear().putBoolean("manager",manager);
+        if (manager) edit.putString("session",session);
         if (!manager && token != null && !token.isEmpty()) {
             try {
                 edit.putString("credential",WidgetKey.seal(token)).putString("session",session);
@@ -44,6 +45,13 @@ public final class AttendanceWidget extends AppWidgetProvider {
         lastPunch = 0;
         render(c);
         return session;
+    }
+
+    static synchronized void schedule(Context c, String session, String themes) {
+        SharedPreferences p = prefs(c);
+        if (!session.equals(p.getString("session",null)) || themes.equals(p.getString("themes",""))) return;
+        p.edit().putString("themes",themes).apply();
+        render(c);
     }
 
     static synchronized void snapshot(Context c, String session, WidgetShift shift) {
@@ -112,6 +120,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
             Intent event = new Intent(c,AttendanceWidget.class).setAction(TAP).setData(target(p,time));
             button = PendingIntent.getBroadcast(c,17,event,flags);
         }
+        WidgetTheme.apply(c,view,p.getString("themes","{}"),time.substring(0,10));
         view.setTextViewText(R.id.widget_status,title);
         view.setTextViewText(R.id.widget_action,label);
         view.setTextViewText(R.id.widget_time,detail);

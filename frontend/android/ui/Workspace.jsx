@@ -56,7 +56,7 @@ export default function Workspace({user,logout,installed}){
      localStorage.setItem('portal.dark',enabled?'yes':'no')
    }}/></label><CelebrationSettings user={user}/><ReleaseInfo installed={installed}/></section>}
  {page==='corrections'&&<Corrections user={user} admin={admin} selectedDay={selectedDay}/>}
- {page==='more'&&<section className="panel menuList">{items.slice(5).map(([id,title,icon])=><button key={id} onClick={()=>id==="corrections"?correct():go(id)}><Icon name={icon}/>{title}<span>›</span></button>)}<button className="red" onClick={logout}><Icon name="lock"/>Sign out</button></section>}
+ {page==='more'&&<section className="panel menuList">{items.slice(5).map(([id,title,icon])=><button key={id} onClick={()=>id==="corrections"?correct():go(id)}><Icon name={icon}/>{title}<span>›</span></button>)}<button onClick={logout}><Icon name="people"/>Switch account<span>›</span></button><button className="red" onClick={logout}><Icon name="lock"/>Sign out</button></section>}
  {page==='profile'&&<EmployeeProfile user={user}/>}
  {page==='recommendations'&&<Documents admin={admin}/>}
  {admin ? <>

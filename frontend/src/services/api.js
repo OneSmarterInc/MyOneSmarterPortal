@@ -5,8 +5,11 @@ const API = axios.create({
 });
 API.interceptors.response.use(response => response, error => {
     if (error.response?.status === 401 && error.config?.headers?.Authorization) {
-        localStorage.removeItem('user');
-        window.dispatchEvent(new Event('userUpdated'));
+        const active = JSON.parse(localStorage.getItem('user') || 'null');
+        if (active && error.config.headers.Authorization === 'Bearer ' + active.letter_token) {
+            localStorage.removeItem('user');
+            window.dispatchEvent(new Event('userUpdated'));
+        }
     }
     return Promise.reject(error);
 });
