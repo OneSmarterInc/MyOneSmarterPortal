@@ -1,0 +1,26 @@
+{
+  "name": "MyOneSmarter Portal",
+  "short_name": "MyOneSmarter",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f9fb",
+  "theme_color": "#c7192d",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "type": "image/png",
+      "sizes": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Attendance",
+      "url": "/#/employee/dashboard"
+    },
+    {
+      "name": "Settings",
+      "url": "/#/employee/settings"
+    }
+  ]
+}

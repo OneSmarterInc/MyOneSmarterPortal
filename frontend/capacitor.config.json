@@ -1,0 +1,8 @@
+{
+  "appId": "com.onesmarter.myportal",
+  "appName": "MyOneSmarter",
+  "webDir": "dist-android",
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["alert", "sound"] }
+  }
+}

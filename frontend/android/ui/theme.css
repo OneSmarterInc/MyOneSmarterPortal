@@ -1,0 +1,35 @@
+.admin-workspace input.modeSwitch{appearance:none;min-width:50px!important;width:50px!important;height:30px!important;padding:0;border:0;position:relative;flex:none;width:50px;height:30px;border-radius:20px;background:#758197;transition:background .2s}
+.admin-workspace input.modeSwitch:checked{background:#cb2339}
+.modeSwitch:before{content:"";position:absolute;inset:4px auto auto 4px;width:22px;height:22px;background:white;border-radius:50%;transition:transform .2s}
+.modeSwitch:checked:before{transform:translateX(20px)}
+.selectPunch{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--muted);font-size:13px}
+.selectPunch input{accent-color:#c7192d;width:21px;height:21px}
+.correction label{min-width:0;display:grid;gap:5px}
+.correction .find{padding:10px;max-width:100%;border-radius:10px}
+html{color-scheme:light}
+html.night{color-scheme:dark;background:#10141d}
+.night body{--ink:#f0f3f9;--muted:#afbdd1;--red:#ff8e9b;--paper:#10141d;--line:#364155;--surface:#1b2331;color:var(--ink)}
+.night :is(.admin-workspace,.phoneNav button,.seg,.entry,.phoneTop,.admin-page-heading h1){color:var(--ink)}
+.night :is(.panel,.phoneTop,.phoneNav,.tap,.sheet,.entry,.find,.splash,.chips button,.line select,.act,.admin-button,.admin-panel,.admin-modal,.upcoming-calendar,.employee-notice,.bg-white,dialog,.admin-card){
+ background:var(--surface);border-color:var(--line);color:var(--ink)
+}
+.night :is(.seg,.admin-table th,.admin-toolbar,.admin-summary,.admin-filters,.admin-pagination,.admin-table-footer,.admin-tabs,.bg-zinc-50,.bg-gray-50,.bg-slate-50,.bg-zinc-100,.bg-gray-100,.bg-slate-100){background:#263146;color:var(--ink)}
+.night :is(.seg button[aria-pressed=true],.phoneNav [aria-current] span,.pill,.admin-avatar,.identity .admin-avatar,.admin-error,.act.Absent,.bg-red-50){background:#492431;color:var(--red)}
+.night :is(.phoneNav [aria-current],.red,.admin-link,.admin-tab.active,.text-red-700,.text-red-600){color:var(--red)}
+.night :is(.admin-button.primary,.cta,.chips button[aria-pressed=true]){background:#c7192d;color:white;border-color:#c7192d}
+.night .admin-table tr:hover td{background:var(--surface)}
+.night .act.Present{background:#14673e;color:#fff}
+.night .act.Late{background:#473616;color:#ffdb8a;border-color:#805f27}
+.night .metrics button:nth-child(2) strong{color:#70e4ab}
+.night .metrics button:nth-child(3) strong{color:#ffc462}
+.night :is(.admin-page-heading p,.admin-person small,.text-zinc-500,.text-zinc-600,.text-gray-500,.text-gray-600,.text-slate-500,.text-slate-600,.upcoming-event small){color:var(--muted)}
+.night :is(.text-zinc-700,.text-zinc-800,.text-zinc-900,.text-slate-700,.text-slate-800,.text-slate-900,.text-gray-700,.text-gray-800,.text-gray-900,.admin-person strong,.admin-modal h2,.admin-panel h2,.admin-table td){color:var(--ink)}
+.night :is(.admin-workspace,.phoneTop,dialog) :is(input:not([type=checkbox]):not([type=radio]),textarea,select,option){background:#141b28;color:var(--ink);border-color:var(--line)}
+.night :is(.admin-panel,.admin-modal,.admin-workspace,.phoneTop) :is(td,th,.border,.border-b,.border-t,.admin-button:not(.primary)){border-color:var(--line)}
+.night .admin-workspace .admin-button:not(.primary){background:#222d40;color:var(--ink)}
+.night .entry input{background:transparent}
+.night .review small{color:white}
+.night .sheet::backdrop{background:#0009}
+.night .menuList span{color:var(--muted)}
+.night .admin-workspace .admin-error{color:#ffb7bf;background:#45212d}
+.night :is(.admin-field label,.admin-field>span,.admin-panel label,.admin-panel h3,.admin-panel p,.admin-panel strong){color:var(--ink)}

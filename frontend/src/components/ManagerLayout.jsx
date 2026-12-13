@@ -1,3 +1,4 @@
+import Workforce from './Workforce';
 import ManagerNotifications from './ManagerNotifications';
 import AddEmployeeDialog from './AddEmployeeDialog';
 import EmployeeProfile from './EmployeeProfile';
@@ -20,7 +21,7 @@ import PendingLeaves from './PendingLeaves';
 import ManageWFH from './ManageWFH'; // <-- Import the new component
 
 export default function ManagerLayout({ user }) {
-  const [activeTab, navigatePage] = useWorkspacePage('manager', ['dashboard', 'pending-attendance', 'pending-leaves', 'schedule', 'employees', 'leaves', 'wfh', 'report', 'notifications', 'email', 'profile', 'recommendations', 'settings', 'corrections']);
+  const [activeTab, navigatePage] = useWorkspacePage('manager', ['dashboard', 'workforce', 'versions', 'pending-attendance', 'pending-leaves', 'schedule', 'employees', 'leaves', 'wfh', 'report', 'notifications', 'email', 'profile', 'recommendations', 'settings', 'corrections']);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [createMode,setCreateMode] = useState(false);
   const [approvalFilter,setApprovalFilter] = useState('all');
@@ -31,6 +32,7 @@ export default function ManagerLayout({ user }) {
 
   const navigation = [
     { id: 'dashboard', label: 'Overview', icon: 'dashboard' },
+    { id: 'workforce', label: 'Live workforce', icon: 'people' },
     { id: 'pending-attendance', label: 'Attendance', icon: 'clock' },
     { id: 'corrections', label: 'Attendance corrections', icon: 'edit' },
     { id: 'pending-leaves', label: 'Leave requests', icon: 'check' },
@@ -40,6 +42,7 @@ export default function ManagerLayout({ user }) {
     { id: 'wfh', label: 'Work from home', icon: 'home' },
     { id: 'report', label: 'Reports', icon: 'report' },
     { id: 'notifications', label: 'Notifications', icon: 'bell' },
+    { id: 'versions', label: 'App versions', icon: 'report' },
     { id: 'email', label: 'Email settings', icon: 'mail' },
     { id: 'profile', label: 'My profile', icon: 'people' },
     { id: 'recommendations', label: 'Documents', icon: 'mail' },
@@ -64,6 +67,8 @@ export default function ManagerLayout({ user }) {
       {createMode && <AddEmployeeDialog onClose={() => setCreateMode(false)} onCreated={() => window.dispatchEvent(new Event('peopleUpdated'))} />}
       {/* Main Content Area */}
       <div className="stitch-content flex-grow p-4 sm:p-8 bg-[#f7f7f8] print:p-0 print:bg-white flex justify-center w-full min-w-0">
+        {activeTab === 'workforce' && <Workforce key="live" />}
+        {activeTab === 'versions' && <Workforce key="versions" versions />}
         {activeTab === 'settings' && <PortalSettings />}
         {activeTab === 'corrections' && <AttendanceCorrections user={user} admin/>}
         {activeTab === 'recommendations' && <Documents admin />}

@@ -1,3 +1,4 @@
+import { ReleaseInfo } from './Workforce';
 import React, { useState } from 'react';
 
 const preference = 'portal.web.dark';
@@ -18,5 +19,6 @@ export default function PortalSettings() {
       <div><h2>Dark mode</h2><p>Use a dark background in this browser.</p></div>
       <button className="portal-switch" role="switch" aria-label="Dark mode" aria-checked={dark} onClick={toggle}/>
     </section>
+    <ReleaseInfo />
   </div>;
 }

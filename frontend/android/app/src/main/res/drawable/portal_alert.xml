@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- The portal S and two arcs, separated for Android's single-color mask. -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M16.6,2.2 C10.4,-0.6 3.5,3.4 5.7,8.9 C7.1,12.4 13.1,13.7 14.4,16.5 C15.6,19.2 11.5,21.8 7.4,21.8 C13.6,24.6 20.5,20.6 18.3,15.1 C16.9,11.6 10.9,10.3 9.6,7.5 C8.4,4.8 12.5,2.2 16.6,2.2Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M3.8,5.1 C-0.7,10.1 1.1,18.1 6.5,20 C9.3,20.7 12,19 12.5,17.4 C6.2,17.9 2.2,11.9 3.8,5.1Z M20.2,18.9 C24.7,13.9 22.9,5.9 17.5,4 C14.7,3.3 12,5 11.5,6.6 C17.8,6.1 21.8,12.1 20.2,18.9Z"/>
+</vector>

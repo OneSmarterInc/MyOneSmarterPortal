@@ -37,7 +37,7 @@ export default function AdminOverview({ records, users, pendingLeaves, leaveRequ
   return <div className="calm-dashboard">
     <header className="admin-page-heading calm-heading">
       <div><h1>Operations overview</h1><p>{now.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })} · OneSmarter Inc.</p></div>
-      <button className="admin-button primary" onClick={addEmployee}><Icon name="people"/>Onboard employee</button>
+      <div className="flex gap-2 flex-wrap"><button className="admin-button" onClick={()=>navigate("workforce")}>Live workforce</button><button className="admin-button primary" onClick={addEmployee}><Icon name="people"/>Onboard employee</button></div>
     </header>
     {error && <div className="admin-error" role="alert">{error} <button onClick={retry}>Try again</button></div>}
     <section className="stitch-summary" aria-label="Daily summary">{metrics.map(m => <button key={m.label} onClick={m.action}><span>{m.label}</span><strong>{unavailable ? '—' : m.value}</strong></button>)}</section>

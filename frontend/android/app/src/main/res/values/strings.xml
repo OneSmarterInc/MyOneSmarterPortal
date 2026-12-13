@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MyOneSmarter</string>
+    <string name="title_activity_main">MyOneSmarter</string>
+    <string name="package_name">com.onesmarter.myportal</string>
+    <string name="custom_url_scheme">com.onesmarter.myportal</string>
+    <string name="widget_title">My attendance</string>
+    <string name="widget_description">See shift status and open the portal to check in or out.</string>
+    <string name="widget_open">Open</string>
+</resources>

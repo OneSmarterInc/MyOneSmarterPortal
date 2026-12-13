@@ -1,0 +1,75 @@
+import Workforce, {ReleaseInfo} from '/src/components/Workforce'
+import ManagerNotifications from '/src/components/ManagerNotifications';
+import AddEmployeeDialog from '/src/components/AddEmployeeDialog';
+import EmployeeProfile from '/src/components/EmployeeProfile';
+import Documents from '/src/components/Documents';
+import ManageEmployees from '/src/components/ManageEmployees';
+import EmailSettings from '/src/components/EmailSettings';
+import ManagerSchedule from '/src/components/ManagerSchedule';
+import ManagerReport from '/src/components/ManagerReport';
+import ManageLeaves from '/src/components/ManageLeaves';
+import PendingLeaves from '/src/components/PendingLeaves';
+import ManageWFH from '/src/components/ManageWFH'; // <-- Import the new component
+import EmployeeLeave from '/src/components/EmployeeLeave';
+import EmployeeWFH from '/src/components/EmployeeWFH';
+import EmployeePolicies from '/src/components/EmployeePolicies';
+import React,{useState,useEffect} from 'react'
+import {Icon} from '/src/components/AdminUI'
+import {useWorkspacePage} from '/src/utils/useWorkspacePage'
+import Top from './Top'
+import Corrections from './Corrections'
+import Staff from './Staff'
+import Manager from './Manager'
+import Approvals from './Approvals'
+
+const common=[['more','More','menu'],['profile','My profile','people'],['recommendations','Documents','mail'],['corrections','Attendance regularization','clock'],['settings','Settings','menu']]
+const employee=[['dashboard','Home','home'],['attendance','Attendance','check'],['calendar','Calendar','calendar'],['leave','Leave','calendar'],...common,['wfh','Work from home','home'],['policies','Policies & procedures','report']]
+const manager=[['dashboard','Home','home'],['pending-attendance','Approvals','check'],['employees','People','people'],['notifications','Notices','bell'],...common,['workforce','Live workforce','people'],['versions','App versions','report'],['pending-leaves','Leave requests','check'],['schedule','Company calendar','calendar'],['leaves','Leave quotas','calendar'],['wfh','Work from home','home'],['report','Reports','report'],['email','Email settings','mail']]
+export default function Workspace({user,logout,installed}){
+ const admin=user.role==='manager', items=admin?manager:employee
+ const [page,go]=useWorkspacePage(admin?'manager':'employee',items.map(x=>x[0]))
+ const [dark,setDark]=useState(()=>document.documentElement.classList.contains('night'))
+ const [selectedDay,chooseDay]=useState('')
+ function correct(day=''){chooseDay(day);go('corrections')}
+ const [add,setAdd]=useState(false)
+ useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[page])
+ const main=items.slice(0,5), selected=main.some(x=>x[0]===page)?page:'more'
+ return <>
+ <Top user={user} page={page} go={go}/>
+ <main className="phoneBody admin-workspace">
+ {page==='settings'&&<section className="pile"><h2>Settings</h2>
+   <label className="panel line"><div><b>Dark mode</b><small>Use a dark appearance on this device</small></div>
+   <input className="modeSwitch" type="checkbox" role="switch" checked={dark} onChange={e=>{
+     const enabled=e.target.checked
+     setDark(enabled)
+     document.documentElement.classList.toggle('night',enabled)
+     localStorage.setItem('portal.dark',enabled?'yes':'no')
+   }}/></label><ReleaseInfo installed={installed}/></section>}
+ {page==='corrections'&&<Corrections user={user} admin={admin} selectedDay={selectedDay}/>}
+ {page==='more'&&<section className="panel menuList">{items.slice(5).map(([id,title,icon])=><button key={id} onClick={()=>id==="corrections"?correct():go(id)}><Icon name={icon}/>{title}<span>›</span></button>)}<button className="red" onClick={logout}><Icon name="lock"/>Sign out</button></section>}
+ {page==='profile'&&<EmployeeProfile user={user}/>}
+ {page==='recommendations'&&<Documents admin={admin}/>}
+ {admin ? <>
+ {page==='workforce'&&<Workforce key="live"/>}
+ {page==='versions'&&<Workforce key="versions" versions/>}
+ {page==='dashboard'&&<Manager go={go} add={()=>setAdd(true)}/>}
+ {page==='pending-attendance'&&<Approvals corrections={()=>correct()}/>}
+ {page==='employees'&&<ManageEmployees onAddEmployee={()=>setAdd(true)}/>}
+ {page==='notifications'&&<ManagerNotifications/>}
+ {page==='pending-leaves'&&<PendingLeaves/>}
+ {page==='schedule'&&<ManagerSchedule/>}
+ {page==='leaves'&&<ManageLeaves/>}
+ {page==='report'&&<ManagerReport/>}
+ {page==='email'&&<EmailSettings/>}
+ {page==='wfh'&&<ManageWFH/>}
+ {add&&<AddEmployeeDialog onClose={()=>setAdd(false)} onCreated={()=>window.dispatchEvent(new Event('peopleUpdated'))}/>}
+ </>:<>
+ {['dashboard','attendance','calendar'].includes(page)&&<Staff correct={correct} key={page} user={user} page={page} onNavigate={go}/>}
+ {page==='leave'&&<EmployeeLeave user={user}/>}
+ {page==='wfh'&&<EmployeeWFH user={user}/>}
+ {page==='policies'&&<EmployeePolicies/>}
+ </>}
+ </main>
+ <nav className="phoneNav" aria-label="Main navigation"><div>{main.map(([id,title,icon])=><button key={id} aria-current={selected===id?'page':undefined} onClick={()=>go(id)}><span>{icon==='menu'?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>:<Icon name={icon}/>}</span>{title}</button>)}</div></nav>
+ </>
+}
