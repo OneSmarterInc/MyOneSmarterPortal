@@ -96,6 +96,22 @@ def create_user_profile(sender, instance, created, **kwargs):
         UserProfile.objects.create(user=instance)
 
 
+class AlertPreferences(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='alert_preferences')
+    options = models.JSONField(default=dict)
+
+
+class ScheduledAnnouncement(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+    audience = models.CharField(max_length=12)
+    recipients = models.JSONField(default=list)
+    message = models.TextField()
+    next_send = models.DateTimeField(db_index=True)
+    frequency = models.CharField(max_length=10)
+    anchor = models.PositiveSmallIntegerField()
+    revision = models.PositiveIntegerField(default=1)
+
+
 class Announcement(models.Model):
     title = models.CharField(max_length=200)
     message = models.TextField()
@@ -106,6 +122,7 @@ class Announcement(models.Model):
 
 
 class Notification(models.Model):
+    category = models.CharField(max_length=24, blank=True)
     attendance_key = models.CharField(max_length=96, null=True, unique=True)
     announcement = models.ForeignKey(Announcement, null=True, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='portal_notifications')

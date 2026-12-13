@@ -11,6 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .letter_auth import LetterAuthentication
+from .alert_options import channel
 from .models import PushDevice
 
 logger = logging.getLogger(__name__)
@@ -69,14 +70,18 @@ def deliver(project_id, key, title, body, user_id):
         if user_id is not None:
             devices = devices.filter(user_id=user_id, access_version__isnull=True)
         batch = []
-        for device in devices.iterator(chunk_size=100):
+        for device in devices.select_related('user__alert_preferences').iterator(chunk_size=100):
+            settings = getattr(getattr(device.user, 'alert_preferences', None), 'options', {})
+            channel_id = channel(settings)
+            if not channel_id or (key.startswith('calendar-event-') and not settings.get('holidays', True)):
+                continue
             if device.access_version is not None:
                 if device.access_version != device.user.profile.access_version:
                     continue
                 batch.append(messaging.Message(
                     token=device.token, data={"id": key, "user_id": str(device.user_id)},
                     notification=messaging.Notification(title=title[:160], body=body[:440]),
-                    android=messaging.AndroidConfig(priority="high", notification=messaging.AndroidNotification(channel_id="portal"))))
+                    android=messaging.AndroidConfig(priority="high", notification=messaging.AndroidNotification(channel_id=channel_id))))
                 if len(batch) == 100:
                     send_batch(messaging, project_id, batch)
                     batch = []

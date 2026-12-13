@@ -17,6 +17,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from .letter_auth import issue_letter_token, LetterAuthentication
 from .notifications import notify
+from .alert_options import options as alert_options
 from django.core.mail import send_mail, get_connection, EmailMessage
 from django.conf import settings
 from .models import Attendance, UserProfile, SMTPSettings, CompanySchedule, CalendarAnnouncement, LeaveRequest, LeaveAllocation
@@ -516,7 +517,10 @@ def get_schedules(request):
     return Response(data, status=status.HTTP_200_OK)
 
 @api_view(['GET'])
+@authentication_classes([LetterAuthentication])
 def calendar_announcements(request):
+    if request.user.is_authenticated and not alert_options(request.user.pk).get('holidays', True):
+        return Response([])
     events = CalendarAnnouncement.objects.filter(date__gte=timezone.localdate()).order_by('-id')[:200]
     return Response([{
         'id': event.id, 'date': str(event.date), 'day_type': event.day_type,

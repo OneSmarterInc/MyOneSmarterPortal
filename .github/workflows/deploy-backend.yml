@@ -52,6 +52,7 @@ jobs:
           "$TEST_ENV/bin/python" manage.py test \
             attendance.test_checkout_approval \
             attendance.test_attendance_clock \
+            attendance.test_scheduling \
             attendance.test_reminders \
             attendance.test_auto_checkout \
             attendance.test_workforce \

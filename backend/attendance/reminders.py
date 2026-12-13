@@ -1,5 +1,6 @@
 from datetime import time
 from django.db import transaction
+from .alert_options import options
 from .attendance_time import current_ist
 from .models import Attendance, CompanySchedule, LeaveRequest, Notification, UserProfile
 from .push import enqueue
@@ -7,9 +8,12 @@ from .push import enqueue
 
 @transaction.atomic
 def alert(uid, day, kind, title, message):
+    category = 'auto' if kind == 'auto' else 'check'+kind.split('-')[0]
+    if not options(uid).get(category, True):
+        return 0
     note, created = Notification.objects.get_or_create(
         attendance_key=f'{day}:{uid}:{kind}',
-        defaults=dict(user_id=uid, title=title, message=message, destination='dashboard'))
+        defaults=dict(category=category, user_id=uid, title=title, message=message, destination='dashboard'))
     if created:
         enqueue([note])
     return int(created)

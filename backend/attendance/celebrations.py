@@ -155,7 +155,7 @@ def daily_alerts():
     if now.hour < 9 or not CelebrationRun.objects.get_or_create(day=now.date())[1]:
         return 0
     profiles = list(UserProfile.objects.filter(user__is_active=True,
-        role__in=['employee', 'intern', 'manager']).select_related('user__celebrations'))
+        role__in=['employee', 'intern', 'manager']).select_related('user__celebrations', 'user__alert_preferences'))
     private = {}
     shared = set()
     for profile in profiles:
@@ -166,9 +166,12 @@ def daily_alerts():
     recipients = set(CompanyCelebration.objects.filter(day=now.date()).values_list('recipient_id', flat=True))
     notes = []
     for profile in profiles:
-        company_day = None in recipients or profile.user_id in recipients
-        mine = private.get(profile.user_id, set())
-        if not (mine or shared or company_day) or not preferences(profile.user).alerts:
+        settings = getattr(getattr(profile.user, 'alert_preferences', None), 'options', {})
+        company_day = (None in recipients or profile.user_id in recipients) and settings.get('festivals', True)
+        enabled = {k for k in ('birthday', 'anniversary') if settings.get(k, True)}
+        mine = private.get(profile.user_id, set()) & enabled
+        visible = shared & enabled
+        if not (mine or visible or company_day) or not preferences(profile.user).alerts:
             continue
         if mine:
             message = ' and '.join('happy birthday' if k == 'birthday' else
@@ -177,9 +180,10 @@ def daily_alerts():
             message = 'See today’s celebrations on your OneSmarter dashboard.'
         else:
             message = 'Celebrate ' + ' and '.join('birthdays' if k == 'birthday' else
-                'work anniversaries' for k in sorted(shared)) + ' with your team today.'
+                'work anniversaries' for k in sorted(visible)) + ' with your team today.'
         # Reuse the informational notification type (no request link).
         notes.append(Notification.objects.create(user_id=profile.user_id,
+            category=sorted(mine or ({'festivals'} if company_day else visible))[0],
             destination='announcement', title='OneSmarter celebrations', message=message))
     enqueue(notes)
     return len(notes)

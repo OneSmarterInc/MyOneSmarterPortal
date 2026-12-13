@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .letter_auth import LetterAuthentication
 from .models import Notification, Announcement
+from .alert_options import options
 from .push import enqueue, send_after_commit
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -19,7 +20,12 @@ class ManagerOnly(BasePermission):
 
 @transaction.atomic
 def notify(user_id, title, message, destination):
-    item = Notification.objects.create(user_id=user_id, title=title, message=message, destination=destination)
+    category = {'wfh': 'wfh', 'leave': 'leave', 'recommendations': 'documents'}.get(destination, 'attendance')
+    if title.startswith('Attendance correction'):
+        category = 'corrections'
+    if not options(user_id).get(category, True):
+        return
+    item = Notification.objects.create(category=category, user_id=user_id, title=title, message=message, destination=destination)
     enqueue([item])
     send_after_commit(f"decision-{item.pk}", title, message, user_id)
 
@@ -73,22 +79,30 @@ def compose(request):
     form = ManagerMessage(data=request.data)
     form.is_valid(raise_exception=True)
     ids = set(form.validated_data['recipients'])
-    recipients = list(people.filter(pk__in=ids).order_by('username'))
+    recipients = list(people.filter(pk__in=ids).select_related("alert_preferences").order_by('username'))
     if len(recipients) != len(ids):
         return Response({'detail': 'The recipient list changed. Refresh and select recipients again.'}, status=400)
-    sender = request.user.get_full_name() or request.user.username
+    return Response({'sent': dispatch(request.user, recipients, form.validated_data['message'])}, status=201)
+
+
+def dispatch(owner, recipients, message):
+    recipients = [p for p in recipients if getattr(getattr(p, 'alert_preferences', None),
+                                                   'options', {}).get('announcements', True)]
+    ids = {p.pk for p in recipients}
+    sender = owner.get_full_name() or owner.username
     announcement = Announcement.objects.create(
-        title=f'Message from {sender}'[:200], message=form.validated_data['message'],
+        title=f'Message from {sender}'[:200], message=message,
         sent_at=timezone.now(), recipients=[p.get_full_name() or p.username for p in recipients])
     notifications = Notification.objects.bulk_create([
         Notification(user_id=pk, title=announcement.title, announcement=announcement,
-                     message=form.validated_data['message'], destination='announcement')
+                     message=message, category='announcements', destination='announcement')
         for pk in ids
     ])
     enqueue(notifications)
     for item in notifications:
         send_after_commit(f"decision-{item.pk}", item.title, item.message, item.user_id)
-    return Response({'sent': len(ids)}, status=201)
+    return len(ids)
+
 
 
 @api_view(['GET'])

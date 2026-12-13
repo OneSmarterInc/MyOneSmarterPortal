@@ -3,6 +3,8 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 from attendance.models import PushDelivery, PushDevice
 from attendance.reminders import still_due
+from attendance.alert_options import options, channel
+from attendance.scheduled import run_due
 
 
 def preview(message):
@@ -28,6 +30,11 @@ def deliver(messaging, report=None):
                 report(f'Push {pk}: skipped stale or inactive registration')
             job.delete()
             continue
+        settings = options(note.user_id)
+        channel_id = channel(settings)
+        if not channel_id or not settings.get(note.category, True):
+            job.delete()
+            continue
         reminder = note.attendance_key and not note.attendance_key.endswith(':auto')
         if reminder and not still_due(note):
             job.delete()
@@ -40,7 +47,7 @@ def deliver(messaging, report=None):
                                                     body=preview(note.message)),
                 data={'notification_id': str(note.pk)},
                 android=messaging.AndroidConfig(priority='high', ttl=ttl,
-                    notification=messaging.AndroidNotification(channel_id='portal', sound='default', tag=str(note.pk)))))
+                    notification=messaging.AndroidNotification(channel_id=channel_id, sound='default' if settings.get('sound', True) else None, tag=str(note.pk)))))
         except messaging.UnregisteredError:
             if report:
                 report(f'Push {pk}: unregistered device')
@@ -62,6 +69,7 @@ class Command(BaseCommand):
     help = 'Send queued Android alerts using Firebase Application Default Credentials.'
 
     def handle(self, **options):
+        run_due()
         if not PushDelivery.objects.filter(retry_at__lte=timezone.now()).exists():
             return
         import firebase_admin
