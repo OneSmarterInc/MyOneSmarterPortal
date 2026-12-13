@@ -67,7 +67,7 @@ class CelebrationSettings(models.Model):
 
 class CompanyCelebration(models.Model):
     THEMES = ('general', 'birthday', 'christmas', 'halloween', 'diwali', 'holi',
-              'new-year', 'independence', 'republic', 'onam', 'navratri',
+              'new-year', 'independence', 'republic', 'navratri',
               'anniversary', 'achievement', 'welcome', 'gratitude')
     recipient = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE,
                                   related_name='personal_celebrations')

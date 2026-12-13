@@ -153,7 +153,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       <div className="line"><b>{busy?'Loading…':attendanceStatus}</b><button className="red" disabled={busy||saving} onClick={refresh}>Refresh</button></div>
       <div className="inset line"><div><small>Working duration</small><strong>{duration(elapsed)}</strong></div><div className="right"><small>Shift target</small><b>{shift}</b></div></div>
       {times(record)}
-      <button data-occasion={theme} className="cta punch" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':record?'Check out now':now.getHours()>=21?'Check-in closed':'Check in now'}</button>
+      <button data-occasion={theme} className="cta punch" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':record?'Check out':now.getHours()>=21?'Check-in closed':'Check in'}</button>
       <small>Automatic check-out is scheduled at 9:00 PM IST if you haven’t checked out manually.</small>
     </section>
     <Celebrations onSchedule={onSchedule} user={user}/>

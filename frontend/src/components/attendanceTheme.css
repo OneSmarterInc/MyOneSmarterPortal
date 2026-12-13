@@ -1,94 +1,37 @@
+@import './punchPalette.css';
+
+/* Reserve space above and below the pill without reducing the hit area. */
 button.punch[data-occasion] {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px;
-  background: var(--punch-bg) !important;
-  border-color: transparent !important;
-  color: #172033 !important;
+  padding: 5px 36px;
+  min-height: 46px;
+  border: solid transparent !important;
+  border-width: 6px 0 !important;
+  border-radius: 32px !important;
+  background: var(--punch-bg) padding-box !important;
+  color: white !important;
+  line-height: 1.25;
+  overflow: visible;
 }
-button.punch[data-occasion]:enabled:active { filter: brightness(.92); }
+button.punch[data-occasion]:enabled:active { filter: brightness(.9); }
 button.punch[data-occasion]::before,
 button.punch[data-occasion]::after {
   content: "";
-  flex: 0 1 26px;
-  height: 26px;
-  background: var(--punch-left) center / contain no-repeat;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 44px;
+  pointer-events: none;
 }
-button.punch[data-occasion]::after { background-image: var(--punch-right); }
-.punch[data-occasion="christmas"] {
-  --punch-bg: #9AE5C6;
-  --punch-left: url('/celebrations/hat.svg');
-  --punch-right: url('/celebrations/scarf.svg');
+button.punch[data-occasion]::before {
+  left: 0;
+  background: var(--punch-left, none) center / contain no-repeat;
 }
-.punch[data-occasion="halloween"] {
-  --punch-bg: #FFB465;
-  --punch-left: url('/celebrations/bats.svg');
-  --punch-right: url('/celebrations/pumpkin.svg');
-}
-.punch[data-occasion="diwali"] {
-  --punch-bg: #FFDB78;
-  --punch-left: url('/celebrations/diwali.svg');
-  --punch-right: url('/celebrations/diwali.svg');
-}
-.punch[data-occasion="holi"] {
-  --punch-bg: #FFBEE2;
-  --punch-left: url('/celebrations/holi.svg');
-  --punch-right: url('/celebrations/holi.svg');
-}
-.punch[data-occasion="new-year"] {
-  --punch-bg: #C9C1FF;
-  --punch-left: url('/celebrations/new-year.svg');
-  --punch-right: url('/celebrations/new-year.svg');
-}
-.punch[data-occasion="independence"] {
-  --punch-bg: #A4E6AD;
-  --punch-left: url('/celebrations/independence.svg');
-  --punch-right: url('/celebrations/independence.svg');
-}
-.punch[data-occasion="republic"] {
-  --punch-bg: #B7DBFF;
-  --punch-left: url('/celebrations/republic.svg');
-  --punch-right: url('/celebrations/republic.svg');
-}
-.punch[data-occasion="onam"] {
-  --punch-bg: #FFDF90;
-  --punch-left: url('/celebrations/onam.svg');
-  --punch-right: url('/celebrations/onam.svg');
-}
-.punch[data-occasion="navratri"] {
-  --punch-bg: #E5BCFF;
-  --punch-left: url('/celebrations/navratri.svg');
-  --punch-right: url('/celebrations/navratri.svg');
-}
-.punch[data-occasion="birthday"] {
-  --punch-bg: #FFBFDA;
-  --punch-left: url('/celebrations/birthday.svg');
-  --punch-right: url('/celebrations/birthday.svg');
-}
-.punch[data-occasion="achievement"] {
-  --punch-bg: #FFD26A;
-  --punch-left: url('/celebrations/achievement.svg');
-  --punch-right: url('/celebrations/achievement.svg');
-}
-.punch[data-occasion="anniversary"] {
-  --punch-bg: #A9DEFF;
-  --punch-left: url('/celebrations/anniversary.svg');
-  --punch-right: url('/celebrations/anniversary.svg');
-}
-.punch[data-occasion="welcome"] {
-  --punch-bg: #92E5DC;
-  --punch-left: url('/celebrations/welcome.svg');
-  --punch-right: url('/celebrations/welcome.svg');
-}
-.punch[data-occasion="gratitude"] {
-  --punch-bg: #F9BFD0;
-  --punch-left: url('/celebrations/gratitude.svg');
-  --punch-right: url('/celebrations/gratitude.svg');
-}
-.punch[data-occasion="general"] {
-  --punch-bg: #ADE9E6;
-  --punch-left: url('/celebrations/general.svg');
-  --punch-right: url('/celebrations/general.svg');
+button.punch[data-occasion]::after {
+  right: 0;
+  background: var(--punch-right, none) center / contain no-repeat;
 }

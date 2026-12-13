@@ -28,7 +28,6 @@ public final class BrandIcon extends BroadcastReceiver {
         "independence",
         "navratri",
         "new_year",
-        "onam",
         "republic",
         "welcome");
 

@@ -4,7 +4,7 @@ const dayMs = 86400000
 const personal = ['birthday','anniversary','achievement','gratitude','welcome']
 
 // Month/day keys recur every year. Verify moving dates before extending past 2031.
-// India dates: timeanddate.com/holidays/india/{holi,onam,navratri,diwali}
+// India dates: timeanddate.com/holidays/india/{holi,navratri,diwali}
 // 2027 follows the Survey of India holiday circular of 9 December 2026.
 export function logoTheme(day, override) {
   if (personal.includes(override)) return override

@@ -6,6 +6,7 @@ const today='2026-12-14'
 const date='2026-12-19'
 const event={kind:'company',theme:'christmas',day:date,own:false}
 test('calendar alone determines Christmas and the New Year transition',()=>{
+  assert.equal(logoTheme('2026-08-26'),undefined)
   assert.equal(logoTheme('2026-12-04'),undefined)
   assert.equal(logoTheme('2026-12-05'),'christmas')
   assert.equal(logoTheme('2026-12-25'),'christmas')
@@ -39,7 +40,7 @@ test('welcome lasts seven days and birthday wins on the actual date',()=>{
 })
 test('all annual and moving festivals use their calendar date',()=>{
   for(const [day,key] of Object.entries({'01-26':'republic','08-15':'independence','10-31':'halloween',
-    '03-23':'holi','09-12':'onam','09-30':'navratri','10-29':'diwali'})){
+    '03-23':'holi','09-30':'navratri','10-29':'diwali'})){
     assert.equal(logoTheme('2027-'+day),key)
   }
 })

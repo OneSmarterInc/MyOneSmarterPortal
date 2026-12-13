@@ -121,13 +121,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launch_onam" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_onam" android:roundIcon="@drawable/launcher_onam">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity-alias>
         <activity-alias android:name=".Launch_republic" android:targetActivity=".MainActivity"
             android:enabled="false" android:exported="true" android:icon="@drawable/launcher_republic" android:roundIcon="@drawable/launcher_republic">
             <intent-filter>

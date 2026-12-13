@@ -10,7 +10,6 @@ export const themes = {
   'new-year': ['New Year','/celebrations/new-year.png','#5947bc'],
   independence: ['Independence Day','/celebrations/independence.png','#16854d'],
   republic: ['Republic Day','/celebrations/republic.png','#2553a0'],
-  onam: ['Onam','/celebrations/onam.png','#b8830c'],
   navratri: ['Navratri','/celebrations/navratri.png','#ac2762'],
   anniversary: ['Work anniversary','/celebrations/anniversary.png','#2465a9'],
   achievement: ['Achievement','/celebrations/achievement.png','#aa6d14'],
