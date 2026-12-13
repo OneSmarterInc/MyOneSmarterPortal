@@ -7,7 +7,6 @@ export const themes = {
   halloween: ['Halloween','🎃','#c95110'],
   diwali: ['Diwali','🪔','#c87508'],
   holi: ['Holi','🎨','#ba3c96'],
-  eid: ['Eid','🌙','#11786f'],
   'new-year': ['New Year','🎆','#5947bc'],
   independence: ['Independence Day','🇮🇳','#16854d'],
   republic: ['Republic Day','🇮🇳','#2553a0'],

@@ -67,7 +67,7 @@ class CelebrationSettings(models.Model):
 
 class CompanyCelebration(models.Model):
     THEMES = ('general', 'birthday', 'christmas', 'halloween', 'diwali', 'holi',
-              'eid', 'new-year', 'independence', 'republic', 'onam', 'navratri',
+              'new-year', 'independence', 'republic', 'onam', 'navratri',
               'anniversary', 'achievement', 'welcome', 'gratitude')
     theme = models.CharField(max_length=24, choices=[(key, key) for key in THEMES])
     title = models.CharField(max_length=90)

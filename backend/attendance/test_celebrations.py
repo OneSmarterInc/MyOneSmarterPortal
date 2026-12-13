@@ -53,7 +53,7 @@ class CelebrationsTest(TestCase):
         self.client.force_authenticate(user=self.intern)
         self.assertEqual(self.client.post(url, body).status_code, 403)
         self.client.force_authenticate(user=self.manager)
-        for invalid in [dict(day='2026-12-12'), dict(theme='invalid'), dict(title=' ')]:
+        for invalid in [dict(day='2026-12-12'), dict(theme='invalid'), dict(theme='eid'), dict(title=' ')]:
             self.assertEqual(self.client.post(url, {**body, **invalid}).status_code, 400)
         response = self.client.post(url, body)
         self.assertEqual(response.status_code, 201)
