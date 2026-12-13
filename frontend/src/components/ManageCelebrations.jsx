@@ -83,7 +83,7 @@ export default function ManageCelebrations(){
         <fieldset><legend>Choose a theme</legend>
           <div className="themeOptions">{Object.entries(themes).map(([key,[name,icon,color]])=>
             <button type="button" key={key} style={{'--accent':color}} aria-pressed={draft.theme===key}
-              onClick={()=>field('theme',key)}><span aria-hidden="true">{icon}</span>{name}</button>)}</div>
+              onClick={()=>field('theme',key)}><img className="celebrationArt" src={icon} alt=""/>{name}</button>)}</div>
         </fieldset>
         <label>Message (optional)<textarea rows={3} maxLength={400} value={draft.message}
           placeholder="Write a short greeting for your team" onChange={e=>field('message',e.target.value)}/></label>

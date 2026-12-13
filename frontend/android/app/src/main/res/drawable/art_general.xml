@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+  <path android:fillColor="#503A87" android:pathData="M5 50a45 45 0 1 0 90 0a45 45 0 1 0 -90 0"/>
+  <path android:fillColor="#FFE995" android:pathData="M17 24l1.7999999999999998 4.199999999999999 4.199999999999999 1.7999999999999998 -4.199999999999999 1.7999999999999998 -1.7999999999999998 4.199999999999999 -1.7999999999999998 -4.199999999999999 -4.199999999999999 -1.7999999999999998 4.199999999999999 -1.7999999999999998Z"/>
+  <path android:fillColor="#FFE995" android:pathData="M82 14l2.1 4.8999999999999995 4.8999999999999995 2.1 -4.8999999999999995 2.1 -2.1 4.8999999999999995 -2.1 -4.8999999999999995 -4.8999999999999995 -2.1 4.8999999999999995 -2.1Z"/>
+  <path android:fillColor="#FFE995" android:pathData="M89 55l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2Z"/>
+  <path android:fillColor="#FFFCED" android:pathData="M25.4 16a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M10 54a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M25 41L51 87H49Z"/>
+  <path android:fillColor="#FF759C" android:pathData="M8 41a17 21 0 1 0 34 0a17 21 0 1 0 -34 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M16 33a3 5 0 1 0 6 0a3 5 0 1 0 -6 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M75 41L51 87H49Z"/>
+  <path android:fillColor="#138577" android:pathData="M58 41a17 21 0 1 0 34 0a17 21 0 1 0 -34 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M66 33a3 5 0 1 0 6 0a3 5 0 1 0 -6 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M50 28L51 87H49Z"/>
+  <path android:fillColor="#FFB52D" android:pathData="M33 28a17 21 0 1 0 34 0a17 21 0 1 0 -34 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M41 20a3 5 0 1 0 6 0a3 5 0 1 0 -6 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M31 73L50 80L70 73V92L50 84L31 92Z"/>
+</vector>

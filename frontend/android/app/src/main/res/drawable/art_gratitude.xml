@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+  <path android:fillColor="#663474" android:pathData="M5 50a45 45 0 1 0 90 0a45 45 0 1 0 -90 0"/>
+  <path android:fillColor="#FFE995" android:pathData="M17 24l1.7999999999999998 4.199999999999999 4.199999999999999 1.7999999999999998 -4.199999999999999 1.7999999999999998 -1.7999999999999998 4.199999999999999 -1.7999999999999998 -4.199999999999999 -4.199999999999999 -1.7999999999999998 4.199999999999999 -1.7999999999999998Z"/>
+  <path android:fillColor="#FFE995" android:pathData="M82 14l2.1 4.8999999999999995 4.8999999999999995 2.1 -4.8999999999999995 2.1 -2.1 4.8999999999999995 -2.1 -4.8999999999999995 -4.8999999999999995 -2.1 4.8999999999999995 -2.1Z"/>
+  <path android:fillColor="#FFE995" android:pathData="M89 55l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2Z"/>
+  <path android:fillColor="#FFFCED" android:pathData="M25.4 16a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M10 54a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+  <path android:fillColor="#138577" android:pathData="M48 78L15 23L54 51L87 22L54 82Z"/>
+  <path android:fillColor="#FFB52D" android:pathData="M24 50a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M33 45a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M33 35a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M24 30a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M15 35a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M15 45a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M25 40a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/>
+  <path android:fillColor="#FF759C" android:pathData="M61 49a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FF759C" android:pathData="M70 44a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FF759C" android:pathData="M70 34a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FF759C" android:pathData="M61 29a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FF759C" android:pathData="M52 34a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FF759C" android:pathData="M52 44a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M62 39a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M43 34a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M52 29a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M52 19a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M43 14a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M34 19a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#EA3151" android:pathData="M34 29a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M44 24a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M43 59a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M52 54a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M52 44a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M43 39a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M34 44a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFFCED" android:pathData="M34 54a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
+  <path android:fillColor="#FFB52D" android:pathData="M44 49a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/>
+  <path android:fillColor="#FFE995" android:pathData="M16 50L51 68L85 48L56 94H45Z"/>
+  <path android:fillColor="#EA3151" android:pathData="M30 68L50 75L70 68V84L50 79L30 84Z"/>
+</vector>

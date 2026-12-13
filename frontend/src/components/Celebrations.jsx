@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
-import {ThemeCard} from './CelebrationTheme'
+import {ThemeCard, themes} from './CelebrationTheme'
 import './celebrations.css'
 
 const path = 'celebrations/'
@@ -24,7 +24,10 @@ function Occasion({event, today, dismiss}) {
   const detail = birthday ? 'Wishing you a wonderful year ahead.' :
     event.years + (event.years === 1 ? ' year' : ' years') + ' at OneSmarter'
   return <div className="occasionRow">
-    <Portrait event={event}/>
+    <div className="milestoneArt">
+      <img src={themes[event.kind][1]} alt=""/>
+      <Portrait event={event}/>
+    </div>
     <div>
       <b>{today ? 'Happy ' + label.toLowerCase() + ', ' + event.name + '!' : event.name}</b>
       <small>{today ? detail : birthday ? label : label + ' · ' + detail}</small>

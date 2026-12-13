@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -65,6 +66,10 @@ public final class AttendanceWidget extends AppWidgetProvider {
         render(context);
     }
 
+    @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager manager, int id, Bundle options) {
+        render(c);
+    }
+
     private static String now() {
         SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH",Locale.US);
         fmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
@@ -85,7 +90,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
 
     private static synchronized void render(Context c) {
         SharedPreferences p = prefs(c);
-        RemoteViews view = new RemoteViews(c.getPackageName(), R.layout.attendance_widget);
+
         String time = now();
         String title, detail, label;
         PendingIntent button;
@@ -120,14 +125,24 @@ public final class AttendanceWidget extends AppWidgetProvider {
             Intent event = new Intent(c,AttendanceWidget.class).setAction(TAP).setData(target(p,time));
             button = PendingIntent.getBroadcast(c,17,event,flags);
         }
-        WidgetTheme.apply(c,view,p.getString("themes","{}"),time.substring(0,10));
-        view.setTextViewText(R.id.widget_status,title);
-        view.setTextViewText(R.id.widget_action,label);
-        view.setTextViewText(R.id.widget_time,detail);
-        // Clear the legacy whole-card shortcut when the launcher reuses its view.
-        view.setOnClickPendingIntent(R.id.widget_root,p.contains("credential") ? null : button);
-        view.setOnClickPendingIntent(R.id.widget_action,button);
-        AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c,AttendanceWidget.class),view);
+        AppWidgetManager manager = AppWidgetManager.getInstance(c);
+        for (int id : manager.getAppWidgetIds(new ComponentName(c,AttendanceWidget.class))) {
+            Bundle options = manager.getAppWidgetOptions(id);
+            int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 230);
+            int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110);
+            int layout = width < 226 ? R.layout.widget_compact :
+                width >= 318 && height >= 136 ? R.layout.widget_large : R.layout.attendance_widget;
+            RemoteViews view = new RemoteViews(c.getPackageName(), layout);
+            WidgetTheme.apply(c,view,p.getString("themes","{}"),time.substring(0,10));
+            view.setTextViewText(R.id.widget_status,title);
+            view.setTextViewText(R.id.widget_action,label);
+            if (layout != R.layout.widget_compact) view.setTextViewText(R.id.widget_time,detail);
+            else view.setContentDescription(R.id.widget_status,title + ". " + detail);
+            // Clear the legacy whole-card shortcut when the launcher reuses its view.
+            view.setOnClickPendingIntent(R.id.widget_root,p.contains("credential") ? null : button);
+            view.setOnClickPendingIntent(R.id.widget_action,button);
+            manager.updateAppWidget(id,view);
+        }
     }
 
     @Override public void onReceive(Context context, Intent intent) {
