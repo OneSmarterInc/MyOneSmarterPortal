@@ -16,9 +16,6 @@
         <TextView android:id="@+id/widget_time" android:text="@string/widget_description"
         android:textColor="#FFFFFF" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"
         android:layout_width="match_parent" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/widget_action" android:text="@string/widget_open" android:gravity="center"
-        android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp"
-        android:background="@drawable/widget_button" android:layout_marginTop="3dp"
-        android:layout_width="match_parent" android:layout_height="44dp"/>
+        <include layout="@layout/widget_action"/>
     </LinearLayout>
 </LinearLayout>

@@ -3,6 +3,7 @@ import Celebrations from './Celebrations';
 import UpcomingCalendar from './UpcomingCalendar';
 import './UpcomingCalendar.css';
 import { personName } from '../utils/personName';
+import {useAttendanceTheme} from '/src/components/useAttendanceTheme'
 import React, { useState, useEffect, useRef } from 'react';
 import { getAttendance, getSchedules, getProfile, getLeaveRequests, getLeaveAllocations, getRecommendations } from '../services/api';
 import { Avatar, Icon, Status, localDate } from './AdminUI';
@@ -58,6 +59,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
   }, [user.user_id]);
 
   const today = localDate(now);
+  const [theme, onSchedule] = useAttendanceTheme(today, user.user_id);
   const history = own(data.attendance || [], user.user_id, 'user').sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const firstCheckin = history.filter(r => r.check_in).map(r => r.date).sort()[0];
   const leaves = own(data.leaves || [], user.user_id, 'user_id');
@@ -119,7 +121,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
     {assigned && dismissed !== String(assigned.id) && <div className="employee-notice employee-assignment"><span>Work from home assigned: {dateLabel(assigned.start_date)} – {dateLabel(assigned.end_date)}.</span><button className="admin-link" onClick={() => { localStorage.setItem(`wfh-dismissed-${user.user_id}`, String(assigned.id)); setDismissed(String(assigned.id)); }}>Dismiss</button></div>}
     <section className="employee-card employee-today" aria-label="Today’s attendance">
       <div className="employee-card-heading"><h2>Today’s attendance <small className="text-xs font-normal text-slate-500">IST</small></h2><span className={`employee-status ${record?.status === 'Pending' ? 'pending' : record?.status === 'Absent' ? 'rejected' : record ? 'approved' : ''}`}>{busy ? 'Loading…' : data.attendance ? attendanceStatus : 'Unavailable'}</span></div>
-      <div className="employee-attendance-values"><div><span>Check-in</span><strong>{formatAttendanceTime(record?.check_in)}</strong></div><div><span>{record?.check_out ? 'Recorded time' : 'Time since check-in'}</span><strong>{record?.check_in ? `${Math.floor(elapsed / 60)}h ${elapsed % 60}m` : '—'}</strong></div><div><span>Shift</span><strong className="employee-shift">{valueOrDash(data.schedules, config.day_type === 'Holiday' ? config.description || 'Holiday' : `${formatAttendanceTime(config.start_time)} – ${formatAttendanceTime(config.end_time)}`)}</strong></div><div className="employee-attendance-action">{record?.check_out ? <><span>Check-out</span><strong>{formatAttendanceTime(record.check_out)}</strong></> : <button className="admin-button primary" disabled={busy || saving || !data.attendance || !data.clock || afterCutoff} onClick={submitAttendance}>{saving ? 'Submitting…' : awaitingCheckout ? 'Syncing checkout…' : afterCutoff ? 'Closed' : record ? 'Check out' : 'Check in'}</button>}</div></div>
+      <div className="employee-attendance-values"><div><span>Check-in</span><strong>{formatAttendanceTime(record?.check_in)}</strong></div><div><span>{record?.check_out ? 'Recorded time' : 'Time since check-in'}</span><strong>{record?.check_in ? `${Math.floor(elapsed / 60)}h ${elapsed % 60}m` : '—'}</strong></div><div><span>Shift</span><strong className="employee-shift">{valueOrDash(data.schedules, config.day_type === 'Holiday' ? config.description || 'Holiday' : `${formatAttendanceTime(config.start_time)} – ${formatAttendanceTime(config.end_time)}`)}</strong></div><div className="employee-attendance-action">{record?.check_out ? <><span>Check-out</span><strong>{formatAttendanceTime(record.check_out)}</strong></> : <button data-occasion={theme} className="admin-button primary punch" disabled={busy || saving || !data.attendance || !data.clock || afterCutoff} onClick={submitAttendance}>{saving ? 'Submitting…' : awaitingCheckout ? 'Syncing checkout…' : afterCutoff ? 'Closed' : record ? 'Check out' : 'Check in'}</button>}</div></div>
     </section>
     <div className="portal-tools"><span>Open shifts close automatically at 9 PM IST.</span><button className="admin-link" onClick={() => onNavigate('corrections')}>Request attendance correction</button></div>
     <div className="employee-stats">{[
@@ -132,7 +134,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
       <section className="employee-card stitch-recent-requests"><div className="employee-card-heading"><h2>Recent requests</h2><button className="admin-link" onClick={() => onNavigate('leave')}>View all</button></div>
       {busy ? <p className="admin-empty">Loading requests…</p> : !data.leaves || !data.documents ? <p className="admin-empty">Some requests are unavailable. Refresh to try again.</p> : !requests.length ? <p className="admin-empty">No requests yet. Your leave and document requests will appear here.</p> : <ul>{requests.slice(0,5).map(r => <li key={r.key}><div><button className="stitch-request-title" onClick={() => onNavigate(r.page)}>{r.title}</button><p>{dateLabel(r.date)}</p></div><Status value={r.status}/></li>)}</ul>}
       <div className="employee-quick-actions">{[['Request leave','leave'],['Work from home','wfh'],['Request document','recommendations']].map(([label,page]) => <button className="admin-button" key={page} onClick={() => onNavigate(page)}>{label}</button>)}</div></section>
-      <aside className="employee-side"><Celebrations key={"celebrations-" + user.user_id} user={user} /><UpcomingCalendar key={user.user_id} refreshKey={data.leaves} />
+      <aside className="employee-side"><Celebrations onSchedule={onSchedule} key={"celebrations-" + user.user_id} user={user} /><UpcomingCalendar key={user.user_id} refreshKey={data.leaves} />
       <section className="employee-card"><div className="employee-card-heading"><h2>Your profile</h2><button className="admin-link" onClick={() => onNavigate('profile')}>View →</button></div><div className="employee-profile"><div className="employee-profile-person"><Avatar large person={{ ...profile, username: name }}/><div><strong>{name}</strong><span>{user.role === 'intern' ? 'Intern' : 'Employee'}{profile.designation ? ` · ${profile.designation}` : ''}</span></div></div><dl><div><dt>Employee ID</dt><dd>{profile.employee_id || '—'}</dd></div><div><dt>Joining date</dt><dd>{dateLabel(profile.joining_date)}</dd></div></dl></div></section>
       </aside>
     </div>

@@ -38,13 +38,21 @@ public final class BrandIcon extends BroadcastReceiver {
 
     private static JSONObject calendar;
 
-    static String resolve(Context c, String schedule, String day) {
+    static String widgetTheme(String schedule, String day, String festival) {
         try {
             String personal = new JSONObject(schedule).optString(day, "");
             switch (personal) {
                 case "birthday": case "achievement": case "anniversary":
                 case "gratitude": case "welcome": return personal;
             }
+        } catch (org.json.JSONException ignored) {
+            // A stale schedule must not affect the calendar.
+        }
+        return festival;
+    }
+
+    static String festival(Context c, String day) {
+        try {
             if (calendar == null) {
                 try (java.util.Scanner in = new java.util.Scanner(c.getResources()
                         .openRawResource(R.raw.festivals), "UTF-8")) {

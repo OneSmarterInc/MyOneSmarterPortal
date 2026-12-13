@@ -3,6 +3,7 @@ import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar';
 import '/src/components/UpcomingCalendar.css';
 import { personName } from '/src/utils/personName';
+import {useAttendanceTheme} from '/src/components/useAttendanceTheme'
 import React, { useState, useEffect, useRef } from 'react';
 import { getNotifications, getAttendance, getSchedules, getProfile, getLeaveRequests, getLeaveAllocations, getRecommendations } from '/src/services/api';
 import { Avatar, Icon, Status, localDate } from '/src/components/AdminUI';
@@ -57,6 +58,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   }, [user.user_id]);
 
   const today = localDate(now);
+  const [theme, onSchedule] = useAttendanceTheme(today, user.user_id);
   const history = own(data.attendance || [], user.user_id, 'user').sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const leaves = own(data.leaves || [], user.user_id, 'user_id');
   const allocations = own(data.allocations || [], user.user_id, 'user_id');
@@ -151,10 +153,10 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       <div className="line"><b>{busy?'Loading…':attendanceStatus}</b><button className="red" disabled={busy||saving} onClick={refresh}>Refresh</button></div>
       <div className="inset line"><div><small>Working duration</small><strong>{duration(elapsed)}</strong></div><div className="right"><small>Shift target</small><b>{shift}</b></div></div>
       {times(record)}
-      <button className="cta" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}><Icon name="clock"/>{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':record?'Check out now':now.getHours()>=21?'Check-in closed':'Check in now'}</button>
+      <button data-occasion={theme} className="cta punch" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':record?'Check out now':now.getHours()>=21?'Check-in closed':'Check in now'}</button>
       <small>Automatic check-out is scheduled at 9:00 PM IST if you haven’t checked out manually.</small>
     </section>
-    <Celebrations user={user}/>
+    <Celebrations onSchedule={onSchedule} user={user}/>
     <div className="duo"><button className="panel" onClick={()=>onNavigate('attendance')}><small>{now.toLocaleString('en',{month:'short'})} attendance</small><strong>{valueOrDash(data.attendance,total)} days</strong><small>{present.filter(r=>r.status==='Late').length} late</small></button>
     <button className="panel" onClick={()=>onNavigate('leave')}><small>Leave balance</small><strong>{valueOrDash(data.leaves&&data.allocations,balance)} days</strong><small>View leave details</small></button></div>
     <h2>Quick actions</h2><div className="duo">{[['leave','Apply leave','calendar'],['wfh','Work from home','home'],['attendance','Attendance log','clock'],['recommendations','Documents','mail']].map(([id,label,icon])=><button className="panel quick" key={id} onClick={()=>onNavigate(id)}><Icon name={icon}/>{label}</button>)}</div>

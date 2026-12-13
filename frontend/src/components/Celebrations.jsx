@@ -40,7 +40,7 @@ function Occasion({event, today, dismiss, joined, currentDay}) {
   </div>
 }
 
-export default function Celebrations({user}) {
+export default function Celebrations({user, onSchedule}) {
   const key = 'celebrations.dismissed.' + user.user_id
   const [hidden, hide] = useState(()=>{
     try { const ids = JSON.parse(localStorage.getItem(key)); return Array.isArray(ids) ? ids : [] }
@@ -54,7 +54,10 @@ export default function Celebrations({user}) {
       pending = true
       try {
         const {data} = await API.get(path + '?company=1', attendanceAuth())
-        if(active) setData(data)
+        if(active) {
+          setData(data)
+          onSchedule?.(data)
+        }
       } catch { if(active) setData(null) }
       finally { pending = false }
     }
@@ -62,7 +65,7 @@ export default function Celebrations({user}) {
     const timer = setInterval(refresh, 60000)
     document.addEventListener('visibilitychange', refresh)
     return ()=>{active=false; clearInterval(timer); document.removeEventListener('visibilitychange', refresh)}
-  }, [])
+  }, [onSchedule])
   if(!data) return null
   const today = data.events.filter(e=>e.day === data.today && !hidden.includes(e.id))
   const sinceJoining = (Date.parse(data.today)-Date.parse(data.joined))/86400000
