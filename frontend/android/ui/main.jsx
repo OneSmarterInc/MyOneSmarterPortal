@@ -6,6 +6,7 @@ import '@fontsource/inter/600.css'
 import '/src/index.css'
 import '/src/components/AdminUI.css'
 import '/src/stitch.css'
+import LogoutDialog from '/src/components/LogoutDialog'
 import Login from './Login'
 import Workspace from './Workspace'
 import ChangePassword from '/src/components/ChangePassword'
@@ -27,11 +28,14 @@ function MobileApp(){
     window.addEventListener('userUpdated',sync)
     return ()=>{clearTimeout(timer);window.removeEventListener('userUpdated',sync)}
   },[])
-  function logout(){disconnectPush(user);localStorage.removeItem('user');window.location.hash='';setUser(null)}
+  const [asking,ask]=useState(false)
+  function logout(){ask(true)}
+  function confirm(){ask(false);disconnectPush(user);localStorage.removeItem('user');window.location.hash='';setUser(null)}
   function changed(token){const next={...user,letter_token:token,is_first_login:false};localStorage.setItem('user',JSON.stringify(next));setUser(next)}
-  if(starting)return <div className="splash"><img src={logo} alt=""/><h1>MyOneSmarter</h1><p>Enterprise Workforce &amp; Attendance</p><progress aria-label="Loading workspace"/><small>Syncing workspace…</small><footer>OneSmarter Inc. · v2.8</footer></div>
+  if(starting)return <div className="splash"><img src={logo} alt=""/><h1>MyOneSmarter</h1><p>Enterprise Workforce &amp; Attendance</p><progress aria-label="Loading workspace"/><small>Syncing workspace…</small><footer>OneSmarter Inc. · v2.9</footer></div>
   if(!user)return <Login logo={logo} setUser={setUser}/>
-  if(user.is_first_login)return <div className="signin"><ChangePassword user={user} onComplete={changed}/><button onClick={logout}>Sign out</button></div>
-  return <NameGate key={user.user_id} user={user}><Workspace setUser={setUser} logo={logo} installed={installed} key={user.user_id} user={user} logout={logout}/></NameGate>
+  const warning=asking && <LogoutDialog cancel={()=>ask(false)} confirm={confirm}/>
+  if(user.is_first_login)return <div className="signin">{warning}<ChangePassword user={user} onComplete={changed}/><button onClick={logout}>Sign out</button></div>
+  return <>{warning}<NameGate key={user.user_id} user={user}><Workspace setUser={setUser} logo={logo} installed={installed} key={user.user_id} user={user} logout={logout}/></NameGate></>
 }
 createRoot(document.getElementById('root')).render(<MobileApp/>)

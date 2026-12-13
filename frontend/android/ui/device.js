@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react'
 import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
 
+import {syncFeedback} from './feedback'
 import {widgetThemes,logoTheme} from './widgetThemes'
 
 const device=registerPlugin('PortalDevice')
@@ -30,6 +31,7 @@ export function useDevice(user){
     if(!user?.letter_token || user.is_first_login){
       setBrand(null)
       localStorage.removeItem(cacheKey)
+      syncFeedback()
       show({})
       return
     }
@@ -37,6 +39,35 @@ export function useDevice(user){
     const configured=show({manager,token:user.letter_token,account:String(user.user_id)})
     const controller=new AbortController()
     const config={...attendanceAuth(),signal:controller.signal,timeout:12000}
+    let options
+    let generation=0
+    function apply(data){
+      options=data
+      localStorage.setItem('portal.feedback',JSON.stringify({id:user.user_id,updates:data.updates,haptics:data.haptics}))
+      syncFeedback(data)
+    }
+    function changed(event){
+      if(event.detail.userId!==user.user_id)return
+      generation++
+      apply(event.detail.options)
+    }
+    async function refreshPreferences(){
+      if(document.hidden)return
+      const current=++generation
+      try{
+        const {data}=await API.get('notifications/preferences/',config)
+        if(!controller.signal.aborted && current===generation)apply(data)
+      } catch { /* Keep this account's last saved settings. */ }
+    }
+    try{
+      const saved=JSON.parse(localStorage.getItem('portal.feedback'))
+      syncFeedback(saved?.id===user.user_id ? saved : null)
+    }catch{syncFeedback()}
+    function themeChanged(){syncFeedback(options || JSON.parse(localStorage.getItem('portal.feedback')))}
+    refreshPreferences()
+    window.addEventListener('portalPreferences',changed)
+    window.addEventListener('portalTheme',themeChanged)
+    document.addEventListener('visibilitychange',refreshPreferences)
     let revision=0, reported=0, reporting=false
     async function report(){
       if(reporting || Date.now()-reported<3600000)return
@@ -98,6 +129,9 @@ export function useDevice(user){
     window.addEventListener('portalShortcut',shortcut)
     return ()=>{
       controller.abort()
+      window.removeEventListener('portalPreferences',changed)
+      window.removeEventListener('portalTheme',themeChanged)
+      document.removeEventListener('visibilitychange',refreshPreferences)
       clearInterval(themeTimer)
       document.removeEventListener('visibilitychange',syncThemes)
       window.removeEventListener('celebrationsChanged',syncThemes)

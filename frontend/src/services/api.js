@@ -48,7 +48,7 @@ export const deleteLeaveRequest = (id) => API.delete(`leaves/${id}/`, letterConf
 
 
 export default API;
-export const getCalendarAnnouncements = () => API.get('calendar-announcements/');
+export const getCalendarAnnouncements = () => API.get('calendar-announcements/', letterConfig());
 
 const letterConfig = () => {
     let token = '';

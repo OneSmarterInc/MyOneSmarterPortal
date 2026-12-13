@@ -12,6 +12,19 @@ import java.util.UUID;
 
 @CapacitorPlugin(name="PortalDevice")
 public class PortalDevice extends Plugin {
+    @PluginMethod public void feedback(PluginCall call) {
+        Context c = getContext();
+        if (call.getString("kind") != null) {
+            Feedback.pulse(c, call.getString("kind"));
+        } else {
+            Feedback.prefs(c).edit()
+                .putBoolean("dark",call.getBoolean("dark",false))
+                .putBoolean("updates",call.getBoolean("updates",true))
+                .putBoolean("haptics",call.getBoolean("haptics",true)).apply();
+        }
+        call.resolve();
+    }
+
     @PluginMethod public void info(PluginCall call) {
         Context context = getContext();
         SharedPreferences prefs = context.getSharedPreferences("installation", Context.MODE_PRIVATE);

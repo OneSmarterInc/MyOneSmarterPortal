@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react'
+import {pulse} from './feedback'
 import {avatarGesture} from './avatarGesture'
 import {createPortal} from 'react-dom'
 import {useAccounts} from '/src/components/AccountPicker'
@@ -28,7 +29,7 @@ export default function AccountMenu({user, setUser, logout, go, closeInbox, chil
   }
   return <>
     <button className="identity portalPortrait" aria-label="Account options" aria-haspopup="dialog"
-      onPointerDown={()=>gesture.down(()=>open('switch'))} onPointerUp={gesture.up}
+      onPointerDown={()=>gesture.down(()=>{pulse();open('switch')})} onPointerUp={gesture.up}
       onPointerCancel={gesture.cancel} onPointerLeave={gesture.up}
       onContextMenu={e=>e.preventDefault()} onClick={click}>{children}</button>
     {page && createPortal(<dialog ref={dialog} className="accountSheet" aria-labelledby="accountTitle"
@@ -38,7 +39,7 @@ export default function AccountMenu({user, setUser, logout, go, closeInbox, chil
         {page==='menu' ? <>
           <button onClick={()=>{show(null);go('profile')}}>View or edit profile</button>
           <button onClick={()=>show('switch')}>Switch account</button>
-          <button className="red" onClick={logout}>Sign out</button>
+          <button className="red" onClick={()=>{show(null);logout()}}>Sign out</button>
           <small>Hold your photo to choose an account. Double tap to switch to the last one.</small>
         </> : <>
           {others.map(a=><button disabled={loading} key={a.user_id} onClick={()=>useSaved(a)}>
@@ -46,7 +47,7 @@ export default function AccountMenu({user, setUser, logout, go, closeInbox, chil
           {!others.length && <p>No other saved accounts.</p>}
           {loading && <p role="status">Switching accounts…</p>}
           {error && <p role="alert">{error}</p>}
-          <button disabled={loading} onClick={logout}>Sign out to add another account</button>
+          <button disabled={loading} onClick={()=>{show(null);logout()}}>Sign out to add another account</button>
         </>}
         <button disabled={loading} onClick={()=>show(null)}>Cancel</button>
       </section>

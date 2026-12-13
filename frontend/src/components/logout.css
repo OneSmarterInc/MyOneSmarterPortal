@@ -1,0 +1,8 @@
+dialog.portalLogout{margin:auto;width:min(90vw,380px);padding:24px;background:#fff;color:#172033;border:0;border-radius:22px;box-shadow:0 22px 70px #10203933}
+dialog.portalLogout::backdrop{background:#0a132599}
+.night .portalLogout,.portal-night .portalLogout{background:#1e293b;color:white}
+.portalLogout h2{margin:16px 0 8px;font-size:19px;font-weight:700}
+.portalLogout p{opacity:.8;font-size:14px;line-height:1.55}
+.portalLogout div{display:flex;gap:12px;margin-top:22px}
+.portalLogout button{flex:1;min-height:46px;border-radius:12px;font-weight:600;background:#8595ab26}
+.portalLogout button:last-child{background:#c7192d;color:white}

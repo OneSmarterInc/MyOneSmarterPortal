@@ -38,6 +38,7 @@ final class WidgetPages {
         if (id < 0) return;
         if (!AttendanceWidget.prefs(c).contains("session")) return;
         SharedPreferences prefs = AttendanceWidget.prefs(c);
+        if (event.getIntExtra("direction",0) != 0) Feedback.pulse(c,"tick");
         int next = step(prefs.getInt("page"+id,0), event.getIntExtra("direction",0));
         prefs.edit().putInt("page"+id,next).apply();
         AttendanceWidget.render(c);

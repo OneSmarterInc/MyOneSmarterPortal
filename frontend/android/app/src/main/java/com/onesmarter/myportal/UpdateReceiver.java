@@ -21,6 +21,8 @@ public class UpdateReceiver extends BroadcastReceiver {
                 if (status != DownloadManager.STATUS_SUCCESSFUL && status != DownloadManager.STATUS_FAILED) return;
                 boolean ok = update.verify();
                 if (!ok) update.clear();
+                if (!Feedback.prefs(context).getBoolean("updates",true)) return;
+                Feedback.pulse(context,ok ? "success" : "error");
                 NotificationManager manager = context.getSystemService(NotificationManager.class);
                 if (android.os.Build.VERSION.SDK_INT >= 26)
                     manager.createNotificationChannel(new NotificationChannel("updates",

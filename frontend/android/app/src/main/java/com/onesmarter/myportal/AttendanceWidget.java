@@ -233,6 +233,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
                         }
                     }
                     shift = WidgetApi.fetch(token,requested);
+                    if (valid()) Feedback.pulse(context, WidgetShift.OUT.equals(requested) ? "double" : "success");
                 }
                 finish(shift,false);
             } catch (WidgetApi.Expired e) { finish(null,true); }
@@ -247,6 +248,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
                     if (expired) {
                         prefs(context).edit().clear().putString("error","Session expired · Sign in again").apply();
                     } else if (shift == null) {
+                        Feedback.pulse(context,"error");
                         prefs(context).edit().putString("error","Unconfirmed · Refresh to check").apply();
                     } else {
                         if (!WidgetShift.REFRESH.equals(requested)) lastPunch = SystemClock.elapsedRealtime();

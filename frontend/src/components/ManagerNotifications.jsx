@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { notificationRecipients, sendNotification } from '../services/api';
 
+import API from '../services/api'
+import {attendanceAuth} from '../services/attendanceClock'
+import ScheduledList from './ScheduledList'
 import SentNotifications from './SentNotifications';
 
 const presets = [
@@ -11,7 +14,21 @@ const presets = [
 ];
 
 export default function ManagerNotifications() {
-  const [history, setHistory] = useState(false);
+  const [tab, setTab] = useState('compose');
+  const [later, schedule] = useState(false);
+  const [when, setWhen] = useState('');
+  const [frequency, repeat] = useState('once');
+  const [editing, edit] = useState(null);
+  function reset(){
+    edit(null); setMessage(''); setSelected([]); setSearch(''); setGroup('selected');
+    schedule(false); setWhen(''); repeat('once'); setError('');
+  }
+  function change(row){
+    setTab('compose'); setReceipt(''); setError(''); setSearch('');
+    edit(row); setMessage(row.message); setSelected(row.recipients); setGroup(row.audience);
+    schedule(true); repeat(row.frequency);
+    setWhen(new Date(Date.parse(row.next_send)+330*60000).toISOString().slice(0,16));
+  }
   const [people, setPeople] = useState(null);
   const [group, setGroup] = useState('selected');
   const [selected, setSelected] = useState([]);
@@ -43,6 +60,14 @@ export default function ManagerNotifications() {
     setError('');
     setReceipt('');
     try {
+      if(later){
+        const payload = {message:message.trim(), audience:group, recipients:group==='selected'?ids:[],
+          next_send:when+':00+05:30', frequency, revision:editing?.revision};
+        const url='notifications/scheduled/';
+        if(editing) await API.put(url+editing.id+'/',payload,attendanceAuth());
+        else await API.post(url,payload,attendanceAuth());
+        reset(); setTab('scheduled'); return;
+      }
       const { data } = await sendNotification(ids, message.trim());
       setReceipt(`Notification sent to ${data.sent} ${data.sent === 1 ? 'person' : 'people'}.`);
       setMessage('');
@@ -61,10 +86,10 @@ export default function ManagerNotifications() {
       <p>Send a message to the notification bell in the employee portal.</p>
     </div></header>
     <div className="admin-tabs">
-      <button aria-pressed={!history} onClick={() => setHistory(false)}>Compose</button>
-      <button aria-pressed={history} disabled={busy} onClick={() => setHistory(true)}>Sent history</button>
+      {['compose','scheduled','history'].map((t,i)=><button key={t} disabled={busy} aria-pressed={tab===t}
+        onClick={()=>{if(editing)reset(); setTab(t)}}>{['Compose','Scheduled','Sent history'][i]}</button>)}
     </div>
-    {history ? <SentNotifications /> : <>
+    {tab==='scheduled' ? <ScheduledList people={people} change={change}/> : tab==='history' ? <SentNotifications /> : <>
     {receipt && <p role="status" className="admin-notice">{receipt}</p>}
     {!people ? <p role="status">{error || 'Loading recipients…'}</p> :
       <form className="admin-panel" onSubmit={submit} onChange={() => setReceipt('')}>
@@ -101,10 +126,29 @@ export default function ManagerNotifications() {
             <textarea className="w-full rounded-lg border border-slate-300 p-3" id="notice" rows={4} maxLength={1000} required value={message} placeholder="Type a message or edit a template…" onChange={e => setMessage(e.target.value)} />
             <span className="text-right text-xs text-slate-500">{message.length} / 1,000</span>
           </div>
+          <div className="admin-field">
+            <label htmlFor="delivery">Delivery</label>
+            <select id="delivery" disabled={!!editing} value={later?'later':'now'} onChange={e=>schedule(e.target.value==='later')}>
+              <option value="now">Send now</option><option value="later">Schedule for later</option>
+            </select>
+          </div>
+          {later && <div className="grid gap-4 sm:grid-cols-2">
+            <label className="admin-field min-w-0">Date and time (IST)
+              <input type="datetime-local" required value={when} onChange={e=>setWhen(e.target.value)}/>
+            </label>
+            <label className="admin-field">Repeat
+              <select value={frequency} onChange={e=>repeat(e.target.value)}>
+                <option value="once">Once</option><option value="daily">Daily</option>
+                <option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+              </select>
+            </label>
+            {group!=='selected' && <small>Group membership is checked when the message is sent.</small>}
+          </div>}
           {error && <p role="alert" className="admin-error">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span aria-live="polite" className="text-sm">{ids.length} {ids.length === 1 ? 'recipient' : 'recipients'}</span>
-            <button type="submit" className="admin-button primary" disabled={busy || !ids.length || !message.trim()}>{busy ? 'Sending…' : 'Send notification'}</button>
+            {editing && <button type="button" className="admin-button" onClick={()=>{reset();setTab('scheduled')}}>Cancel edit</button>}
+            <button type="submit" className="admin-button primary" disabled={busy || !ids.length || !message.trim()}>{busy ? 'Please wait…' : editing ? 'Save changes' : later ? 'Schedule notification' : 'Send notification'}</button>
           </div>
         </fieldset>
       </form>}</> }

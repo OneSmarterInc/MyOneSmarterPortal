@@ -8,7 +8,14 @@ import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AlertDialog;
+import android.app.Dialog;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.ImageView;
+import android.view.Gravity;
+import android.view.ViewGroup.LayoutParams;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
 
@@ -18,6 +25,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PortalDevice.class);
         shortcut = AttendanceWidget.OPEN.equals(getIntent().getAction());
         super.onCreate(state);
+        Feedback.channels(this);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 handlePortalBack();
@@ -25,7 +33,7 @@ public class MainActivity extends BridgeActivity {
         });
     }
     private boolean backPending;
-    private AlertDialog exitDialog;
+    private Dialog exitDialog;
 
     private void handlePortalBack() {
         if (backPending || !active || isFinishing()) return;
@@ -46,12 +54,72 @@ public class MainActivity extends BridgeActivity {
     private void confirmExit() {
         if (!active || isFinishing() || isDestroyed() ||
             (exitDialog != null && exitDialog.isShowing())) return;
-        exitDialog = new AlertDialog.Builder(this)
-            .setTitle("Exit MyOneSmarter?")
-            .setMessage("Do you want to close the app?")
-            .setNegativeButton("Stay", null)
-            .setPositiveButton("Exit", (dialog, which) -> finish())
-            .show();
+        exitDialog = decision("Exit MyOneSmarter?", "Your account will stay signed in. You can pick up where you left off.",
+            "Stay", "Exit", this::finish);
+    }
+
+    private int dp(int n) {
+        return Math.round(n * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable surface(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        return shape;
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView label = new TextView(this);
+        label.setText(value);
+        label.setTextSize(size);
+        label.setTextColor(color);
+        if (bold) label.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        return label;
+    }
+
+    private Dialog decision(String title, String message, String cancel, String action, Runnable proceed) {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        boolean night = Feedback.prefs(this).getBoolean("dark",false);
+        int ink = night ? Color.WHITE : 0xff172033;
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(surface(night ? 0xff1e293b : Color.WHITE,22));
+        card.setPadding(dp(24),dp(24),dp(24),dp(24));
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.portal_logo);
+        card.addView(logo,dp(42),dp(42));
+        TextView heading = text(title,20,ink,true);
+        heading.setPadding(0,dp(16),0,dp(8));
+        card.addView(heading);
+        TextView body = text(message,15,night ? 0xffd4dde9 : 0xff475569,false);
+        body.setLineSpacing(dp(3),1);
+        body.setPadding(0,0,0,dp(24));
+        card.addView(body);
+        LinearLayout row = new LinearLayout(this);
+        for (boolean primary : new boolean[]{false,true}) {
+            TextView choice = text(primary ? action : cancel,15,primary ? Color.WHITE : ink,true);
+            choice.setGravity(Gravity.CENTER);
+            choice.setMinHeight(dp(48));
+            choice.setPadding(dp(4),dp(8),dp(4),dp(8));
+            choice.setBackground(surface(primary ? 0xffc7192d : night ? 0xff334155 : 0xffeff2f6,12));
+            choice.setFocusable(true);
+            choice.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (primary) proceed.run();
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,LayoutParams.WRAP_CONTENT,1);
+            if (primary) params.setMarginStart(dp(12));
+            row.addView(choice,params);
+        }
+        card.addView(row);
+        dialog.setContentView(card);
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialog.show();
+        dialog.getWindow().setLayout(Math.min(dp(380),getResources().getDisplayMetrics().widthPixels-dp(32)),
+            LayoutParams.WRAP_CONTENT);
+        return dialog;
     }
 
     boolean takeShortcut() {
@@ -70,7 +138,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private PortalUpdate update;
-    private AlertDialog prompt;
+    private Dialog prompt;
     private boolean active, openingSettings;
     private int session;
 
@@ -119,29 +187,26 @@ public class MainActivity extends BridgeActivity {
 
     private void offer(PortalUpdate.Release release) {
         if (!active || isFinishing()) return;
-        prompt = new AlertDialog.Builder(this)
-            .setTitle("Update available")
-            .setMessage("MyOneSmarter " + release.name + " is available. Download it in the background? Android will ask you to confirm installation.")
-            .setNegativeButton("Remind later", null)
-            .setPositiveButton("Update now", (dialog, which) -> PortalUpdate.worker.execute(() -> {
+        if (!Feedback.prefs(this).getBoolean("updates",true) || (exitDialog != null && exitDialog.isShowing())) return;
+        prompt = decision("Update available", "MyOneSmarter " + release.name +
+            " can download in the background. Android will ask before installing it.",
+            "Not now", "Update", () -> PortalUpdate.worker.execute(() -> {
                 try {
                     update.start(release);
                     runOnUiThread(() -> message("Downloading update. Check progress in notifications."));
                 } catch (Exception ex) {
                     runOnUiThread(() -> message("Unable to start download. Try again when you reopen the app."));
                 }
-            })).show();
+            }));
     }
 
     private void ready() {
         if (!active || isFinishing() || (prompt != null && prompt.isShowing())) return;
         getSystemService(android.app.NotificationManager.class).cancel(PortalUpdate.NOTICE);
-        prompt = new AlertDialog.Builder(this)
-            .setTitle("Update ready")
-            .setMessage("MyOneSmarter " + update.state.getString("name", "") + " has downloaded." +
-                (allowed() ? "" : " Android will ask you to allow installs from MyOneSmarter."))
-            .setNegativeButton("Remind later", null)
-            .setPositiveButton("Install now", (dialog, which) -> install()).show();
+        if (!Feedback.prefs(this).getBoolean("updates",true)) return;
+        prompt = decision("Update ready", "MyOneSmarter " + update.state.getString("name", "") +
+            " is ready to install." + (allowed() ? "" : " Android will ask for installation permission."),
+            "Not now", "Install", this::install);
     }
 
     private boolean allowed() {

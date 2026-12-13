@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import LogoutDialog from './components/LogoutDialog';
 import Navbar from './components/Navbar';
 import Login from './components/Login';
 import EmployeeLayout from './components/EmployeeLayout';
@@ -20,7 +21,9 @@ export default function App() {
     return () => window.removeEventListener('userUpdated', syncUser);
   }, []);
 
+  const [asking,ask] = useState(false);
   const handleLogout = () => {
+    ask(false);
     localStorage.removeItem('user');
     setUser(null);
   };
@@ -33,7 +36,8 @@ export default function App() {
 
   return (
     <div className="stitch-app min-h-screen bg-[#f7f7f8] text-zinc-900 flex flex-col justify-between font-sans">
-      <Navbar user={user} onLogout={handleLogout} />
+      {asking && <LogoutDialog cancel={()=>ask(false)} confirm={handleLogout}/>}
+      <Navbar user={user} onLogout={()=>ask(true)} />
 
       <main className="flex-grow flex w-full">
         {!user ? (

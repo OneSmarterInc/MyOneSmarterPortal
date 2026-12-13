@@ -1,0 +1,12 @@
+.alertSettings{padding:20px;display:grid;gap:14px;min-width:0}
+.alertSettings fieldset{min-width:0;border-top:1px solid #8996a733;padding-top:6px}
+.alertSettings legend{font-size:14px;font-weight:650;padding-right:12px}
+.alertSettings p{font-size:13px;line-height:1.55}
+.alertSettings fieldset label{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:44px;font-size:14px;cursor:pointer}
+.alertSettings input[type=checkbox]{appearance:none;flex:none;width:42px;height:25px;min-height:25px;padding:3px;border:none;border-radius:22px;background:#64748b;cursor:pointer}
+.alertSettings input[type=checkbox]:checked{background:#bf1731}
+.alertSettings input[type=checkbox]:before{content:'';display:block;width:19px;height:19px;border-radius:50%;background:#fff}
+.alertSettings input[type=checkbox]:checked:before{transform:translateX(17px)}
+.quietRange{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quietRange input{display:block;width:100%;min-width:0;padding:8px;border:1px solid #8895a777;border-radius:8px}
+.alertSettings>button{justify-self:start}

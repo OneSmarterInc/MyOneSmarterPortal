@@ -1,3 +1,5 @@
+import {pulse} from './feedback'
+import AlertSettings from '/src/components/AlertSettings'
 import Workforce, {ReleaseInfo} from '/src/components/Workforce'
 import ManagerNotifications from '/src/components/ManagerNotifications';
 import AddEmployeeDialog from '/src/components/AddEmployeeDialog';
@@ -51,10 +53,12 @@ export default function Workspace({user,logout,installed,logo,setUser}){
    <label className="panel line"><div><b>Dark mode</b><small>Use a dark appearance on this device</small></div>
    <input className="modeSwitch" type="checkbox" role="switch" checked={dark} onChange={e=>{
      const enabled=e.target.checked
+     pulse()
      setDark(enabled)
      document.documentElement.classList.toggle('night',enabled)
      localStorage.setItem('portal.dark',enabled?'yes':'no')
-   }}/></label><CelebrationSettings user={user}/><section className="panel"><b>Home screen &amp; Quick Settings</b>
+     window.dispatchEvent(new Event('portalTheme'))
+   }}/></label><AlertSettings user={user}/><CelebrationSettings user={user}/><section className="panel"><b>Home screen &amp; Quick Settings</b>
    <p>Use the arrows on the OneSmarter widget to see attendance, leave, holidays and birthdays. Shared names may appear on your home screen.</p>
    {!admin && <p>Swipe down twice, tap Edit and add the OneSmarter tile to check in or out.</p>}</section><ReleaseInfo installed={installed}/></section>}
  {page==='corrections'&&<Corrections user={user} admin={admin} selectedDay={selectedDay}/>}
