@@ -4,7 +4,7 @@ from . import recommendations
 from . import notifications, push
 from . import wfh
 from . import leave_types
-from . import attendance_clock, corrections
+from . import attendance_clock, corrections, workforce
 from rest_framework.routers import DefaultRouter
 from .views import (
     complete_name,
@@ -33,6 +33,11 @@ router = DefaultRouter()
 router.register(r'attendance', AttendanceViewSet)
 
 urlpatterns = [
+    path('manager/workforce/', workforce.live),
+    path('manager/app-versions/', workforce.versions),
+    path('android/installation/', workforce.report),
+    path('android/release/', workforce.release),
+    path('attendance/today/', workforce.today),
     path('attendance/corrections/', corrections.requests),
     path('attendance/corrections/<int:pk>/', corrections.review),
     path('attendance/bulk-approve/', corrections.bulk_approve),

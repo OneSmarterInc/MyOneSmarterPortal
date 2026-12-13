@@ -231,6 +231,14 @@ class LeaveType(models.Model):
     class Meta:
         ordering = ['name', 'id']
 
+class AndroidInstallation(models.Model):
+    installation = models.UUIDField(primary_key=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='android_installations')
+    code = models.PositiveIntegerField()
+    version = models.CharField(max_length=32)
+    last_seen = models.DateTimeField(auto_now=True)
+
+
 class PushDevice(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     token = models.CharField(max_length=512, unique=True)

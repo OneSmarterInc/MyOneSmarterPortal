@@ -53,6 +53,8 @@ jobs:
             attendance.test_checkout_approval \
             attendance.test_attendance_clock \
             attendance.test_auto_checkout \
+            attendance.test_workforce \
+            attendance.test_corrections \
             attendance.test_names_and_delete \
             attendance.test_tag_visibility \
             attendance.test_employee_details \
