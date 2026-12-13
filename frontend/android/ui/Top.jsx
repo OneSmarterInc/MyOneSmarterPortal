@@ -116,9 +116,9 @@ export default function Navbar({ user, page, go, logo }) {
   const title = {attendance:'Attendance log',calendar:'Calendar','pending-attendance':'Attendance approvals',more:'More',workforce:'Live workforce',versions:'App versions',settings:'Settings',corrections:'Corrections'}[page];
   useEffect(()=>{setNotificationsOpen(false)},[page]);
   return <header className="phoneTop"><div>
-    <button aria-label="Home" style={{flex:'none'}} onClick={()=>go('dashboard')}><img src={logo} width="42" height="42" alt="OneSmarter"/></button>
-    <button className="identity" style={{minWidth:0,flex:1,overflowWrap:'anywhere'}} onClick={()=>go('profile')}>
-      <Avatar person={profile||user}/><span><small>{isEmployee ? title ? 'My workspace' : greeting : 'Admin & manager'}</small>
+    <button aria-label="Home" className="portalHomeLogo" onClick={()=>go('dashboard')}><img src={logo} width="48" height="48" alt="OneSmarter"/></button>
+    <button className="identity portalGreeting" onClick={()=>go('profile')}>
+      <span><small>{isEmployee ? title ? 'My workspace' : greeting : 'Admin & manager'}</small>
       <b>{title || (personName(profile||user)==='Name not provided'? user.username : personName(profile||user))}</b></span>
     </button>
     {!isEmployee && <button aria-label="Notifications" className="tap" onClick={()=>go('notifications')}><Icon name="bell"/></button>}
@@ -158,5 +158,8 @@ export default function Navbar({ user, page, go, logo }) {
               </div>
             </div>}
           </div>}
-          </div></header>
+    <button className="identity portalPortrait" aria-label="My profile" onClick={()=>go('profile')}>
+      <Avatar person={profile||user}/>
+    </button>
+  </div></header>
 }

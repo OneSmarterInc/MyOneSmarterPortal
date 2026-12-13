@@ -3,11 +3,11 @@ import {useEffect,useState} from 'react'
 import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
 
-import {widgetThemes,sharedThemes} from './widgetThemes'
+import {widgetThemes,logoTheme} from './widgetThemes'
 
 const device=registerPlugin('PortalDevice')
 const ist = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'})
-const cacheKey = 'portal.activeBrand'
+const cacheKey = 'portal.personalBrand.v2'
 function cachedBrand(user){
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey))
@@ -60,7 +60,6 @@ export function useDevice(user){
         if(controller.signal.aborted)return
         const schedule=widgetThemes(data)
         const updated={id:user.user_id,schedule}
-        localStorage.setItem('portal.festivalBrand',JSON.stringify(sharedThemes(data)))
         setBrand(updated)
         await show({session:binding.session,themes:JSON.stringify(schedule)})
         if(!controller.signal.aborted)localStorage.setItem(cacheKey,JSON.stringify(updated))
@@ -108,8 +107,6 @@ export function useDevice(user){
       window.removeEventListener('portalShortcut',shortcut)
     }
   },[user?.user_id,user?.letter_token,user?.is_first_login,user?.role])
-  let shared
-  try{shared=JSON.parse(localStorage.getItem('portal.festivalBrand'))?.[day]}catch{}
-  const theme=brand && brand.id===user?.user_id ? brand.schedule[day] : shared
+  const theme=logoTheme(day,brand && brand.id===user?.user_id ? brand.schedule[day] : undefined)
   return {installed,logo:theme ? '/celebrations/'+theme+'.png' : '/logo.png'}
 }

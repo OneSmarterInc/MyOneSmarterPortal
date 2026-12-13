@@ -81,3 +81,12 @@ main.phoneBody{padding:18px 16px calc(108px + env(safe-area-inset-bottom));displ
 .entry button{padding:11px 3px}.signin .help{text-align:center;font-size:12px}
 @media(max-width:370px){main.phoneBody{padding-inline:12px}.panel{padding:12px}.duo{gap:8px}.act,.chips button,.quick{font-size:12px;padding:7px}.act svg{display:none}.trio b,.date b,.date{font-size:11px}.pile .inset{padding:9px}.panel strong{font-size:21px}.phoneTop b{font-size:16px}}
 @media(min-width:650px){.metrics{grid-template-columns:repeat(3,1fr)}.days button{aspect-ratio:auto;height:52px}.phoneBody>.pile{max-width:720px;margin:auto}}
+
+.phoneTop>div{gap:10px;padding-inline:14px}
+.portalHomeLogo,.portalPortrait{display:grid;place-items:center;width:48px;height:48px;flex:none}
+.portalHomeLogo img{display:block;width:100%;height:100%;object-fit:contain}
+.portalGreeting{flex:1;overflow-wrap:normal}
+.portalGreeting span{min-width:0}
+.portalGreeting b,.portalGreeting small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneTop .portalPortrait .admin-avatar{width:36px;height:36px}
+@media(max-width:360px){.phoneTop>div{padding-inline:8px;gap:5px}}

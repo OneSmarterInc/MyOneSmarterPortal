@@ -38,105 +38,105 @@
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_achievement" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_achievement" android:roundIcon="@drawable/brand_achievement">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_achievement" android:roundIcon="@drawable/launcher_achievement">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_anniversary" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_anniversary" android:roundIcon="@drawable/brand_anniversary">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_anniversary" android:roundIcon="@drawable/launcher_anniversary">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_birthday" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_birthday" android:roundIcon="@drawable/brand_birthday">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_birthday" android:roundIcon="@drawable/launcher_birthday">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_christmas" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_christmas" android:roundIcon="@drawable/brand_christmas">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_christmas" android:roundIcon="@drawable/launcher_christmas">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_diwali" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_diwali" android:roundIcon="@drawable/brand_diwali">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_diwali" android:roundIcon="@drawable/launcher_diwali">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_general" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_general" android:roundIcon="@drawable/brand_general">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_general" android:roundIcon="@drawable/launcher_general">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_gratitude" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_gratitude" android:roundIcon="@drawable/brand_gratitude">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_gratitude" android:roundIcon="@drawable/launcher_gratitude">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_halloween" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_halloween" android:roundIcon="@drawable/brand_halloween">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_halloween" android:roundIcon="@drawable/launcher_halloween">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_holi" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_holi" android:roundIcon="@drawable/brand_holi">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_holi" android:roundIcon="@drawable/launcher_holi">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_independence" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_independence" android:roundIcon="@drawable/brand_independence">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_independence" android:roundIcon="@drawable/launcher_independence">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_navratri" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_navratri" android:roundIcon="@drawable/brand_navratri">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_navratri" android:roundIcon="@drawable/launcher_navratri">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_new_year" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_new_year" android:roundIcon="@drawable/brand_new_year">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_new_year" android:roundIcon="@drawable/launcher_new_year">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_onam" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_onam" android:roundIcon="@drawable/brand_onam">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_onam" android:roundIcon="@drawable/launcher_onam">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_republic" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_republic" android:roundIcon="@drawable/brand_republic">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_republic" android:roundIcon="@drawable/launcher_republic">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".Launch_welcome" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@drawable/brand_welcome" android:roundIcon="@drawable/brand_welcome">
+            android:enabled="false" android:exported="true" android:icon="@drawable/launcher_welcome" android:roundIcon="@drawable/launcher_welcome">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

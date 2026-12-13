@@ -208,3 +208,15 @@ button:disabled { cursor: not-allowed; }
 }
 @media (prefers-reduced-motion:reduce) { .stitch-sidebar, .stitch-drawer { scroll-behavior: auto; } }
 @media print { .stitch-sidebar { display: none; } .stitch-content { padding: 0; } .record-desktop { display: block; } .record-mobile { display: none; } }
+
+/* Keep single-word statuses intact beside long staff names. */
+.admin-workspace .admin-badge.status-present,
+.admin-workspace .record-mobile-status.status-present {
+  flex: none; min-width: max-content; white-space: nowrap; word-break: normal; overflow-wrap: normal;
+}
+.stitch-summary span,.metrics .panel small,.employee-stat span {
+  word-break: normal; overflow-wrap: normal; hyphens: none;
+}
+@media(max-width:380px){
+  .stitch-summary button,.employee-stats .employee-stat { padding-inline: 10px; }
+}

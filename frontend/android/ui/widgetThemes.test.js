@@ -1,56 +1,45 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {widgetThemes,sharedThemes} from './widgetThemes.js'
+import {widgetThemes,logoTheme} from './widgetThemes.js'
 
-const today = '2026-12-04'
-const christmas = {kind:'company',theme:'christmas',day:'2026-12-25'}
-test('20 days before through festival day, then clear',()=>{
-  const result = widgetThemes({today, events:[christmas]})
-  assert.equal(Object.keys(result).length,21)
-  assert.equal(result[today],undefined)
-  assert.equal(result['2026-12-05'],'christmas')
-  assert.equal(result['2026-12-25'],'christmas')
-  assert.equal(result['2026-12-26'],undefined)
+const today='2026-12-14'
+const date='2026-12-19'
+const event={kind:'company',theme:'christmas',day:date,own:false}
+test('calendar alone determines Christmas and the New Year transition',()=>{
+  assert.equal(logoTheme('2026-12-04'),undefined)
+  assert.equal(logoTheme('2026-12-05'),'christmas')
+  assert.equal(logoTheme('2026-12-25'),'christmas')
+  assert.equal(logoTheme('2026-12-26'),'new-year')
+  assert.equal(logoTheme('2027-01-01'),'new-year')
+  assert.equal(logoTheme('2027-01-02'),undefined)
+  assert.equal(logoTheme('2038-12-19'),'christmas')
 })
-test('milestones override lead time for exactly one day',()=>{
-  for(const theme of ['birthday','anniversary','achievement','gratitude','general']){
-    const result = widgetThemes({today,events:[christmas,{kind:'company',own:true,theme,day:'2026-12-15'}]})
-    assert.equal(result['2026-12-14'],'christmas')
-    assert.equal(result['2026-12-15'],theme)
-    assert.equal(result['2026-12-16'],'christmas')
+test('company greetings and old festival caches cannot change the logo',()=>{
+  const events=[event,{...event,theme:'halloween'},{...event,theme:'general'}]
+  assert.deepEqual(widgetThemes({today,events}),{})
+  assert.equal(logoTheme(date,'halloween'),'christmas')
+  assert.equal(logoTheme('2026-07-01','christmas'),undefined)
+})
+test('private milestones replace Christmas for one day and one account',()=>{
+  for(const kind of ['birthday','anniversary','achievement','gratitude']){
+    const personal={...event,kind,own:true}
+    const schedule=widgetThemes({today,events:[event,personal,{...event,theme:kind,own:true}]})
+    assert.deepEqual(schedule,{[date]:kind})
+    assert.equal(logoTheme(date,schedule[date]),kind)
+    assert.equal(logoTheme('2026-12-20',schedule['2026-12-20']),'christmas')
+    assert.deepEqual(widgetThemes({today,events:[{...personal,own:false}]}),{})
   }
 })
-test('personal event takes priority and nearest festival wins across years',()=>{
-  const birthday = {kind:'birthday',own:true,day:'2026-12-25',name:'Private'}
-  const result = widgetThemes({today,events:[{...christmas,theme:'new-year',day:'2027-01-01'},christmas,birthday]})
-  assert.equal(result['2026-12-24'],'christmas')
-  assert.equal(result['2026-12-25'],'birthday')
-  assert.equal(result['2026-12-26'],'new-year')
-  assert.equal(result['2027-01-02'],undefined)
-  assert.ok(!JSON.stringify(result).includes('Private'))
+test('welcome lasts seven days and birthday wins on the actual date',()=>{
+  const s=widgetThemes({today,joined:today,events:[{kind:'birthday',own:true,day:date}]})
+  assert.equal(Object.keys(s).length,7)
+  assert.equal(logoTheme(date,s[date]),'birthday')
+  assert.equal(logoTheme('2026-12-20',s['2026-12-20']),'welcome')
+  assert.equal(logoTheme('2026-12-21',s['2026-12-21']),'christmas')
 })
-test('team celebrations respect the same-day limit and empty schedules reset',()=>{
-  for(const kind of ['birthday','anniversary','achievement','gratitude','welcome']){
-    assert.deepEqual(widgetThemes({today,events:[{kind,own:false,day:today}]}),{})
+test('all annual and moving festivals use their calendar date',()=>{
+  for(const [day,key] of Object.entries({'01-26':'republic','08-15':'independence','10-31':'halloween',
+    '03-23':'holi','09-12':'onam','09-30':'navratri','10-29':'diwali'})){
+    assert.equal(logoTheme('2027-'+day),key)
   }
-  assert.deepEqual(widgetThemes({today,events:[]}),{})
-})
-
-test('welcome lasts exactly seven IST dates, personal birthday takes one day',()=>{
-  const joined='2026-12-05'
-  const result=widgetThemes({today,joined,events:[{kind:'birthday',own:true,day:'2026-12-08'}]})
-  assert.equal(Object.keys(result).length,7)
-  assert.equal(result[joined],'welcome')
-  assert.equal(result['2026-12-08'],'birthday')
-  assert.equal(result['2026-12-09'],'welcome')
-  assert.equal(result['2026-12-11'],'welcome')
-  assert.equal(result['2026-12-12'],undefined)
-})
-
-test('sign-out exposes only the shared festival schedule',()=>{
-  const data={today,joined:today,events:[christmas,{kind:'birthday',own:true,day:'2026-12-25'},
-    {kind:'company',theme:'achievement',own:true,day:today}]}
-  assert.equal(widgetThemes(data)[today],'achievement')
-  assert.equal(sharedThemes(data)[today],undefined)
-  assert.equal(sharedThemes(data)['2026-12-25'],'christmas')
 })

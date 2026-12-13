@@ -36,10 +36,38 @@ public final class BrandIcon extends BroadcastReceiver {
         AttendanceWidget.render(context);
     }
 
-    static void update(Context c, String schedule, String day) {
+    private static JSONObject calendar;
+
+    static String resolve(Context c, String schedule, String day) {
         try {
-            JSONObject dates = new JSONObject(schedule);
-            String key = dates.optString(day, "default").replace('-', '_');
+            String personal = new JSONObject(schedule).optString(day, "");
+            switch (personal) {
+                case "birthday": case "achievement": case "anniversary":
+                case "gratitude": case "welcome": return personal;
+            }
+            if (calendar == null) {
+                try (java.util.Scanner in = new java.util.Scanner(c.getResources()
+                        .openRawResource(R.raw.festivals), "UTF-8")) {
+                    calendar = new JSONObject(in.useDelimiter("\\A").next());
+                }
+            }
+            java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+            iso.setTimeZone(TimeZone.getTimeZone("UTC"));
+            long start = iso.parse(day).getTime();
+            for (int i=0; i<=20; i++) {
+                String date = iso.format(new java.util.Date(start + i*86400000L));
+                String key = calendar.optString(date, calendar.optString(date.substring(5),""));
+                if (!key.isEmpty()) return key;
+            }
+        } catch (Exception e) {
+            android.util.Log.w("Portal","Calendar unavailable",e);
+        }
+        return "default";
+    }
+
+    static void update(Context c, String theme) {
+        try {
+            String key = theme.replace('-', '_');
             if (!NAMES.contains(key)) key = "default";
             PackageManager pm = c.getPackageManager();
             // Enable the new entry before retiring the old one. Never disable MainActivity.
@@ -55,19 +83,10 @@ public final class BrandIcon extends BroadcastReceiver {
             next.set(Calendar.MINUTE,0);
             next.set(Calendar.SECOND,0);
             next.set(Calendar.MILLISECOND,0);
-            if (dates.keys().hasNext() && java.util.Collections.max(names(dates)).compareTo(day)>=0)
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC,next.getTimeInMillis(),action);
-            else alarms.cancel(action);
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC,next.getTimeInMillis(),action);
         } catch (Exception e) {
             android.util.Log.w("Portal","Launcher theme unavailable",e);
         }
-    }
-
-    private static List<String> names(JSONObject dates) {
-        List<String> keys = new java.util.ArrayList<>();
-        java.util.Iterator<String> it = dates.keys();
-        while (it.hasNext()) keys.add(it.next());
-        return keys;
     }
 
     private static void set(PackageManager pm, Context c, String name, boolean enabled) {

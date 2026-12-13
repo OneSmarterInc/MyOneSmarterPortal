@@ -99,7 +99,8 @@ public final class AttendanceWidget extends AppWidgetProvider {
         String time = now();
         // Pre-2.4 schedules could include a colleague's birthday.
         String schedule = p.contains("account") ? p.getString("themes","{}") : "{}";
-        BrandIcon.update(c,schedule,time.substring(0,10));
+        String theme = BrandIcon.resolve(c,schedule,time.substring(0,10));
+        BrandIcon.update(c,theme);
         String title, detail, label;
         PendingIntent button;
         int flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
@@ -141,7 +142,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
             int layout = width < 226 ? R.layout.widget_compact :
                 width >= 318 && height >= 136 ? R.layout.widget_large : R.layout.attendance_widget;
             RemoteViews view = new RemoteViews(c.getPackageName(), layout);
-            WidgetTheme.apply(c,view,schedule,time.substring(0,10));
+            WidgetTheme.apply(c,view,theme);
             view.setTextViewText(R.id.widget_status,title);
             view.setTextViewText(R.id.widget_action,label);
             if (layout != R.layout.widget_compact) view.setTextViewText(R.id.widget_time,detail);
