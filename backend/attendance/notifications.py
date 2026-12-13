@@ -30,6 +30,9 @@ def notify(user_id, title, message, destination):
 def inbox(request):
     items = Notification.objects.filter(user=request.user)
     if request.method == 'POST':
+        if request.data.get('all') is True:
+            items.filter(read_at__isnull=True).update(read_at=timezone.now())
+            return Response({'unread_count': items.filter(read_at__isnull=True).count()})
         class ReadInput(serializers.Serializer):
             ids = serializers.ListField(child=serializers.IntegerField(min_value=1), max_length=100)
         form = ReadInput(data=request.data)

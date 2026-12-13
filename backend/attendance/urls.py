@@ -4,7 +4,7 @@ from . import recommendations
 from . import notifications, push
 from . import wfh
 from . import leave_types
-from . import attendance_clock
+from . import attendance_clock, corrections
 from rest_framework.routers import DefaultRouter
 from .views import (
     complete_name,
@@ -33,6 +33,9 @@ router = DefaultRouter()
 router.register(r'attendance', AttendanceViewSet)
 
 urlpatterns = [
+    path('attendance/corrections/', corrections.requests),
+    path('attendance/corrections/<int:pk>/', corrections.review),
+    path('attendance/bulk-approve/', corrections.bulk_approve),
     path('profile/complete-name/', complete_name),
     path('attendance-clock/', attendance_clock.clock),
     path('attendance/punch/', attendance_clock.punch),

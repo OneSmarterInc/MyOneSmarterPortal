@@ -110,6 +110,29 @@ class Attendance(models.Model):
         return f"{self.user.username} - {self.date} ({self.status})"
 
 
+class AttendanceCorrection(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    date = models.DateField()
+    original_id = models.PositiveBigIntegerField(null=True)
+    original_in = models.TimeField(null=True)
+    original_out = models.TimeField(null=True)
+    original_status = models.CharField(max_length=20, blank=True)
+    check_in = models.TimeField()
+    check_out = models.TimeField(null=True)
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=16, default='Pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name='+')
+    reviewed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ['-id']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'date'], condition=models.Q(status='Pending'),
+                                    name='unique_pending_correction')
+        ]
+
+
 class SMTPSettings(models.Model):
     sender_name = models.CharField(max_length=255, default='OneSmarter Support')
     sender_email = models.EmailField(default='support@onesmarter.com')
