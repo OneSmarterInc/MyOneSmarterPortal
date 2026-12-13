@@ -2,6 +2,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from attendance.models import PushDelivery, PushDevice
+from attendance.reminders import still_due
 
 
 def preview(message):
@@ -27,13 +28,18 @@ def deliver(messaging, report=None):
                 report(f'Push {pk}: skipped stale or inactive registration')
             job.delete()
             continue
+        reminder = note.attendance_key and not note.attendance_key.endswith(':auto')
+        if reminder and not still_due(note):
+            job.delete()
+            continue
+        ttl = timedelta(seconds=0) if reminder else timedelta(hours=1)
         try:
             messaging.send(messaging.Message(
                 token=device.token,
                 notification=messaging.Notification(title=None if note.destination == 'announcement' else note.title,
                                                     body=preview(note.message)),
                 data={'notification_id': str(note.pk)},
-                android=messaging.AndroidConfig(priority='high', ttl=timedelta(hours=1),
+                android=messaging.AndroidConfig(priority='high', ttl=ttl,
                     notification=messaging.AndroidNotification(channel_id='portal', sound='default', tag=str(note.pk)))))
         except messaging.UnregisteredError:
             if report:

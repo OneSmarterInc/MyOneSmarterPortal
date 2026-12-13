@@ -106,6 +106,7 @@ class Announcement(models.Model):
 
 
 class Notification(models.Model):
+    attendance_key = models.CharField(max_length=96, null=True, unique=True)
     announcement = models.ForeignKey(Announcement, null=True, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='portal_notifications')
     title = models.CharField(max_length=200)

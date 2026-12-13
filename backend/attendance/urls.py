@@ -4,7 +4,7 @@ from . import recommendations
 from . import notifications, push
 from . import wfh
 from . import leave_types
-from . import attendance_clock, corrections, workforce
+from . import attendance_clock, corrections, workforce, widget_summary
 from rest_framework.routers import DefaultRouter
 from .views import (
     complete_name,
@@ -44,6 +44,7 @@ urlpatterns = [
     path('android/installation/', workforce.report),
     path('android/release/', workforce.release),
     path('attendance/today/', workforce.today),
+    path('attendance/summary/', widget_summary.summary),
     path('attendance/corrections/', corrections.requests),
     path('attendance/corrections/<int:pk>/', corrections.review),
     path('attendance/bulk-approve/', corrections.bulk_approve),

@@ -3,22 +3,29 @@ from datetime import time
 
 from .attendance_time import current_ist
 from .models import Attendance
+from django.db import transaction
+from .reminders import alert
 
 
 CHECKOUT_CUTOFF = time(21)
 
 
+@transaction.atomic
 def auto_checkout(now=None):
     now = now or current_ist()
     if now.time() < CHECKOUT_CUTOFF:
         return 0
-    # Only today's valid, open attendance: never rewrite historical records,
-    # rejected check-ins, or an existing manual/admin checkout. The conditional
-    # UPDATE is atomic and safe to repeat or race with a locked manual punch.
-    return Attendance.objects.filter(
+    pending = Attendance.objects.filter(
         date=now.date(), check_in__lte=CHECKOUT_CUTOFF,
         check_out__isnull=True,
-    ).exclude(status='Absent').update(check_out=CHECKOUT_CUTOFF, status='Pending')
+    ).exclude(status='Absent')
+    count = 0
+    for pk, uid in pending.select_for_update().order_by('pk').values_list('pk', 'user_id'):
+        if pending.filter(pk=pk).update(check_out=CHECKOUT_CUTOFF, status='Pending'):
+            count += 1
+            alert(uid, now.date(), 'auto', 'Automatic checkout',
+                  'You were automatically checked out at 9:00 PM IST.')
+    return count
 
 
 def checkout_time(now, record):
