@@ -14,7 +14,7 @@ import ManagerReport from '/src/components/ManagerReport';
 import ManageLeaves from '/src/components/ManageLeaves';
 import PendingLeaves from '/src/components/PendingLeaves';
 import ManageWFH from '/src/components/ManageWFH'; // <-- Import the new component
-import EmployeeLeave from '/src/components/EmployeeLeave';
+
 import EmployeeWFH from '/src/components/EmployeeWFH';
 import EmployeePolicies from '/src/components/EmployeePolicies';
 import React,{useState} from 'react'
@@ -26,7 +26,8 @@ import {CelebrationSettings} from '/src/components/Celebrations'
 import ManageCelebrations from '/src/components/ManageCelebrations'
 import Top from './Top'
 import Corrections from './Corrections'
-import Staff from './Staff'
+import Staff,{StaffProvider,StaffLeave} from './Staff'
+import {ActivePane} from '/src/components/Loading'
 import Manager from './Manager'
 import Approvals from './Approvals'
 
@@ -66,8 +67,17 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  const [add,setAdd]=useState(false)
 
  const main=items.slice(0,5), selected=main.some(x=>x[0]===page)?page:'more'
- function screen(page){
- return <main key={page} className="phoneBody admin-workspace">
+ const Provider=admin ? React.Fragment : StaffProvider
+ const panes=[...new Set([page,preview,...main.map(([id])=>id)].filter(Boolean))]
+ function screen(route){
+ const active=route===page
+ const visible=active || route===preview
+ return <main key={route} hidden={!visible} data-preview={visible&&!active?'yes':undefined} className="phoneBody admin-workspace">
+ <ActivePane.Provider value={active}>{content(route,active)}</ActivePane.Provider>
+ </main>
+ }
+ function content(page,active){
+ return <>
  {page==='settings'&&<section className="pile"><h2>Settings</h2>
    <label className="panel line"><div><b>Dark mode</b><small>Use a dark appearance on this device</small></div>
    <input className="modeSwitch" type="checkbox" role="switch" checked={dark} onChange={e=>{
@@ -98,21 +108,20 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  {page==='report'&&<ManagerReport/>}
  {page==='email'&&<EmailSettings/>}
  {page==='wfh'&&<ManageWFH/>}
- {add&&<AddEmployeeDialog onClose={()=>setAdd(false)} onCreated={()=>window.dispatchEvent(new Event('peopleUpdated'))}/>}
+ {active&&add&&<AddEmployeeDialog onClose={()=>setAdd(false)} onCreated={()=>window.dispatchEvent(new Event('peopleUpdated'))}/>}
  </>:<>
  {['dashboard','attendance','calendar'].includes(page)&&<Staff correct={correct} key={page} user={user} page={page} onNavigate={go}/>}
- {page==='leave'&&<EmployeeLeave user={user}/>}
+ {page==='leave'&&<StaffLeave user={user}/>}
  {page==='wfh'&&<EmployeeWFH user={user}/>}
  {page==='policies'&&<EmployeePolicies/>}
  </>}
- </main>
+ </>
  }
  return <CheckoutProvider>
  <Top setUser={setUser} logout={logout} logo={logo} user={user} page={page} go={go}/>
- <div className="screenPager" ref={pager}>
-   {screen(page)}
-   {preview && preview!==page && screen(preview)}
- </div>
+ <Provider {...(admin ? {} : {user})}>
+   <div className="screenPager" ref={pager}>{panes.map(screen)}</div>
+ </Provider>
  <nav className="phoneNav" aria-label="Main navigation"><div>{main.map(([id,title,icon])=><button key={id} aria-current={selected===id?'page':undefined} onClick={()=>go(id)}><span>{icon==='menu'?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>:<Icon name={icon}/>}</span>{title}</button>)}</div></nav>
  </CheckoutProvider>
 }

@@ -9,24 +9,29 @@ import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar'
 export default function Manager({go,add,user}){
  const [data,set]=useState(null),[error,fail]=useState(false),[revision,reload]=useState(0)
+ const [refreshing,setRefreshing]=useState(false)
  const refresh=React.useRef(null)
- usePullRefresh(()=>refresh.current())
+ usePullRefresh(async()=>{
+   setRefreshing(true)
+   try { await refresh.current() } finally { setRefreshing(false) }
+ },refreshing || !data)
  useEffect(()=>{
-   let active=true
+   let active=true, generation=0
    function load(){
-     fail(false)
+     const request=++generation
      return Promise.all([getUsers(),getAttendance(),getLeaveRequests()]).then(([u,a,l])=>{
-       if(active)set({users:u.data,records:a.data,leaves:l.data})
-     }).catch(()=>{if(active)fail(true)})
+       if(active && request===generation){ set({users:u.data,records:a.data,leaves:l.data}); fail(false) }
+     }).catch(()=>{if(active && request===generation)fail(true)})
    }
    refresh.current=load
    load()
    window.addEventListener('peopleUpdated',load)
    window.addEventListener('focus',load)
-   return ()=>{active=false;window.removeEventListener('peopleUpdated',load);window.removeEventListener('focus',load)}
+   window.addEventListener('attendanceReviewed',load)
+   return ()=>{active=false;window.removeEventListener('attendanceReviewed',load);window.removeEventListener('peopleUpdated',load);window.removeEventListener('focus',load)}
  },[revision])
- if(error)return <button className="panel red" onClick={()=>reload(revision+1)}>Unable to load dashboard. Retry</button>
- if(!data)return <Skeleton/>
+ if(error && !data)return <button className="panel red" onClick={()=>reload(revision+1)}>Unable to load dashboard. Retry</button>
+ if(!data || refreshing)return <Skeleton/>
  const {users,records,leaves}=data
  const now=istCalendarDate(new Date()),today=localDate(now)
  const team=users.filter(u=>['employee','intern'].includes(u.role)),interns=team.filter(u=>u.role==='intern').length
@@ -42,6 +47,7 @@ export default function Manager({go,add,user}){
  ['Leave requests',requests.length-wfh,'Awaiting decision','pending-leaves'],
  ['WFH requests',wfh,'Awaiting decision','pending-leaves']]
  return <div className="pile">
+ {error&&<button className="panel red" onClick={()=>reload(revision+1)}>Showing previous data. Retry refresh</button>}
  <div className="line date"><span>{now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})} · IST</span><span className="pill">{pending+requests.length} pending</span></div>
  <div className="duo metrics">{cards.map(([label,n,sub,id])=><button className="panel" key={label} onClick={()=>go(id)}><small>{label}</small><strong>{n}</strong><small>{sub}</small></button>)}</div>
  <div className="duo"><button className="panel quick" onClick={()=>go('workforce')}><Icon name="people"/>Live workforce</button><button className="panel quick" onClick={()=>go('versions')}><Icon name="report"/>App versions</button></div>

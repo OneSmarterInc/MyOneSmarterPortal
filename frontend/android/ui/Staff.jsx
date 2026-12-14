@@ -1,5 +1,6 @@
 import {Checkout} from '/src/components/Checkout'
-import {Skeleton,usePullRefresh} from '/src/components/Loading'
+import EmployeeLeave from '/src/components/EmployeeLeave'
+import {ActivePane,Skeleton,usePullRefresh} from '/src/components/Loading'
 import RecordTable from '/src/components/RecordTable';
 import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar';
@@ -17,7 +18,10 @@ const dateLabel = value => value ? new Date(`${value.slice(0, 10)}T12:00:00`).to
 const own = (items, id, key) => items.filter(item => String(item[key]) === String(id));
 const minutes = time => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
 
-export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
+const StaffData=React.createContext(null)
+
+// One clock, request generation and pending-punch poller per signed-in workspace.
+export function StaffProvider({user,children}) {
   const [data, setData] = useState({});
   const [errors, setErrors] = useState([]);
   const [busy, setBusy] = useState(true);
@@ -37,9 +41,9 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
     if (anchor) setNow(istCalendarDate(new Date(anchor.epoch + performance.now() - anchor.tick)));
   }
 
-  async function refresh() {
+  async function refresh(manual=false) {
     const version = ++requestVersion.current;
-    setBusy(true);
+    if (manual) setBusy(true);
     const sources = { inbox:getNotifications, clock: getAttendanceClock, attendance: getAttendance, schedules: getSchedules, profile: () => getProfile(user.user_id), leaves: getLeaveRequests, allocations: getLeaveAllocations, documents: getRecommendations };
     const results = await Promise.allSettled(Object.values(sources).map(fetch => fetch()));
     if (version !== requestVersion.current) return;
@@ -49,7 +53,8 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       else failed.push(key);
     });
     if (next.clock) syncClock(next.clock.now);
-    setData(next); setErrors(failed); setBusy(false);
+    // Publish the completed batch together. Failed requests keep their previous values.
+    setData(previous=>({...previous,...next})); setErrors(failed); setBusy(false);
   }
   useEffect(() => {
     refresh();
@@ -86,6 +91,24 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
     const timer=setInterval(()=>{if(!saveLock.current) refresh()},30000)
     return ()=>clearInterval(timer)
   },[waitingForCutoff,today])
+  return <StaffData.Provider value={{data,errors,busy,saving,setSaving,message,setMessage,now,
+    dismissed,setDismissed,saveLock,syncClock,refresh,today,theme,onSchedule,history,leaves,
+    allocations,profile,name,record,waitingForCutoff}}>{children}</StaffData.Provider>
+}
+
+export function StaffLeave({user}) {
+  const shared=React.useContext(StaffData)
+  if (shared.busy && !shared.data.leaves) return <Skeleton/>
+  if (!shared.data.leaves || !shared.data.allocations)
+    return <button className="panel red" onClick={()=>shared.refresh(true)}>Could not load leave. Retry</button>
+  return <EmployeeLeave user={user} shared={shared}/>
+}
+
+export default function EmployeeDashboard({user,onNavigate,page,correct}) {
+  const active=React.useContext(ActivePane)
+  const {data,errors,busy,saving,setSaving,message,setMessage,now,
+    dismissed,setDismissed,saveLock,syncClock,refresh,today,theme,onSchedule,history,leaves,
+    allocations,profile,name,record,waitingForCutoff}=React.useContext(StaffData)
   const configFor = date => (data.schedules || []).find(item => item.date === localDate(date)) || (date.getDay() === 0 ? { day_type: 'Holiday', description: 'Sunday' } : { day_type: 'Working', start_time: '13:00', end_time: '21:00' });
   const config = configFor(now);
   const approvedLeave = date => leaves.find(item => item.status === 'Approved' && item.request_type !== 'Work From Home' && item.start_date <= date && item.end_date >= date);
@@ -106,10 +129,10 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   const assigned = leaves.filter(l => l.request_type === 'Work From Home' && l.status === 'Approved' && l.end_date >= today && (l.reason || '').toLowerCase().includes('assigned by management')).sort((a, b) => b.id - a.id)[0];
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
   const checkout = React.useContext(Checkout)
-  usePullRefresh(refresh, busy || saving || checkout.pending)
+  usePullRefresh(()=>refresh(true), busy || saving || checkout.pending)
   async function submitAttendance() {
     if (checkout.pending) return;
-    if (saveLock.current || busy || !data.clock || !data.attendance || record?.check_out) return;
+    if (saveLock.current || busy || errors.includes("attendance") || errors.includes("clock") || !data.clock || !data.attendance || record?.check_out) return;
     if (record?.check_in) {
       setMessage('')
       checkout.begin(today)
@@ -130,6 +153,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   const [offset,setOffset]=useState(0)
   const [status,filter]=useState('')
   const [detail,select]=useState(null)
+  useEffect(()=>{if(!active) select(null)},[active])
   const first=new Date(now.getFullYear(),now.getMonth()+offset,1)
   const month=localDate(first).slice(0,7)
   const rows=history.filter(r=>r.date.startsWith(month))
@@ -139,8 +163,8 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   const shift=config.start_time&&config.end_time?duration(Math.max(0,minutes(config.end_time)-minutes(config.start_time))):config.day_type
   const times=r=><div className="duo">{[['Check in',r?.check_in],['Check out',r?.check_out]].map(([key,t])=><div key={key} className="inset"><small>{key}</small><b>{t?formatAttendanceTime(t):'--:--'} <small>IST</small></b></div>)}</div>
   const notice=data.inbox?.results?.find(n=>n.destination==='announcement')
-  const errorsBox=errors.length>0&&<p className="admin-error">Could not load {errors.join(', ')}. <button onClick={refresh}>Retry</button></p>
-  if (busy && !Object.keys(data).length) return <Skeleton/>
+  const errorsBox=errors.length>0&&<p className="admin-error">Could not load {errors.join(', ')}. <button onClick={()=>refresh(true)}>Retry</button></p>
+  if (busy && (active || !Object.keys(data).length)) return <Skeleton/>
   if(page!=='dashboard')return <div className="pile">
     {errorsBox}
     {page==='attendance'&&<button className="red panel" onClick={()=>correct()}>Request an attendance correction →</button>}
@@ -156,7 +180,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       })}</div>
       <div className="legend">{(page==='attendance'?['Present','Late','Rejected','Absent','Pending']:['Holiday','Half-Day','Leave']).map(s=><span key={s}><i className={s}/>{s}</span>)}</div>
     </section>
-    {page==='calendar'?<UpcomingCalendar/>:<>
+    {page==='calendar'?<UpcomingCalendar refreshKey={data.leaves}/>:<>
       <div className="line"><h2>Recent history</h2><select aria-label="Filter by status" value={status} onChange={e=>filter(e.target.value)}><option value="">All statuses</option>{['Present','Pending','Late','Rejected','Absent'].map(s=><option key={s}>{s}</option>)}</select></div>
       {rows.filter(r=>!status||r.status===status).map(r=><button className="panel line" key={r.id} onClick={()=>select({day:r.date,r})}><div><b>{dateLabel(r.date)}</b><small>{formatAttendanceTime(r.check_in)} – {formatAttendanceTime(r.check_out)} IST</small></div><Status value={r.status}/></button>)}
       {!rows.some(r=>!status||r.status===status)&&<p>{busy?'Loading…':'No matching records this month.'}</p>}
@@ -165,7 +189,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       <div className="pile"><div className="line"><h2>{dateLabel(detail.day)}</h2><button className="tap" aria-label="Close" onClick={()=>select(null)}>×</button></div>
       {detail.cfg&&<p>{detail.leave?.request_type||detail.cfg.description||detail.cfg.day_type}</p>}
       {detail.r?<><Status value={detail.r.status}/>{times(detail.r)}<p>Working duration · {detail.r.check_in&&detail.r.check_out?duration(Math.max(0,minutes(detail.r.check_out)-minutes(detail.r.check_in))):detail.day===today?duration(elapsed):'—'}</p></>:<p>No attendance recorded.</p>}
-      {detail.day<=today&&<button className="act" onClick={()=>correct(detail.day)}>Request correction</button>}
+      {detail.day<=today&&<button className="act" onClick={()=>{select(null);correct(detail.day)}}>Request correction</button>}
       <button className="cta" onClick={()=>select(null)}>Done</button></div></dialog>}
   </div>
   return <div className="pile">
@@ -174,10 +198,10 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
         {message && <p className="employee-notice" role="status">{message}</p>}
     {assigned && dismissed !== String(assigned.id) && <div className="employee-notice employee-assignment"><span>Work from home assigned: {dateLabel(assigned.start_date)} – {dateLabel(assigned.end_date)}.</span><button className="admin-link" onClick={() => { localStorage.setItem(`wfh-dismissed-${user.user_id}`, String(assigned.id)); setDismissed(String(assigned.id)); }}>Dismiss</button></div>}
     <section className="panel pile">
-      <div className="line"><b>{busy?'Loading…':attendanceStatus}</b><button className="red" disabled={busy||saving} onClick={refresh}>Refresh</button></div>
+      <div className="line"><b>{busy?'Loading…':attendanceStatus}</b><button className="red" disabled={busy||saving} onClick={()=>refresh(true)}>Refresh</button></div>
       <div className="inset line"><div><small>Working duration</small><strong>{duration(elapsed)}</strong></div><div className="right"><small>Shift target</small><b>{shift}</b></div></div>
       {times(record)}
-      <button data-occasion={theme} className="cta punch" disabled={checkout.pending || busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{checkout.pending ? "Checking out…" : <>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':now.getHours()>=21?'Closed':record?.check_in?'Check out':'Check in'}</>}</button>
+      <button data-occasion={theme} className="cta punch" disabled={checkout.pending || errors.includes("attendance") || errors.includes("clock") || busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{checkout.pending ? "Checking out…" : <>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':now.getHours()>=21?'Closed':record?.check_in?'Check out':'Check in'}</>}</button>
       <small>Automatic check-out is scheduled at 9:00 PM IST if you haven’t checked out manually.</small>
     </section>
     <Celebrations onSchedule={onSchedule} user={user}/>

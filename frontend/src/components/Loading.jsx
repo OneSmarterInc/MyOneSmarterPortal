@@ -9,11 +9,14 @@ export function Skeleton({compact=false}) {
 }
 
 // Refresh in place to preserve forms, selections and scrollable child controls.
+export const ActivePane=React.createContext(true)
 let listeners=0
 export function usePullRefresh(refresh, disabled=false) {
+  const active=React.useContext(ActivePane)
   const callback=useRef(null)
   callback.current=disabled ? null : refresh
   useEffect(()=>{
+    if (!active) return
     let start, indicator, waiting=false, locked=false
     function reset() {
       start=null
@@ -44,11 +47,14 @@ export function usePullRefresh(refresh, disabled=false) {
         indicator=document.createElement('div')
         indicator.className='pullHint'
         indicator.setAttribute('role','status')
+        indicator.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.3 6.8M20 4v6h-6"/></svg>'
         document.body.append(indicator)
       }
       if (event.cancelable) event.preventDefault()
       indicator.ready=y>=84
-      indicator.textContent=indicator.ready?'Release to refresh':'↓ Pull to refresh'
+      indicator.setAttribute('aria-label',indicator.ready?'Release to refresh':'Pull to refresh')
+      indicator.classList.toggle('ready',indicator.ready)
+      indicator.firstChild.style.transform='rotate('+Math.min(1,Math.max(0,y/84))*270+'deg)'
       indicator.style.transform='translate(-50%,'+Math.min(45,Math.max(0,y/2))+'px)'
     }
     async function end(event) {
@@ -57,7 +63,8 @@ export function usePullRefresh(refresh, disabled=false) {
       if (event.cancelable) event.preventDefault()
       start=null
       waiting=true
-      indicator.textContent='Refreshing…'
+      indicator.setAttribute('aria-label','Refreshing')
+      indicator.classList.add('spinning')
       try { await callback.current() }
       finally { waiting=false; reset() }
     }
@@ -71,5 +78,5 @@ export function usePullRefresh(refresh, disabled=false) {
       for(const [name,fn] of Object.entries(handlers)) document.removeEventListener(name,fn,true)
       if (--listeners===0) document.documentElement.classList.remove('pullEnabled')
     }
-  },[])
+  },[active])
 }

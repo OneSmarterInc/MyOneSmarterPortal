@@ -3,9 +3,11 @@ import RecordTable from './RecordTable';
 import React, { useState, useEffect } from 'react';
 import { getLeaveRequests, createLeaveRequest, getLeaveAllocations } from '../services/api';
 
-export default function EmployeeLeave({ user }) {
-  const [history, setHistory] = useState([]);
-  const [allocations, setAllocations] = useState([]);
+export default function EmployeeLeave({ user, shared }) {
+  const [storedHistory, setHistory] = useState([]);
+  const history = shared?.leaves ?? storedHistory;
+  const [storedAllocations, setAllocations] = useState([]);
+  const allocations = shared?.allocations ?? storedAllocations;
 
   const [formData, setFormData] = useState({
     request_type: '',
@@ -19,11 +21,12 @@ export default function EmployeeLeave({ user }) {
   const [msg, setMsg] = useState({ text: '', type: '' });
 
   useEffect(() => {
-    fetchData();
+    if (!shared) fetchData();
   }, []);
 
-  const [initial,setInitial] = useState(true)
+  const [initial,setInitial] = useState(!shared)
   const fetchData = async () => {
+    if (shared) return shared.refresh()
     try {
       const [reqRes, allocRes] = await Promise.all([
         getLeaveRequests(),
@@ -118,7 +121,10 @@ export default function EmployeeLeave({ user }) {
     }
   };
 
-  usePullRefresh(fetchData,initial || loading)
+  usePullRefresh(async()=>{
+    setInitial(true)
+    try { await fetchData() } finally { setInitial(false) }
+  },initial || loading)
   if (initial) return <Skeleton/>
   return (
     <div className="w-full min-w-0 max-w-7xl flex flex-col gap-5 relative">

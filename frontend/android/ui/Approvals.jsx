@@ -23,6 +23,11 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
   const [busy,setBusy] = useState(true);
   const reviews = useSyncExternalStore(subscribeReviews, getReviews);
   const queuedCount = Object.values(reviews).filter(job => ['queued', 'saving'].includes(job.state)).length;
+  const hadQueue=React.useRef(false)
+  useEffect(()=>{
+    if (hadQueue.current && !queuedCount) window.dispatchEvent(new Event('attendanceReviewed'))
+    hadQueue.current=queuedCount>0
+  },[queuedCount])
   const [error,setError] = useState('');
 
   usePullRefresh(refresh, busy || saving || queuedCount>0)
@@ -52,6 +57,7 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
     try {
       const records=chosen.map(({id,date,check_in,check_out})=>({id,date,check_in,check_out}))
       const {data}=await API.post('attendance/bulk-approve/',{records,status:decision},attendanceAuth())
+      window.dispatchEvent(new Event("attendanceReviewed"))
       setNotice(data.approved+' attendance requests approved.')
       await refresh()
     }catch(e){setError(e.response?.data?.error||'Unable to confirm approvals. Refresh before retrying.')}

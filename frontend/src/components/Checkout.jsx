@@ -49,7 +49,7 @@ export function CheckoutProvider({children}) {
     clearTimeout(dismiss.current)
     const action={deadline:Date.now()+10000,auth:attendanceAuth().headers.Authorization}
     active.current=action
-    set('Checking out in')
+    set('Checkout scheduled')
     count(10)
     lock(true)
     action.timer=setInterval(async()=>{
@@ -65,7 +65,7 @@ export function CheckoutProvider({children}) {
       try {
         await punchAttendance('check_out')
         if (active.current!==action) return
-        finish('Check-out sent for approval.')
+        finish('Checkout sent for approval.')
         window.dispatchEvent(new Event('punchSaved'))
       } catch {
         if (active.current!==action) return
@@ -77,10 +77,27 @@ export function CheckoutProvider({children}) {
   return <Checkout.Provider value={{pending,begin}}>
     {children}
     {notice && <div className="checkoutToast">
-      <span role="status">{notice}</span>
-      {seconds>0 && <><b>{seconds}s</b><button onClick={()=>{
-        if (active.current && !active.current.sending) finish('Checkout cancelled')
-      }}>Undo</button></>}
+      <span className="checkoutMark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d={pending ? 'M12 7v5l3 2' : notice.includes('expired') || notice.includes('unconfirmed') ? 'M12 7v6m0 3v.1' : 'm8 12 3 3 5-6'}/>
+        </svg>
+      </span>
+      <div className="checkoutCopy">
+        <strong role="status">{notice}</strong>
+        {seconds>0 && <span>Submitting in {seconds} {seconds===1?'second':'seconds'}</span>}
+      </div>
+      {seconds>0 && <>
+        <button type="button" aria-label="Undo checkout" onClick={()=>{
+          if (active.current && !active.current.sending) finish('Checkout cancelled')
+        }}>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/>
+          </svg>
+          Undo
+        </button>
+        <div className="checkoutTrack" aria-hidden="true"><i style={{'--remaining':seconds/10}}/></div>
+      </>}
     </div>}
   </Checkout.Provider>
 }

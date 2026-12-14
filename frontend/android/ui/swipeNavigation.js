@@ -20,7 +20,7 @@ export function swipeTarget(page, tabs, step, history, commit=true) {
 
 function protectedArea(target) {
   if (document.querySelector('dialog[open], [role="dialog"], .fixed.inset-0, [data-dismiss-inbox]')) return true
-  if (target.closest('input,textarea,select,[contenteditable=true],[role=slider],.portalPortrait,video')) return true
+  if (target.closest('input,textarea,select,[contenteditable=true],[role=slider],.portalPortrait,.checkoutToast,video')) return true
   for (let el = target; el && el !== document.body; el = el.parentElement) {
     if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true
   }
@@ -105,8 +105,9 @@ export function listenForSwipes(root, {target, show, commit}) {
       }
       step=direction
       root.style.setProperty('--preview-top',document.querySelector('.phoneTop').getBoundingClientRect().bottom+'px')
+      if (panes[1]) panes[1].inert=false
       show(next)
-      panes=Array.from(root.children)
+      panes=Array.from(root.children).filter(pane=>!pane.hidden)
       panes[1].inert=true
       root.classList.add('moving')
     }

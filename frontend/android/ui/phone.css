@@ -100,5 +100,6 @@ dialog.accountSheet{margin:auto;width:min(92vw,390px);max-height:80dvh;backgroun
 .night .accountSheet .panel{background:#1f2937;color:white}
 
 .screenPager{overflow-x:clip}
-.screenPager>main+main{position:fixed;inset:var(--preview-top) 0 0;margin:0 auto;overflow:hidden;pointer-events:none}
-.screenPager.moving>main{will-change:transform}
+.screenPager>main[hidden]{display:none!important}
+.screenPager>main[data-preview]{position:fixed;inset:var(--preview-top) 0 0;margin:0 auto;overflow:hidden;pointer-events:none}
+.screenPager.moving>main:not([hidden]){will-change:transform}
