@@ -37,7 +37,13 @@ public class WidgetShiftTest {
         assertFalse(shift.accepts(DAY,"refresh"));
     }
 
-    @Test public void rejectedAndClosedShiftsAreReadOnly() {
+    @Test public void rejectedPunchCanBeRetried() {
+        assertEquals("check_in",new WidgetShift(NOW,null,null,"Rejected").action);
+        assertEquals("check_out",new WidgetShift(NOW,"09:00:00",null,"Rejected").action);
+        assertEquals("refresh",new WidgetShift(DAY+"T21:01:00+05:30","09:00:00",null,"Rejected").action);
+    }
+
+    @Test public void absentAndClosedShiftsAreReadOnly() {
         assertEquals("refresh",new WidgetShift(NOW,"09:00:00",null,"Absent").action);
         assertEquals("refresh",new WidgetShift(DAY+"T21:00:00+05:30",null,null,null).action);
         assertEquals("refresh",new WidgetShift(DAY+"T21:30:00+05:30","13:00:00",null,"Late").action);

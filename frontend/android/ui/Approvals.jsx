@@ -6,7 +6,7 @@ import {attendanceAuth} from '/src/services/attendanceClock'
 import API, { getAttendance, getUsers } from '/src/services/api';
 import { formatAttendanceTime } from '/src/utils/attendanceTime';
 import { Avatar, Status, Icon } from '/src/components/AdminUI';
-import { enqueueReview, subscribeReviews, getReviews, clearSavedReviews } from '/src/services/attendanceReviewQueue';
+import { checkoutRequest, enqueueReview, subscribeReviews, getReviews, clearSavedReviews } from '/src/services/attendanceReviewQueue';
 
 export default function PendingAttendance({ initialFilter = 'all', corrections }) {
   const [selected,select]=useState([])
@@ -36,8 +36,8 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
   function review(record, status) { enqueueReview(record, status); }
   // Hide decisions immediately; the queue saves them serially in the background.
   // Failed decisions become visible again so the administrator can retry.
-  const pendingRecords = records.filter(r => view === 'pending' ? r.status === 'Pending' : r.status !== 'Pending').filter(r => !(['queued', 'saving', 'saved'].includes(reviews[r.id]?.state) && reviews[r.id].checkOut === (r.check_out || null)));
-  const visible=pendingRecords.filter(r=>(filter==='all'||(filter==='out'?!!r.check_out:!r.check_out))&&(!date||r.date===date)&&[personName(person(r.user)),person(r.user).designation,person(r.user).email,r.date,r.check_in,r.check_out,r.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const pendingRecords = records.filter(r => view === 'pending' ? r.status === 'Pending' : r.status !== 'Pending').filter(r => !(['queued', 'saving', 'saved'].includes(reviews[r.id]?.state) && reviews[r.id].checkIn === (r.check_in || null) && reviews[r.id].checkOut === (r.check_out || null)));
+  const visible=pendingRecords.filter(r=>(filter==='all'||(filter==='out'?checkoutRequest(r):!checkoutRequest(r)))&&(!date||r.date===date)&&[personName(person(r.user)),person(r.user).designation,person(r.user).email,r.date,r.check_in,r.check_out,r.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
 
   const [limit,more]=useState(20)
   useEffect(()=>{select([]);setNotice('')},[view,filter,query])
@@ -74,10 +74,10 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
       const state=reviews[r.id]?.state,disabled=saving||selected.includes(r.id)||['queued','saving'].includes(state)
       return <article className="panel pile" key={r.id}>
         {view==='pending'&&r.check_in&&<label className="selectPunch"><input type="checkbox" disabled={saving||(!selected.includes(r.id)&&chosen.length>=100)} checked={selected.includes(r.id)} onChange={e=>select(e.target.checked?[...selected,r.id]:selected.filter(id=>id!==r.id))}/> Select for bulk approval</label>}
-        <div className="line"><div className="identity"><Avatar person={person(r.user)}/><div><b>{personName(person(r.user))}</b><small>{person(r.user).role} · {r.check_out?'Check-out':'Check-in'}</small></div></div><Status value={r.status}/></div>
+        <div className="line"><div className="identity"><Avatar person={person(r.user)}/><div><b>{personName(person(r.user))}</b><small>{person(r.user).role} · {checkoutRequest(r)?'Check-out':'Check-in'}</small></div></div><Status value={r.status}/></div>
         <div className="trio inset">{[['Date',new Date(r.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',...(view==='history'?{year:'2-digit'}:{})})],['Check in',formatAttendanceTime(r.check_in)],['Check out',formatAttendanceTime(r.check_out)]].map(([k,v])=><div key={k}><small>{k}</small><b>{v}</b></div>)}</div>
         <div className="duo decisions">
-          {view==='pending'&&[['Present','Approve','check'],['Late','Approve as late','clock'],['Absent','Reject','trash']].map(([status,label,icon])=><button key={status} disabled={disabled} className={'act '+status} onClick={()=>review(r,status)}><Icon name={icon}/>{label}</button>)}
+          {view==='pending'&&[['Present','Approve','check'],['Late','Approve as late','clock'],['Rejected','Reject','trash']].map(([status,label,icon])=><button key={status} disabled={disabled} className={'act '+status} onClick={()=>review(r,status)}><Icon name={icon}/>{label}</button>)}
           <AttendanceTimeEditor record={r} name={personName(person(r.user))} disabled={disabled} onSaved={updated=>setRecords(list=>list.map(item=>item.id===updated.id?updated:item))}/>
         </div>
         {state==='failed'&&<p role="alert">Could not confirm decision. <button className="red" onClick={()=>review(r,reviews[r.id].status)}>Retry</button></p>}

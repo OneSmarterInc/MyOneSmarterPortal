@@ -17,6 +17,7 @@ import EmployeeWFH from '/src/components/EmployeeWFH';
 import EmployeePolicies from '/src/components/EmployeePolicies';
 import React,{useState,useEffect} from 'react'
 import {Icon} from '/src/components/AdminUI'
+import {listenForSwipes,swipeTarget} from './swipeNavigation'
 import {createNavigation,handleBack} from './backNavigation'
 import {useWorkspacePage} from '/src/utils/useWorkspacePage'
 import {CelebrationSettings} from '/src/components/Celebrations'
@@ -34,6 +35,22 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  const admin=user.role==='manager', items=admin?manager:employee
  const [page,go]=useWorkspacePage(admin?'manager':'employee',items.map(x=>x[0]))
  const [navigation]=useState(createNavigation)
+ const direction=React.useRef(0)
+ const body=React.useRef(null)
+ React.useLayoutEffect(()=>{
+   const step=direction.current
+   direction.current=0
+   if(step && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     body.current?.animate?.([{transform:'translateX('+step*24+'px)',opacity:0.72},
+       {transform:'translateX(0)',opacity:1}],{duration:175,easing:'ease-out'})
+   }
+   return listenForSwipes(step=>{
+     const next=swipeTarget(page,items.slice(0,5).map(item=>item[0]),step,navigation)
+     if(!next)return
+     direction.current=step
+     go(next)
+   })
+ },[page,items,navigation,go])
  React.useLayoutEffect(()=>{
    navigation.visit(page)
    const back=event=>handleBack(event,document,navigation,go)
@@ -48,7 +65,7 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  const main=items.slice(0,5), selected=main.some(x=>x[0]===page)?page:'more'
  return <>
  <Top setUser={setUser} logout={logout} logo={logo} user={user} page={page} go={go}/>
- <main className="phoneBody admin-workspace">
+ <main ref={body} className="phoneBody admin-workspace">
  {page==='settings'&&<section className="pile"><h2>Settings</h2>
    <label className="panel line"><div><b>Dark mode</b><small>Use a dark appearance on this device</small></div>
    <input className="modeSwitch" type="checkbox" role="switch" checked={dark} onChange={e=>{

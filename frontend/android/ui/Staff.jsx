@@ -65,7 +65,20 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   const profile = data.profile || {};
   const name = personName(profile);
   const record = history.find(item => item.date === today);
-  const waitingForCutoff = !!record?.check_in && !record.check_out && record.status!=='Absent' && now.getHours()>=21
+  useEffect(() => {
+    if (record?.status !== 'Pending') return;
+    const timer = setInterval(async () => {
+      if (document.hidden || saveLock.current) return;
+      const version = requestVersion.current;
+      try {
+        const result = await getAttendance();
+        if (!saveLock.current && version === requestVersion.current)
+          setData(old => ({...old, attendance: result.data}));
+      } catch { /* Keep the last known attendance until the next refresh. */ }
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [record?.id, record?.status, today]);
+  const waitingForCutoff = !!record?.check_in && !record.check_out && !['Absent','Rejected'].includes(record.status) && now.getHours()>=21
   useEffect(()=>{
     if(!waitingForCutoff)return
     const timer=setInterval(()=>{if(!saveLock.current) refresh()},30000)
@@ -87,17 +100,17 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   });
   const balance = Object.values(balances).reduce((sum, value) => sum + Math.max(0, value), 0);
   const elapsed = record?.check_in ? Math.max(0, minutes(record.check_out || (waitingForCutoff?'21:00':now.toTimeString().slice(0, 8))) - minutes(record.check_in)) : 0;
-  const attendanceStatus = !record ? 'Not checked in' : record.status === 'Pending' ? `${record.check_out ? 'Check-out' : 'Check-in'} pending` : record.status === 'Absent' ? 'Attendance rejected' : record.check_out ? 'Shift completed' : 'Checked in';
+  const attendanceStatus = !record ? 'Not checked in' : record.status === 'Pending' ? `${record.check_out ? 'Check-out' : 'Check-in'} pending` : record.status === 'Rejected' ? (record.check_in ? 'Check-out rejected' : 'Check-in rejected') : record.status === 'Absent' ? 'Absent' : record.check_out ? 'Shift completed' : 'Checked in';
   const assigned = leaves.filter(l => l.request_type === 'Work From Home' && l.status === 'Approved' && l.end_date >= today && (l.reason || '').toLowerCase().includes('assigned by management')).sort((a, b) => b.id - a.id)[0];
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
   async function submitAttendance() {
     if (saveLock.current || busy || !data.clock || !data.attendance || record?.check_out) return;
     saveLock.current = true; setSaving(true); setMessage('');
     try {
-      const response = await punchAttendance(record ? 'check_out' : 'check_in');
+      const response = await punchAttendance(record?.check_in ? 'check_out' : 'check_in');
       syncClock(response.data.now);
       window.dispatchEvent(new Event('punchSaved'));
-      setMessage(`${record ? 'Check-out' : 'Check-in'} request sent for approval.`);
+      setMessage(`${record?.check_in ? 'Check-out' : 'Check-in'} request sent for approval.`);
       await refresh();
     } catch { setMessage('Your attendance request could not be confirmed. Refresh before trying again.'); }
     finally { saveLock.current = false; setSaving(false); }
@@ -130,10 +143,10 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
         const tone=page==='attendance'?r?.status:approvedLeave(day)?'Leave':cfg.day_type
         return <button key={day} className={(tone||'')+(day===today?' today':'')} onClick={()=>select({day,r,cfg,leave:approvedLeave(day)})}>{i+1}</button>
       })}</div>
-      <div className="legend">{(page==='attendance'?['Present','Late','Absent','Pending']:['Holiday','Half-Day','Leave']).map(s=><span key={s}><i className={s}/>{s}</span>)}</div>
+      <div className="legend">{(page==='attendance'?['Present','Late','Rejected','Absent','Pending']:['Holiday','Half-Day','Leave']).map(s=><span key={s}><i className={s}/>{s}</span>)}</div>
     </section>
     {page==='calendar'?<UpcomingCalendar/>:<>
-      <div className="line"><h2>Recent history</h2><select aria-label="Filter by status" value={status} onChange={e=>filter(e.target.value)}><option value="">All statuses</option>{['Present','Pending','Late','Absent'].map(s=><option key={s}>{s}</option>)}</select></div>
+      <div className="line"><h2>Recent history</h2><select aria-label="Filter by status" value={status} onChange={e=>filter(e.target.value)}><option value="">All statuses</option>{['Present','Pending','Late','Rejected','Absent'].map(s=><option key={s}>{s}</option>)}</select></div>
       {rows.filter(r=>!status||r.status===status).map(r=><button className="panel line" key={r.id} onClick={()=>select({day:r.date,r})}><div><b>{dateLabel(r.date)}</b><small>{formatAttendanceTime(r.check_in)} – {formatAttendanceTime(r.check_out)} IST</small></div><Status value={r.status}/></button>)}
       {!rows.some(r=>!status||r.status===status)&&<p>{busy?'Loading…':'No matching records this month.'}</p>}
     </>}
@@ -153,7 +166,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       <div className="line"><b>{busy?'Loading…':attendanceStatus}</b><button className="red" disabled={busy||saving} onClick={refresh}>Refresh</button></div>
       <div className="inset line"><div><small>Working duration</small><strong>{duration(elapsed)}</strong></div><div className="right"><small>Shift target</small><b>{shift}</b></div></div>
       {times(record)}
-      <button data-occasion={theme} className="cta punch" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':record?'Check out':now.getHours()>=21?'Check-in closed':'Check in'}</button>
+      <button data-occasion={theme} className="cta punch" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':now.getHours()>=21?'Closed':record?.check_in?'Check out':'Check in'}</button>
       <small>Automatic check-out is scheduled at 9:00 PM IST if you haven’t checked out manually.</small>
     </section>
     <Celebrations onSchedule={onSchedule} user={user}/>

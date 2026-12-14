@@ -3,6 +3,7 @@ import { updateAttendance } from './api';
 // Shared across page mounts so navigating within the portal does not lose
 // decisions the administrator has already queued.
 let snapshot = {};
+export const checkoutRequest = row => row.status === 'Rejected' ? !!row.check_in : !!row.check_out;
 const listeners = new Set();
 const pending = [];
 let running = false;
@@ -27,8 +28,9 @@ function publish(id, value) {
 export function enqueueReview(record, status) {
   const current = snapshot[record.id];
   if (current && ['queued', 'saving'].includes(current.state)) return;
-  publish(record.id, { state: 'queued', status, checkOut: record.check_out || null });
-  pending.push({ id: record.id, status, checkOut: record.check_out || null });
+  const job = { id: record.id, status, checkIn: record.check_in || null, checkOut: record.check_out || null };
+  publish(record.id, { ...job, state: 'queued' });
+  pending.push(job);
   drain();
 }
 
@@ -41,7 +43,9 @@ async function drain() {
       const job = pending.shift();
       publish(job.id, { ...job, state: 'saving' });
       try {
-        await updateAttendance(job.id, { status: job.status });
+        await updateAttendance(job.id, {
+          status: job.status, expected_check_in: job.checkIn, expected_check_out: job.checkOut
+        });
         publish(job.id, { ...job, state: 'saved' });
       } catch {
         publish(job.id, { ...job, state: 'failed' });

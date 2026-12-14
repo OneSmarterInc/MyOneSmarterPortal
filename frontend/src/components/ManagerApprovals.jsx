@@ -145,7 +145,7 @@ export default function ManagerApprovals() {
                       <td className="p-3 text-right space-y-1 sm:space-y-0 sm:space-x-1">
                         <button onClick={() => handleApproval(item.id, 'Present')} className="bg-emerald-500 hover:bg-emerald-600 text-white text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded transition">Present</button>
                         <button onClick={() => handleApproval(item.id, 'Late')} className="bg-amber-500 hover:bg-amber-600 text-white text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded transition">Late</button>
-                        <button onClick={() => handleApproval(item.id, 'Absent')} className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded transition">Reject</button>
+                        <button onClick={() => handleApproval(item.id, 'Rejected')} className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded transition">Reject</button>
                       </td>
                     </tr>
                   );

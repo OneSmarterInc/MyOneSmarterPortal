@@ -19,11 +19,11 @@ export const updateProfile = (userId, formData) => API.put(`profile/${userId}/`,
     headers: { 'Content-Type': 'multipart/form-data' }
 });
 // Add this export at the bottom of the file
-export const updateAttendance = (id, data) => API.patch(`attendance/${id}/`, data);
+export const updateAttendance = (id, data) => API.patch(`attendance/${id}/`, data, letterConfig());
 export const registerUser = (data) => API.post('register/', data);
 export const loginUser = (data) => API.post('login/', data);
 export const managerCreateUser = (data) => API.post('manager/create-user/', data, letterConfig());
-export const getAttendance = () => API.get('attendance/');
+export const getAttendance = () => API.get('attendance/?include_rejected=1');
 export const markAttendance = (data) => API.post('attendance/', data);
 export const getSMTPSettings = () => API.get('smtp-settings/');
 export const saveSMTPSettings = (data) => API.post('smtp-settings/', data);

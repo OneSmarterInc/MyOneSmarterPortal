@@ -67,8 +67,21 @@ export default function EmployeeDashboard({ user, onNavigate }) {
   const profile = data.profile || {};
   const name = personName(profile);
   const record = history.find(item => item.date === today);
+  useEffect(() => {
+    if (record?.status !== 'Pending') return;
+    const timer = setInterval(async () => {
+      if (document.hidden || saveLock.current) return;
+      const version = requestVersion.current;
+      try {
+        const result = await getAttendance();
+        if (!saveLock.current && version === requestVersion.current)
+          setData(old => ({...old, attendance: result.data}));
+      } catch { /* Keep the last known attendance until the next refresh. */ }
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [record?.id, record?.status, today]);
   const afterCutoff = now.getHours() >= 21;
-  const awaitingCheckout = afterCutoff && !!record?.check_in && !record.check_out && record.status !== 'Absent';
+  const awaitingCheckout = afterCutoff && !!record?.check_in && !record.check_out && !['Absent','Rejected'].includes(record.status);
   useEffect(() => {
     if (!awaitingCheckout) return;
     const timer = setInterval(() => { if (!saveLock.current) refresh(); }, 30000);
@@ -95,7 +108,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
   ].sort((a, b) => String(b.order).localeCompare(String(a.order)));
   const pending = requests.filter(r => ['Pending', 'Draft', 'Sending'].includes(r.status)).length + history.filter(r => r.status === 'Pending').length;
   const elapsed = record?.check_in ? Math.max(0, minutes(record.check_out || (awaitingCheckout ? '21:00' : now.toTimeString().slice(0, 8))) - minutes(record.check_in)) : 0;
-  const attendanceStatus = !record ? 'Not checked in' : record.status === 'Pending' ? `${record.check_out ? 'Check-out' : 'Check-in'} pending` : record.status === 'Absent' ? 'Attendance rejected' : record.check_out ? 'Shift completed' : 'Checked in';
+  const attendanceStatus = !record ? 'Not checked in' : record.status === 'Pending' ? `${record.check_out ? 'Check-out' : 'Check-in'} pending` : record.status === 'Rejected' ? (record.check_in ? 'Check-out rejected' : 'Check-in rejected') : record.status === 'Absent' ? 'Absent' : record.check_out ? 'Shift completed' : 'Checked in';
   const assigned = leaves.filter(l => l.request_type === 'Work From Home' && l.status === 'Approved' && l.end_date >= today && (l.reason || '').toLowerCase().includes('assigned by management')).sort((a, b) => b.id - a.id)[0];
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
   const weekStart = new Date(now); weekStart.setDate(weekStart.getDate() - weekStart.getDay() + weekOffset * 7);
@@ -105,9 +118,9 @@ export default function EmployeeDashboard({ user, onNavigate }) {
     if (saveLock.current || busy || !data.clock || !data.attendance || record?.check_out) return;
     saveLock.current = true; setSaving(true); setMessage('');
     try {
-      const response = await punchAttendance(record ? 'check_out' : 'check_in');
+      const response = await punchAttendance(record?.check_in ? 'check_out' : 'check_in');
       syncClock(response.data.now);
-      setMessage(`${record ? 'Check-out' : 'Check-in'} request sent for approval.`);
+      setMessage(`${record?.check_in ? 'Check-out' : 'Check-in'} request sent for approval.`);
       await refresh();
     } catch { setMessage('Your attendance request could not be confirmed. Refresh before trying again.'); }
     finally { saveLock.current = false; setSaving(false); }
@@ -120,8 +133,8 @@ export default function EmployeeDashboard({ user, onNavigate }) {
     {message && <p className="employee-notice" role="status">{message}</p>}
     {assigned && dismissed !== String(assigned.id) && <div className="employee-notice employee-assignment"><span>Work from home assigned: {dateLabel(assigned.start_date)} – {dateLabel(assigned.end_date)}.</span><button className="admin-link" onClick={() => { localStorage.setItem(`wfh-dismissed-${user.user_id}`, String(assigned.id)); setDismissed(String(assigned.id)); }}>Dismiss</button></div>}
     <section className="employee-card employee-today" aria-label="Today’s attendance">
-      <div className="employee-card-heading"><h2>Today’s attendance <small className="text-xs font-normal text-slate-500">IST</small></h2><span className={`employee-status ${record?.status === 'Pending' ? 'pending' : record?.status === 'Absent' ? 'rejected' : record ? 'approved' : ''}`}>{busy ? 'Loading…' : data.attendance ? attendanceStatus : 'Unavailable'}</span></div>
-      <div className="employee-attendance-values"><div><span>Check-in</span><strong>{formatAttendanceTime(record?.check_in)}</strong></div><div><span>{record?.check_out ? 'Recorded time' : 'Time since check-in'}</span><strong>{record?.check_in ? `${Math.floor(elapsed / 60)}h ${elapsed % 60}m` : '—'}</strong></div><div><span>Shift</span><strong className="employee-shift">{valueOrDash(data.schedules, config.day_type === 'Holiday' ? config.description || 'Holiday' : `${formatAttendanceTime(config.start_time)} – ${formatAttendanceTime(config.end_time)}`)}</strong></div><div className="employee-attendance-action">{record?.check_out ? <><span>Check-out</span><strong>{formatAttendanceTime(record.check_out)}</strong></> : <button data-occasion={theme} className="admin-button primary punch" disabled={busy || saving || !data.attendance || !data.clock || afterCutoff} onClick={submitAttendance}>{saving ? 'Submitting…' : awaitingCheckout ? 'Syncing checkout…' : afterCutoff ? 'Closed' : record ? 'Check out' : 'Check in'}</button>}</div></div>
+      <div className="employee-card-heading"><h2>Today’s attendance <small className="text-xs font-normal text-slate-500">IST</small></h2><span className={`employee-status ${record?.status === 'Pending' ? 'pending' : ['Absent','Rejected'].includes(record?.status) ? 'rejected' : record ? 'approved' : ''}`}>{busy ? 'Loading…' : data.attendance ? attendanceStatus : 'Unavailable'}</span></div>
+      <div className="employee-attendance-values"><div><span>Check-in</span><strong>{formatAttendanceTime(record?.check_in)}</strong></div><div><span>{record?.check_out ? 'Recorded time' : 'Time since check-in'}</span><strong>{record?.check_in ? `${Math.floor(elapsed / 60)}h ${elapsed % 60}m` : '—'}</strong></div><div><span>Shift</span><strong className="employee-shift">{valueOrDash(data.schedules, config.day_type === 'Holiday' ? config.description || 'Holiday' : `${formatAttendanceTime(config.start_time)} – ${formatAttendanceTime(config.end_time)}`)}</strong></div><div className="employee-attendance-action">{record?.check_out ? <><span>Check-out</span><strong>{formatAttendanceTime(record.check_out)}</strong></> : <button data-occasion={theme} className="admin-button primary punch" disabled={busy || saving || !data.attendance || !data.clock || afterCutoff} onClick={submitAttendance}>{saving ? 'Submitting…' : awaitingCheckout ? 'Syncing checkout…' : afterCutoff ? 'Closed' : record?.check_in ? 'Check out' : 'Check in'}</button>}</div></div>
     </section>
     <div className="portal-tools"><span>Open shifts close automatically at 9 PM IST.</span><button className="admin-link" onClick={() => onNavigate('corrections')}>Request attendance correction</button></div>
     <div className="employee-stats">{[
@@ -146,6 +159,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
     </section>
     <div className="employee-calendar-layout stitch-week-calendar"><section className="employee-card"><div className="employee-card-heading"><h2>Week of {dateLabel(localDate(weekStart))}</h2><div className="employee-week-actions"><button className="admin-button" onClick={() => setWeekOffset(weekOffset - 1)} aria-label="Previous week">←</button><button className="admin-button" onClick={() => setWeekOffset(0)}>Today</button><button className="admin-button" onClick={() => setWeekOffset(weekOffset + 1)} aria-label="Next week">→</button></div></div><div className="employee-week">{week.map(day => { const date = localDate(day), entry = history.find(r => r.date === date), dayConfig = configFor(day);
       const status = !data.attendance || !data.schedules || !data.leaves ? 'Unavailable'
+        : entry?.status === 'Rejected' ? (entry.check_in ? 'Check-out rejected' : 'Check-in rejected')
         : (!firstCheckin || date < firstCheckin) && date < today ? 'Not applicable'
         : approvedLeave(date) ? 'On leave'
         : dayConfig.day_type === 'Holiday' ? 'Holiday'

@@ -9,7 +9,9 @@ final class WidgetShift {
         boolean rejected = "Absent".equals(status);
         boolean closed = now.substring(11, 16).compareTo("21:00") >= 0;
         action = rejected || closed || end != null ? REFRESH : start == null ? IN : OUT;
-        title = rejected ? "Attendance rejected" : end != null ? "Checked out" :
+        title = "Rejected".equals(status) ? (closed ? "Request correction" :
+            start == null ? "Check-in rejected" : "Checkout rejected") :
+            rejected ? "Absent" : end != null ? "Checked out" :
             closed ? "Shift closed" : start == null ? "Not checked in" : "Checked in";
         String hours = start == null ? "" : start.substring(0,5) +
             (end == null ? "" : " – " + end.substring(0,5)) + " · ";

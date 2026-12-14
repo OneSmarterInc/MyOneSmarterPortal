@@ -7,6 +7,7 @@ export function createNavigation() {
       if (page === 'dashboard') stack.length = 1
       else if (stack[stack.length - 1] !== page) stack.push(page)
     },
+    previous() { return stack[stack.length-2] },
     back() {
       if (stack.length === 1) return null
       stack.pop()

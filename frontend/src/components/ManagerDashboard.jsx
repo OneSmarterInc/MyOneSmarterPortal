@@ -57,7 +57,7 @@ export default function ManagerDashboard({ user, setActiveTab, createMode = fals
         expected_check_in: editingRecord.check_in,
         expected_check_out: editingRecord.check_out
       });
-      if (editData.status !== editingRecord.status) await updateAttendance(editingRecord.id, { status: editData.status });
+      if (editData.status !== editingRecord.status) await updateAttendance(editingRecord.id, { status: editData.status, mark_absent: editData.status === 'Absent' });
       fetchAllData();
       setEditingRecord(null);
     } catch {
