@@ -1,6 +1,7 @@
+import {Skeleton} from '/src/components/Skeleton'
 import {Checkout,PunchButton} from '/src/components/Checkout'
 import EmployeeLeave from '/src/components/EmployeeLeave'
-import {ActivePane,Skeleton,usePullRefresh} from '/src/components/Loading'
+import {ActivePane,usePullRefresh} from '/src/components/Loading'
 import RecordTable from '/src/components/RecordTable';
 import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar';
@@ -98,7 +99,7 @@ export function StaffProvider({user,children}) {
 
 export function StaffLeave({user}) {
   const shared=React.useContext(StaffData)
-  if (shared.busy && !shared.data.leaves) return <Skeleton/>
+  if (shared.busy && !shared.data.leaves) return <Skeleton page="leave"/>
   if (!shared.data.leaves || !shared.data.allocations)
     return <button className="panel red" onClick={()=>shared.refresh(true)}>Could not load leave. Retry</button>
   return <EmployeeLeave user={user} shared={shared}/>
@@ -164,7 +165,7 @@ export default function EmployeeDashboard({user,onNavigate,page,correct}) {
   const times=r=><div className="duo">{[['Check in',r?.check_in],['Check out',r?.check_out]].map(([key,t])=><div key={key} className="inset"><small>{key}</small><b>{t?formatAttendanceTime(t):'--:--'} <small>IST</small></b></div>)}</div>
   const notice=data.inbox?.results?.find(n=>n.destination==='announcement')
   const errorsBox=errors.length>0&&<p className="admin-error">Could not load {errors.join(', ')}. <button onClick={()=>refresh(true)}>Retry</button></p>
-  if (busy && (active || !Object.keys(data).length)) return <Skeleton/>
+  if (busy && (active || !Object.keys(data).length)) return <Skeleton page={page==='dashboard'?'home':page}/>
   if(page!=='dashboard')return <div className="pile">
     {errorsBox}
     {page==='attendance'&&<button className="red panel" onClick={()=>correct()}>Request an attendance correction →</button>}

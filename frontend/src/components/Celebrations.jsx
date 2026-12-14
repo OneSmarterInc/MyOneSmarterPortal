@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import {useCelebrationFeed} from './PortalBrand'
 import React, {useEffect, useState} from 'react'
 import API from '/src/services/api'
@@ -95,6 +96,7 @@ export function CelebrationSettings({user}){
     ['share_anniversary','Share my work anniversary','Show my name, photo, anniversary and years of service to colleagues.'],
     ['alerts','Celebration alerts','A portal alert and Android push at 9 AM IST on celebration days, including your own private occasions.']
   ]
+  if (!values && !error) return <Skeleton page="preferences"/>
   return <section className="panel admin-panel occasionList">
     <h2>Celebrations</h2>
     {values && choices.filter(([field])=>field==='alerts'||user.role!=='manager').map(([field,title,detail])=>

@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import UpcomingCalendar from './UpcomingCalendar';
 import './UpcomingCalendar.css';
 import { portalAlert } from './PortalDialog';
@@ -95,12 +96,12 @@ export default function ManagerSchedule() {
   const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
   const blanks = Array.from({ length: startDay }, (_, i) => i);
 
+  if (fetching) return <Skeleton page="schedule"/>
   return (
     <div className="admin-legacy w-full max-w-7xl flex flex-col gap-4 relative">
       
       <header className="admin-page-heading"><div><h1>Company calendar</h1><p>Select a day to change working hours, holidays or half-days.</p></div><button className="admin-button" onClick={()=>setCurrentDate(new Date())}>Today</button></header>
       {fetchError && <div className="admin-error" role="alert">{fetchError} <button onClick={fetchSchedules}>Try again</button></div>}
-      {fetching && <p role="status" className="admin-loading">Loading…</p>}
       <div className="calendar-with-upcoming">
       <div className="compact-company-calendar bg-white p-3 sm:p-6 rounded-2xl border border-slate-200 shadow-none flex-grow flex flex-col overflow-hidden">
         

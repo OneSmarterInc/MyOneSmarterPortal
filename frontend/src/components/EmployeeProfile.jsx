@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import { personName } from '../utils/personName';
 import React, { useState, useEffect } from 'react';
 import { getProfile, updateProfile, changePassword } from '../services/api';
@@ -57,8 +58,9 @@ export default function EmployeeProfile({ user }) {
   const [pwdMsg, setPwdMsg] = useState({ text: '', type: '' });
   const [pwdLoading, setPwdLoading] = useState(false);
 
+  const [initial,setInitial] = useState(true);
   useEffect(() => {
-    fetchProfile();
+    fetchProfile().finally(()=>setInitial(false));
   }, []);
 
   const fetchProfile = async () => {
@@ -143,6 +145,7 @@ export default function EmployeeProfile({ user }) {
     }
   };
 
+  if (initial) return <Skeleton page="profile"/>
   return (
     <div className="w-full min-w-0 max-w-6xl space-y-5">
       

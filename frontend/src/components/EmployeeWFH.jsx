@@ -1,4 +1,5 @@
-import {Skeleton,usePullRefresh} from './Loading'
+import {Skeleton} from './Skeleton'
+import {usePullRefresh} from './Loading'
 import RecordTable from './RecordTable';
 import { istCalendarDate } from '../services/attendanceClock';
 import { portalAlert, portalConfirm } from './PortalDialog';
@@ -123,7 +124,7 @@ export default function EmployeeWFH({ user }) {
     completed: history.filter(item => item.status === 'Approved' && item.end_date < todayStr).length,
   };
   usePullRefresh(fetchData,initial || loading)
-  if (initial) return <Skeleton/>
+  if (initial) return <Skeleton page="wfh"/>
   return (
     <div className="w-full min-w-0 max-w-7xl flex flex-col gap-5 relative">
 

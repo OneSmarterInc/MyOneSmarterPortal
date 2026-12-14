@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useState } from 'react';
 import { changePassword } from '../services/api';
 
@@ -44,7 +45,8 @@ export default function ChangePassword({ user, onComplete }) {
 
       {error && <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg mb-4 text-xs font-medium">{error}</div>}
       
-      <form onSubmit={handleSubmit} className="space-y-4">
+      {loading && <Skeleton page="password"/>}
+      <form hidden={loading} onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Temporary Password</label>
           <input 

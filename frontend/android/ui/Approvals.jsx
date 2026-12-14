@@ -1,4 +1,5 @@
-import {Skeleton,usePullRefresh} from '/src/components/Loading'
+import {Skeleton} from '/src/components/Skeleton'
+import {usePullRefresh} from '/src/components/Loading'
 import RecordTable from '/src/components/RecordTable';
 import { personName } from '/src/utils/personName';
 import AttendanceTimeEditor from '/src/components/AttendanceTimeEditor';
@@ -63,6 +64,7 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
     }catch(e){setError(e.response?.data?.error||'Unable to confirm approvals. Refresh before retrying.')}
     finally{confirm('');setSaving(false)}
   }
+  if (busy && !saving) return <Skeleton page="pending-attendance"/>
   return <div className="pile">
     <button className="panel red" onClick={corrections}>Review attendance corrections →</button>
     {decision&&<dialog className="sheet" ref={el=>{if(el&&!el.open)el.showModal()}} onCancel={e=>{e.preventDefault();if(!saving)confirm('')}}>
@@ -78,7 +80,7 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
     </div>}
     {notice&&<p role="status">{notice}</p>}
     {error&&<p role="alert" className="admin-error">{error}</p>}
-    {busy?<Skeleton compact/>:!visible.length?<p className="panel">No matching requests.</p>:page.map(r=>{
+    {busy?<Skeleton page="pending-attendance"/>:!visible.length?<p className="panel">No matching requests.</p>:page.map(r=>{
       const state=reviews[r.id]?.state,disabled=saving||selected.includes(r.id)||['queued','saving'].includes(state)
       return <article className="panel pile" key={r.id}>
         {view==='pending'&&r.check_in&&<label className="selectPunch"><input type="checkbox" disabled={saving||(!selected.includes(r.id)&&chosen.length>=100)} checked={selected.includes(r.id)} onChange={e=>select(e.target.checked?[...selected,r.id]:selected.filter(id=>id!==r.id))}/> Select for bulk approval</label>}

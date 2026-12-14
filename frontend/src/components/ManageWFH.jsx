@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useState, useEffect } from 'react';
 import RecordTable from './RecordTable';
 import EmployeeLeaveDetails from './EmployeeLeaveDetails';
@@ -25,6 +26,7 @@ export default function ManageWFH() {
   async function review(id,status) {
     setBusy(true);setError('');try{await updateLeaveRequest(id,{status});await load();setNotice(`WFH request ${status.toLowerCase()}.`);}catch{setError('Could not save the decision. Please try again.');}finally{setBusy(false);}
   }
+  if (fetching) return <Skeleton page="manage-wfh"/>
   return <div className="w-full max-w-7xl space-y-5">
     <header className="admin-page-heading"><div><h1>Work from home</h1><p>Allocate remote work days and review employee balances and history.</p></div><button className="admin-button" disabled={busy || fetching} onClick={load}>Refresh</button></header>
     {error && <p role="alert" className="admin-error">{error}</p>}{notice && <p role="status" className="admin-notice">{notice}</p>}

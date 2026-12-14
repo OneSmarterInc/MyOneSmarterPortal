@@ -1,3 +1,4 @@
+import {Skeleton} from '/src/components/Skeleton'
 import React, {useState,useEffect} from 'react'
 import API, {getAttendance} from '/src/services/api'
 import {attendanceAuth,istCalendarDate} from '/src/services/attendanceClock'
@@ -51,6 +52,7 @@ export default function Corrections({admin,user,selectedDay}) {
     }
     save(path,{date:day,...values,check_out:values.check_out||null},e.currentTarget)
   }
+  if (busy && !requests.length) return <Skeleton page={admin?'review-corrections':'corrections'}/>
   const shown=admin?requests.filter(r=>(r.status==='Pending')===pending):requests
   return <div className="pile">
     <div className="line"><h2>Attendance regularization</h2><button className="red" disabled={busy} onClick={load}>Refresh</button></div>

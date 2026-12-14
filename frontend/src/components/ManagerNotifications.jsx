@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import { useEffect, useState } from 'react';
 import { notificationRecipients, sendNotification } from '../services/api';
 
@@ -91,7 +92,7 @@ export default function ManagerNotifications() {
     </div>
     {tab==='scheduled' ? <ScheduledList people={people} change={change}/> : tab==='history' ? <SentNotifications /> : <>
     {receipt && <p role="status" className="admin-notice">{receipt}</p>}
-    {!people ? <p role="status">{error || 'Loading recipients…'}</p> :
+    {!people ? (error ? <p role="alert">{error}</p> : <Skeleton page="notifications"/>) :
       <form className="admin-panel" onSubmit={submit} onChange={() => setReceipt('')}>
         <fieldset disabled={busy} className="min-w-0 space-y-6 p-5 sm:p-7">
           <div className="admin-field">

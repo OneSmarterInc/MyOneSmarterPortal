@@ -1,4 +1,5 @@
-import {Skeleton,usePullRefresh} from '/src/components/Loading'
+import {Skeleton} from '/src/components/Skeleton'
+import {usePullRefresh} from '/src/components/Loading'
 import React,{useState,useEffect} from 'react'
 import {getAttendance,getLeaveRequests,getUsers} from '/src/services/api'
 import {istCalendarDate} from '/src/services/attendanceClock'
@@ -31,7 +32,7 @@ export default function Manager({go,add,user}){
    return ()=>{active=false;window.removeEventListener('attendanceReviewed',load);window.removeEventListener('peopleUpdated',load);window.removeEventListener('focus',load)}
  },[revision])
  if(error && !data)return <button className="panel red" onClick={()=>reload(revision+1)}>Unable to load dashboard. Retry</button>
- if(!data || refreshing)return <Skeleton/>
+ if(!data || refreshing)return <Skeleton page="overview"/>
  const {users,records,leaves}=data
  const now=istCalendarDate(new Date()),today=localDate(now)
  const team=users.filter(u=>['employee','intern'].includes(u.role)),interns=team.filter(u=>u.role==='intern').length

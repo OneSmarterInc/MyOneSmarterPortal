@@ -1,4 +1,4 @@
-import {Skeleton} from './Loading'
+import {Skeleton} from './Skeleton'
 import Celebrations from './Celebrations';
 import UpcomingCalendar from './UpcomingCalendar';
 import './UpcomingCalendar.css';
@@ -36,7 +36,7 @@ export default function AdminOverview({ user, records, users, pendingLeaves, lea
     ...leaveRequests.map(r => ({ key: `leave-${r.id}`, person: users.find(u => u.id === r.user_id || u.username === r.username) || { username: r.username }, label: ['WFH', 'Work From Home'].includes(r.request_type) ? 'Work from home' : 'Leave request', date: r.start_date, action: () => navigate('pending-leaves') }))
   ].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const unavailable = busy || error;
-  if (busy && !records.length && !users.length) return <Skeleton/>
+  if (busy) return <Skeleton page="overview"/>
   return <div className="calm-dashboard">
     <header className="admin-page-heading calm-heading">
       <div><h1>Operations overview</h1><p>{now.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })} · OneSmarter Inc.</p></div>

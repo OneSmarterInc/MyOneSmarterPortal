@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, {useState,useEffect} from 'react'
 import API, {getAttendance} from '../services/api'
 import {attendanceAuth,istCalendarDate} from '../services/attendanceClock'
@@ -51,6 +52,7 @@ export default function AttendanceCorrections({admin,user}) {
     }
     save(path,{date:day,...values,check_out:values.check_out||null},e.currentTarget)
   }
+  if (busy && !requests.length) return <Skeleton page={admin?'review-corrections':'corrections'}/>
   const shown=admin?requests.filter(r=>(r.status==='Pending')===pending):requests
   const duplicate=requests.some(r=>r.date===day&&r.status==='Pending')
   return <div className="space-y-5">

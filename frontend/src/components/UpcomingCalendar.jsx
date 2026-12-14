@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useEffect, useState } from 'react';
 import { getUpcomingCalendar } from '../services/api';
 
@@ -27,7 +28,7 @@ export default function UpcomingCalendar({ refreshKey }) {
     <h2>Upcoming holidays & leaves</h2>
     <p className="upcoming-subtitle">Nearest dates first</p>
     <div className="upcoming-legend"><span>🔵 Company holiday</span><span>🟣 Approved leave</span></div>
-    {loading ? <p role="status">Loading upcoming dates…</p> : error ? <p role="alert">Could not load upcoming dates. <button className="admin-link" onClick={() => setRetry(value => value + 1)}>Try again</button></p> : events.length ? <ul className="upcoming-event-list">{events.map(event => <li key={event.id} className={`upcoming-event upcoming-${event.kind}`}>
+    {loading ? <Skeleton page="upcoming"/> : error ? <p role="alert">Could not load upcoming dates. <button className="admin-link" onClick={() => setRetry(value => value + 1)}>Try again</button></p> : events.length ? <ul className="upcoming-event-list">{events.map(event => <li key={event.id} className={`upcoming-event upcoming-${event.kind}`}>
       <span className="upcoming-event-type">{event.kind === 'holiday' ? 'Company holiday' : 'Approved leave'}</span>
       <strong>{event.title}</strong>
       {event.employee_name && <span>{event.employee_name}</span>}

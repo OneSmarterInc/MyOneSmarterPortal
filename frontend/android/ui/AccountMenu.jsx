@@ -1,3 +1,4 @@
+import {Skeleton} from '/src/components/Skeleton'
 import React, {useEffect, useRef, useState} from 'react'
 import {pulse} from './feedback'
 import {avatarGesture} from './avatarGesture'
@@ -36,7 +37,7 @@ export default function AccountMenu({user, setUser, logout, go, closeInbox, chil
       onCancel={e=>{e.preventDefault(); if(!loading)show(null)}} onClick={e=>{if(!loading && e.target===dialog.current)show(null)}}>
       <section className="panel menuList">
         <h2 id="accountTitle">{page==='menu' ? '@'+user.username : 'Switch account'}</h2>
-        {page==='menu' ? <>
+        {loading ? <Skeleton page="switch"/> : page==='menu' ? <>
           <button onClick={()=>{show(null);go('profile')}}>View or edit profile</button>
           <button onClick={()=>show('switch')}>Switch account</button>
           <button className="red" onClick={()=>{show(null);logout()}}>Sign out</button>
@@ -45,7 +46,6 @@ export default function AccountMenu({user, setUser, logout, go, closeInbox, chil
           {others.map(a=><button disabled={loading} key={a.user_id} onClick={()=>useSaved(a)}>
             {a.full_name || a.username} (@{a.username})</button>)}
           {!others.length && <p>No other saved accounts.</p>}
-          {loading && <p role="status">Switching accounts…</p>}
           {error && <p role="alert">{error}</p>}
           <button disabled={loading} onClick={()=>{show(null);logout()}}>Sign out to add another account</button>
         </>}

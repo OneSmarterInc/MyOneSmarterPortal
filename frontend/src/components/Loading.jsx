@@ -1,20 +1,13 @@
 import React, {useEffect, useRef} from 'react'
 import './comfort.css'
 
-export function Skeleton({compact=false}) {
-  return <div role="status" aria-label="Loading" className="portalSkeleton">
-    {!compact && <><i/><div><i/><i/><i/></div></>}
-    <div>{[1,2,3,4].map(n=><i key={n}/>)}</div>
-  </div>
-}
-
 // Refresh in place to preserve forms, selections and scrollable child controls.
 export const ActivePane=React.createContext(true)
 let listeners=0
 export function usePullRefresh(refresh, disabled=false) {
   const active=React.useContext(ActivePane)
   const callback=useRef(null)
-  callback.current=disabled ? null : refresh
+  React.useLayoutEffect(()=>{ callback.current=disabled ? null : refresh },[disabled,refresh])
   useEffect(()=>{
     if (!active) return
     let start, indicator, waiting=false, locked=false

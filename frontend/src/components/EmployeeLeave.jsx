@@ -1,4 +1,5 @@
-import {Skeleton,usePullRefresh} from './Loading'
+import {Skeleton} from './Skeleton'
+import {usePullRefresh} from './Loading'
 import RecordTable from './RecordTable';
 import React, { useState, useEffect } from 'react';
 import { getLeaveRequests, createLeaveRequest, getLeaveAllocations } from '../services/api';
@@ -125,7 +126,7 @@ export default function EmployeeLeave({ user, shared }) {
     setInitial(true)
     try { await fetchData() } finally { setInitial(false) }
   },initial || loading)
-  if (initial) return <Skeleton/>
+  if (initial) return <Skeleton page="leave"/>
   return (
     <div className="w-full min-w-0 max-w-7xl flex flex-col gap-5 relative">
 

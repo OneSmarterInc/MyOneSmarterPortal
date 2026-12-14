@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useEffect, useState } from 'react';
 import RecordTable from './RecordTable';
 import ManagerDialog from './ManagerDialog';
@@ -46,6 +47,7 @@ export default function ManageLeaves() {
     if (!window.confirm('Revoke this allowance? Existing leave requests will remain in history.')) return;
     setBusy(true); try { await deleteLeaveAllocation(id); await load(); } catch(e) { setError(messageOf(e)); } finally { setBusy(false); }
   }
+  if (fetching) return <Skeleton page="leaves"/>
   return <div className="w-full max-w-7xl space-y-5">
     <header className="admin-page-heading"><div><h1>Leave quotas</h1><p>Manage leave types and review each person’s available days.</p></div><button className="admin-button" disabled={busy || fetching} onClick={load}>Refresh</button></header>
     {error && <p role="alert" className="admin-error">{error}</p>}{notice && <p role="status" className="admin-notice">{notice}</p>}

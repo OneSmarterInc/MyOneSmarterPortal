@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import RecordTable from './RecordTable';
 import { personName } from '../utils/personName';
 import React, { useState, useEffect } from 'react';
@@ -29,6 +30,7 @@ export default function PendingLeaves() {
     catch {setError('The decision could not be saved. Please try again.');}
     finally {setSaving(null);}
   }
+  if (busy) return <Skeleton page="pending-leaves"/>
   return <div className="w-full max-w-7xl space-y-5">
     <header className="admin-page-heading"><div><h1>Leave requests</h1><p>Review time off and work-from-home requests.</p></div><button className="admin-button" disabled={busy||saving!==null} onClick={refresh}>Refresh</button></header>
     {error&&<div role="alert" className="admin-error">{error}</div>}

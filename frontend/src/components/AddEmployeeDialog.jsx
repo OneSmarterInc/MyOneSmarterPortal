@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useState, useEffect, useRef } from 'react';
 import { managerCreateUser } from '../services/api';
 
@@ -70,7 +71,8 @@ export default function AddEmployeeDialog({ onClose, onCreated }) {
         {success && <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 p-2 rounded text-xs font-bold mb-3">{success}</div>}
 
         {deliveryWarning && <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"><p>{deliveryWarning.message}</p><p className="mt-2">Employee ID: {deliveryWarning.employee_id || 'Pending'}</p><details className="mt-2"><summary className="cursor-pointer font-semibold">Show temporary password for secure handover</summary><code className="mt-2 block select-all">{deliveryWarning.temporary_password}</code><p>The person must change this password on first login.</p></details></div>}
-        <form onSubmit={handleCreateAccount} className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+        {loading && <Skeleton page="add"/>}
+        <form style={loading?{display:"none"}:undefined} onSubmit={handleCreateAccount} className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
           <div>
             <label htmlFor="managerdashboard-field-1" className="block text-xs font-bold normal-case text-slate-600 mb-1">Emp ID</label>
             <input id="managerdashboard-field-1" type="text" value="Assigned automatically" readOnly className="w-full border border-slate-200 bg-slate-50 rounded p-2 text-xs text-slate-500" />

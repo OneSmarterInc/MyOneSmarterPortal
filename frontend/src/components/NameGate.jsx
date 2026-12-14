@@ -1,3 +1,4 @@
+import {WorkspaceSkeleton} from './Skeleton'
 import React, { useEffect, useState } from 'react';
 import { completeName, getProfile } from '../services/api';
 
@@ -43,7 +44,7 @@ export default function NameGate({ user, children }) {
   }
   if (!checked) return <div className="flex w-full items-center justify-center p-5 sm:p-10">
     {error ? <div role="alert" className="text-sm text-red-700">{error} <button type="button" className="underline" onClick={() => setAttempt(n => n + 1)}>Retry</button></div>
-      : <p role="status" className="text-sm text-slate-500">Loading your workspace…</p>}
+      : <WorkspaceSkeleton user={user}/>}
   </div>;
   if (ready) return children;
   return <div className="flex w-full items-center justify-center p-5 sm:p-10"><section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7">

@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import {ReminderCheckIn} from './Checkout'
 import { personName } from '../utils/personName';
 import React, { useState, useEffect } from 'react';
@@ -12,6 +13,8 @@ export default function Navbar({ user, onLogout }) {
   const [notificationError, setNotificationError] = useState('');
   const [readKeys, setReadKeys] = useState([]);
   const [decisions, setDecisions] = useState([]);
+  const [inboxOwner, setInboxOwner] = useState(null);
+  const inboxLoading = user?.user_id !== inboxOwner;
   const [decisionCount, setDecisionCount] = useState(0);
   const [decisionError, setDecisionError] = useState('');
 
@@ -69,7 +72,7 @@ export default function Navbar({ user, onLogout }) {
   }, [user?.user_id, user?.role]);
   useEffect(() => {
     let active = true;
-    setDecisions([]); setDecisionCount(0); setDecisionError('');
+    if (inboxLoading) {setDecisions([]); setDecisionCount(0); setDecisionError('');}
     if (!isEmployee) return;
     let loading = false;
     const refresh = async () => {
@@ -93,7 +96,7 @@ export default function Navbar({ user, onLogout }) {
         }
       } catch (error) {
         if (active) setDecisionError(error.response?.status === 401 ? 'Please sign in again to load request notifications.' : 'Could not load request notifications. Calendar updates are still available.');
-      } finally { loading = false; }
+      } finally { loading = false; if (active) setInboxOwner(user.user_id); }
     };
     refresh();
     const interval = window.setInterval(refresh, notificationsOpen ? 5000 : 30000);
@@ -149,7 +152,8 @@ export default function Navbar({ user, onLogout }) {
               <div className="max-h-[min(55dvh,340px)] overflow-y-auto p-2">
                 {notificationError && <p role="alert" className="p-3 text-xs text-red-700">{notificationError}</p>}
                 {decisionError && <p role="alert" className="p-3 text-xs text-red-700">{decisionError}</p>}
-                {!notificationError && !decisionError && notifications.length === 0 && decisions.length === 0 && <p className="p-4 text-center text-sm text-zinc-500">No notifications yet.</p>}
+                {inboxLoading && <Skeleton page="inbox"/>}
+                {!inboxLoading && !notificationError && !decisionError && notifications.length === 0 && decisions.length === 0 && <p className="p-4 text-center text-sm text-zinc-500">No notifications yet.</p>}
                 {decisions.map(n => <div key={`decision-${n.id}`} className={`mb-2 rounded-lg border p-3 ${n.read_at ? 'border-zinc-100' : 'border-red-100 bg-red-50/40'}`}>
                   <p className="text-sm font-semibold text-zinc-900">{n.title}{!n.read_at && <span className="ml-2 text-xs text-red-700">New</span>}</p>
                   <p className="mt-1 text-xs text-zinc-600 whitespace-pre-wrap [overflow-wrap:anywhere]">{n.message}</p>

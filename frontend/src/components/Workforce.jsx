@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useEffect, useState } from 'react';
 import API from '../services/api';
 import { attendanceAuth } from '../services/attendanceClock';
@@ -58,6 +59,7 @@ export default function Workforce({versions=false}) {
     };
   }, [versions,revision]);
 
+  if (!data && !error) return <Skeleton page={versions?'versions':'workforce'}/>
   const latest = data?.latest;
   const rows = (data?.rows || []).map(r => versions ? {...r,state:versionState(r,latest)} : r);
   const options = versions ? ['All','Current','Update available','Not reported'] :

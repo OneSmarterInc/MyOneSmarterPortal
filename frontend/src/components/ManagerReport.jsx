@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import RecordTable from './RecordTable';
 import { personName } from '../utils/personName';
 import AttendanceTimeEditor from './AttendanceTimeEditor';
@@ -91,6 +92,7 @@ export default function ManagerReport() {
   };
   const resetPage = setter => value => { setter(value); };
 
+  if (fetching) return <Skeleton page="report"/>
   return (
     <div className="attendance-report admin-legacy w-full max-w-6xl space-y-6">
       <style>{`
@@ -129,7 +131,6 @@ export default function ManagerReport() {
       <div className="report-screen space-y-6">
         <header className="admin-page-heading"><div><h1>Attendance reports</h1><p>Filter attendance by person and date. Print one employee or all employees as a PDF.</p></div></header>
         {fetchError && <div role="alert" className="admin-error">{fetchError} <button type="button" className="ml-2 underline font-semibold" onClick={fetchData}>Retry loading</button></div>}
-        {fetching && <p role="status" className="admin-loading">Loading…</p>}
         <div className="bg-white p-6 rounded-xl border border-slate-200">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div><label htmlFor="report-employee" className="block text-sm mb-1">Select Employee</label>

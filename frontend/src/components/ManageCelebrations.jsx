@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, {useEffect, useState} from 'react'
 import API from '../services/api'
 import {attendanceAuth} from '../services/attendanceClock'
@@ -68,7 +69,7 @@ export default function ManageCelebrations(){
     } catch { fail('Could not remove the celebration. Refresh and try again.') }
     finally { setBusy(false) }
   }
-  if(!data) return error ? <button className="admin-button" onClick={load}>{error} Retry</button> : <p>Loading celebrations…</p>
+  if(!data) return error ? <button className="admin-button" onClick={load}>{error} Retry</button> : <Skeleton page="celebrations"/>
   return <div className="festivalPage">
     <header className="admin-page-heading"><h1>Celebrations</h1>
       <p>Plan a company greeting. Birthdays, anniversaries and welcome logos follow profile dates. Record achievements and appreciation in People.</p></header>

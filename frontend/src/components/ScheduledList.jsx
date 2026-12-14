@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, {useEffect,useState} from 'react'
 import API from '../services/api'
 import {attendanceAuth} from '../services/attendanceClock'
@@ -31,7 +32,7 @@ export default function ScheduledList({people,change}){
     <div className="flex items-center justify-between"><h2>My schedules</h2>
       <button disabled={busy} className="admin-link" onClick={()=>reload(revision+1)}>Refresh</button></div>
     {error && <p role="alert">{error}</p>}
-    {!rows && !error && <p>Loading…</p>}
+    {!rows && !error && <Skeleton page="scheduled"/>}
     {rows?.length===0 && <p>No upcoming announcements.</p>}
     {rows?.map(row=><article key={row.id} className="panel admin-panel p-5 space-y-3">
       <b>{time.format(new Date(row.next_send))} IST · {row.frequency}</b>

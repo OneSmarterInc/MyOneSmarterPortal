@@ -22,11 +22,3 @@ button.punch .undoPunch b {
   .pullHint.spinning svg { animation:portalRefresh .75s linear infinite }
   @keyframes portalRefresh { from{transform:rotate(270deg)} to{transform:rotate(630deg)} }
 }
-.portalSkeleton { display:grid; gap:16px; width:100%; align-content:start; color:inherit }
-.portalSkeleton div { display:grid; gap:18px; padding:20px; border:1px solid #8797ad40; border-radius:15px }
-.portalSkeleton i { height:18px; border-radius:6px; background:linear-gradient(100deg,#8595ab22 30%,#8595ab47 48%,#8595ab22 66%); background-size:280% 100%; animation:portalShimmer 1.5s linear infinite }
-.portalSkeleton>i { width:48%; height:27px }
-.portalSkeleton div i:first-child { width:38% }
-.portalSkeleton div i:last-child { width:72% }
-@keyframes portalShimmer { from {background-position:100% 0} to {background-position:0 0} }
-@media(prefers-reduced-motion:reduce) { .portalSkeleton i {animation:none} }

@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useEffect, useRef, useState } from 'react';
 import API from '../services/api';
 import { Icon } from './AdminUI';
@@ -28,6 +29,7 @@ export default function EmployeePolicies() {
     return () => { active = false; };
   }, [retry]);
   const visible = documents.filter(doc => (filter === 'All' || doc.type === filter) && doc.title.toLowerCase().includes(query.trim().toLowerCase()));
+  if (loading) return <Skeleton page="policies"/>
   return <div className="policies-page">
     <header className="policies-heading"><div><h1>Policies &amp; Procedures</h1><p>Your reference for company policies and working procedures.</p></div><span className="policies-internal"><Icon name="mail"/>Internal documents</span></header>
     {error ? <div className="policies-error" role="alert">{error}<button className="admin-button" onClick={() => setRetry(retry + 1)}>Try again</button></div> : <div className="policies-layout">
@@ -96,7 +98,7 @@ function PolicyReader({ document: doc }) {
   return <section className="policies-reader" aria-label="Document reader">
     <header className="policies-reader-heading"><div><span className="policies-kind">{doc.type}</span><h2>{doc.title}</h2><p>Original company document</p></div><button className="admin-button primary" disabled={!file} onClick={download}>Download original</button></header>
     <div className="policies-reader-toolbar"><span>Read the document below</span><label>Zoom <select value={zoom} onChange={event => setZoom(event.target.value)}><option value="fit">Fit width</option><option value="1">100%</option><option value="1.25">125%</option></select></label></div>
-    {loading && <p className="policies-empty" role="status">Preparing document…</p>}
+    {loading && <Skeleton page="reader"/>}
     {error && <div className="policies-error" role="alert">{error}<button className="admin-button" onClick={() => setAttempt(attempt + 1)}>Retry preview</button></div>}
     <iframe ref={frame} title={`${doc.title} preview`} sandbox="allow-same-origin" className={`policies-preview ${loading || error ? 'policies-preview-hidden' : ''}`}/>
     <p className="policies-reader-note">The original Word file preserves the complete content and formatting. Browser pagination may differ.</p>

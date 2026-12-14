@@ -32,7 +32,7 @@ function MobileApp(){
   function logout(){ask(true)}
   function confirm(){ask(false);disconnectPush(user);localStorage.removeItem('user');window.location.hash='';setUser(null)}
   function changed(token){const next={...user,letter_token:token,is_first_login:false};localStorage.setItem('user',JSON.stringify(next));setUser(next)}
-  if(starting)return <div className="splash"><img src={logo} alt=""/><h1>MyOneSmarter</h1><p>Enterprise Workforce &amp; Attendance</p><progress aria-label="Loading workspace"/><small>Syncing workspace…</small><footer>OneSmarter Inc. · v2.13</footer></div>
+  if(starting)return <div className="splash"><img src={logo} alt=""/><h1>MyOneSmarter</h1><p>Enterprise Workforce &amp; Attendance</p><progress aria-label="Loading workspace"/><small>Syncing workspace…</small><footer>OneSmarter Inc. · v2.14</footer></div>
   if(!user)return <Login logo={logo} setUser={setUser}/>
   const warning=asking && <LogoutDialog cancel={()=>ask(false)} confirm={confirm}/>
   if(user.is_first_login)return <div className="signin">{warning}<ChangePassword user={user} onComplete={changed}/><button onClick={logout}>Sign out</button></div>

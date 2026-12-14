@@ -1,5 +1,6 @@
+import {Skeleton} from './Skeleton'
 import {Checkout,PunchButton} from './Checkout'
-import {Skeleton,usePullRefresh} from './Loading'
+import {usePullRefresh} from './Loading'
 import RecordTable from './RecordTable';
 import Celebrations from './Celebrations';
 import UpcomingCalendar from './UpcomingCalendar';
@@ -137,7 +138,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
     finally { saveLock.current = false; setSaving(false); }
   }
   const valueOrDash = (ready, value) => !busy && ready ? value : '—';
-  if (busy) return <Skeleton/>
+  if (busy) return <Skeleton page="home"/>
   return <div className="employee-home">
     <header className="employee-greeting"><div><h1>{greeting}, {personName(profile)}</h1><p>Here’s your workday at a glance.</p></div><div className="employee-date"><span>{now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</span><button className="admin-link" onClick={()=>refresh(true)} disabled={busy || saving}>{busy ? 'Loading…' : 'Refresh'}</button></div></header>
 

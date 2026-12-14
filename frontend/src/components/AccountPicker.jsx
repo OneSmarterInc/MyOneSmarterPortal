@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, {useState} from 'react'
 import {Capacitor, registerPlugin} from '@capacitor/core'
 import API from '../services/api'
@@ -87,7 +88,7 @@ export function useAccounts(setUser,setUsername,setPassword,beforeEnter){
     }finally{busy(false);prompt(false)}
   }
   const picker = !manual && accounts.length > 0
-  const choices = picker ? <div className="savedPicker">
+  const choices = picker && loading ? <Skeleton page="switch"/> : picker ? <div className="savedPicker">
     <h1>Choose an account</h1>
     {accounts.map(a=><div key={a.user_id} className="savedPerson">
       <button type="button" disabled={loading} onClick={()=>useSaved(a)}>
@@ -105,6 +106,7 @@ export function useAccounts(setUser,setUsername,setPassword,beforeEnter){
 }
 
 export function SaveChoice({login,username,password,loading,prompt}){
+  if (loading) return <Skeleton page="login"/>
   return <section className="savedPicker">
     <h2>Save login on this device?</h2>
     <p>Anyone using this unlocked device can sign in as <b>{username}</b> until you go 30 days without signing into this account. Choose “Not now” on shared devices.</p>

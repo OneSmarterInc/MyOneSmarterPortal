@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import RecordTable from './RecordTable';
 import React, { useEffect, useState } from 'react';
 import { getRecommendations, requestRecommendation, saveRecommendation, getRecommendationPDF, sendRecommendation, rejectRecommendation } from '../services/api';
@@ -132,6 +133,7 @@ export default function RecommendationLetters({ admin = false, documentType = 'r
       item.sent_at ? new Date(item.sent_at).toLocaleDateString() : ''
     ].some(value => String(value || '').toLowerCase().includes(query))
   ).sort((a,b) => new Date(b.sent_at || b.created_at || 0) - new Date(a.sent_at || a.created_at || 0));
+  if (loading && !items.length) return <Skeleton page="recommendations"/>
   return <div className="lor-page w-full min-w-0 max-w-6xl">
     {onBack && <button type="button" className="admin-button mb-4" disabled={busy} onClick={onBack}>← All documents</button>}
     <header className="admin-page-heading"><div><h1>{title}</h1><p>{admin ? 'Review requests, prepare a letter, and approve it for email delivery.' : 'Request an official letter and follow its progress.'}</p></div><button className="admin-button" disabled={busy || loading} onClick={load}>Refresh</button></header>

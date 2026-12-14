@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, { useState, useEffect } from 'react';
 import { getSMTPSettings, saveSMTPSettings } from '../services/api';
 
@@ -16,8 +17,9 @@ export default function EmailSettings() {
   const [statusMsg, setStatusMsg] = useState({ text: '', type: '' });
   const [loading, setLoading] = useState(false);
 
+  const [initial,setInitial] = useState(true);
   useEffect(() => {
-    loadSettings();
+    loadSettings().finally(()=>setInitial(false));
   }, []);
 
   const loadSettings = async () => {
@@ -50,6 +52,7 @@ export default function EmailSettings() {
   };
 
   const field = (name,label,type='text',placeholder='') => <div className="admin-field"><label htmlFor={'smtp-'+name}>{label}</label><input id={'smtp-'+name} type={type} name={name} value={formData[name] || ''} onChange={handleChange} placeholder={placeholder} autoComplete={type==='password'?'new-password':undefined}/></div>;
+  if (initial) return <Skeleton page="email"/>
   return <div className="w-full max-w-5xl space-y-5">
     <header className="admin-page-heading"><div><h1>Email settings</h1><p>Configure the sender and mail server used for portal notifications.</p></div></header>
     {statusMsg.text&&<div role={statusMsg.type==='error'?'alert':'status'} className={statusMsg.type==='error'?'admin-error':'admin-notice'}>{statusMsg.text}</div>}

@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import { useEffect, useState } from 'react';
 import { sentNotifications, recallNotification } from '../services/api';
 
@@ -63,7 +64,8 @@ export default function SentNotifications() {
 
   return <section className="admin-panel" aria-label="Sent notifications">
     {error && <div className="admin-error" role="alert">{error} <button className="admin-link" onClick={() => setReload(n => n + 1)}>Refresh</button></div>}
-    {!data && !error && <p role="status" className="p-5">{waiting ? 'Sent history is temporarily unavailable. Retrying automatically…' : 'Loading sent notifications…'}</p>}
+    {!data && !error && !waiting && <Skeleton page="history"/>}
+    {!data && !error && waiting && <p role="status" className="p-5">Sent history is temporarily unavailable. Retrying automatically…</p>}
     {data?.count === 0 && <p className="p-5">No notifications sent yet.</p>}
     <div className="divide-y divide-slate-200">
       {data?.results.map(item => <article key={item.id} className="p-5 sm:p-6 space-y-3 [overflow-wrap:anywhere]">

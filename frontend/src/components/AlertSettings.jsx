@@ -1,3 +1,4 @@
+import {Skeleton} from './Skeleton'
 import React, {useEffect, useState} from 'react'
 import API from '../services/api'
 import {attendanceAuth} from '../services/attendanceClock'
@@ -42,6 +43,7 @@ export default function AlertSettings({user}){
   return <section className="admin-panel panel alertSettings">
     <h2>Notifications</h2>
     <p>Choose which new alerts reach your inbox and phone. Settings follow your account.</p>
+    {!data && !error && <Skeleton page="preferences"/>}
     {data && groups.map(([title,items])=><fieldset disabled={busy} key={title}>
       <legend>{title}</legend>
       {Object.entries(items).map(([key,text])=><label key={key}>{text}
