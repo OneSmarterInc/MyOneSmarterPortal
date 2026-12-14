@@ -29,7 +29,14 @@ def punch(request):
         now = current_ist()
         record = Attendance.objects.select_for_update().filter(user=request.user, date=now.date()).order_by('-id').first()
         if action == 'check_in':
-            if record is None:
+            if record and record.status == 'Rejected' and not record.check_in:
+                if now.time() >= CHECKOUT_CUTOFF:
+                    return Response({'error': 'Request an attendance correction after 9 PM IST.'}, status=400)
+                record.check_in = now.time().replace(microsecond=0)
+                record.status = 'Pending'
+                record.rejected_at = None
+                record.save(update_fields=['check_in','status','rejected_at'])
+            elif record is None:
                 if now.time() >= CHECKOUT_CUTOFF:
                     return Response({'error': 'Check-in is closed after 9:00 PM IST.'}, status=400)
                 record = Attendance.objects.create(user=request.user, check_in=now.time().replace(microsecond=0), status='Pending')
@@ -41,9 +48,12 @@ def punch(request):
             if record is None or not record.check_in:
                 return Response({'error': 'No check-in found for today in IST. Refresh and check in first.'}, status=400)
             if not record.check_out:
+                if record.status == 'Rejected' and now.time() >= CHECKOUT_CUTOFF:
+                    return Response({'error': 'Request an attendance correction after 9 PM IST.'}, status=400)
+                record.rejected_at = None
                 record.check_out = checkout_time(now, record)
                 record.status = 'Pending'
-                record.save(update_fields=['check_out', 'status'])
+                record.save(update_fields=['check_out', 'status', 'rejected_at'])
         return Response({'record': AttendanceSerializer(record).data, 'now': now.isoformat(), 'timezone': 'Asia/Kolkata'})
 
 
@@ -77,10 +87,11 @@ def edit_times(request, pk):
         updated = (values['check_in'], values['check_out'])
         if previous != updated:
             # Adding/removing a checkout changes which request needs review.
-            if bool(record.check_out) != bool(values['check_out']):
+            if record.status == 'Rejected' or bool(record.check_out) != bool(values['check_out']):
+                record.rejected_at = None
                 record.status = 'Pending'
             record.check_in, record.check_out = updated
-            record.save(update_fields=['check_in', 'check_out', 'status'])
+            record.save(update_fields=['check_in', 'check_out', 'status', 'rejected_at'])
             label = lambda value: value.strftime('%I:%M %p') if value else 'not recorded'
             notify(record.user_id, 'Attendance times updated',
                    f'An administrator updated your attendance for {record.date}: check-in {label(record.check_in)}, check-out {label(record.check_out)} (IST).', 'dashboard')

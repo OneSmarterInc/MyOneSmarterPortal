@@ -40,8 +40,10 @@ class NotificationTests(TestCase):
         self.assertEqual(list(Notification.objects.values_list('title', flat=True)), ['Check-in approved'])
         self.client.patch(url, {'check_out':'21:00:00', 'status':'Present'}, format='json')
         self.assertEqual(Notification.objects.count(), 1)
-        self.client.patch(url, {'status':'Absent'}, format='json')
+        self.client.force_authenticate(user=self.manager)
+        self.client.patch(url, {'status':'Rejected'}, format='json')
         self.assertEqual(Notification.objects.first().title, 'Check-out rejected')
+        self.client.patch(url, {'check_out':'20:00:00'}, format='json')
         self.client.patch(url, {'status':'Present'}, format='json')
         self.assertEqual(Notification.objects.first().title, 'Check-out approved')
 

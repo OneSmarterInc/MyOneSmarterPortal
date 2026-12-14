@@ -44,7 +44,7 @@ def eligible(day, kind):
     staff = staff.exclude(user_id__in=away.values('user_id'))
     records = Attendance.objects.filter(date=day)
     if kind.startswith('in-'):
-        return staff.exclude(user_id__in=records.values('user_id'))
+        return staff.exclude(user_id__in=records.exclude(status='Rejected', check_in__isnull=True).values('user_id'))
     active = records.filter(check_in__isnull=False, check_out__isnull=True).exclude(status='Absent')
     return staff.filter(user_id__in=active.values('user_id')).exclude(
         user_id__in=records.filter(check_out__isnull=False).values('user_id'))

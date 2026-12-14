@@ -105,7 +105,8 @@ def review(request, pk):
             row = Attendance.objects.create(user_id=item.user_id)
             row.date = item.date
         row.check_in, row.check_out, row.status = item.check_in, item.check_out, decision
-        row.save(update_fields=['date', 'check_in', 'check_out', 'status'])
+        row.rejected_at = None
+        row.save(update_fields=['date', 'check_in', 'check_out', 'status', 'rejected_at'])
     item.status = 'Rejected' if decision == 'Rejected' else 'Approved'
     item.reviewed_by = request.user
     item.reviewed_at = timezone.now()

@@ -142,6 +142,7 @@ class Attendance(models.Model):
         ('Pending', 'Pending Approval'),
         ('Present', 'Present'),
         ('Absent', 'Absent'),
+        ('Rejected', 'Rejected'),
         ('Late', 'Late'),
     ]
 
@@ -150,6 +151,7 @@ class Attendance(models.Model):
     check_in = models.TimeField(null=True, blank=True)
     check_out = models.TimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    rejected_at = models.DateTimeField(null=True)
 
     def __str__(self):
         return f"{self.user.username} - {self.date} ({self.status})"

@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
-from django.db.models import OuterRef, Subquery
+from django.db.models import OuterRef, Subquery, Q
 import re
 from .attendance_time import current_ist
 import string
@@ -608,6 +608,7 @@ def delete_schedule(request, date_str):
         return Response({'error': 'Schedule not found.'}, status=status.HTTP_404_NOT_FOUND)
 
 class AttendanceViewSet(viewsets.ModelViewSet):
+    authentication_classes = [LetterAuthentication]
     queryset = Attendance.objects.all().order_by('-date')
     serializer_class = AttendanceSerializer
 
@@ -619,7 +620,10 @@ class AttendanceViewSet(viewsets.ModelViewSet):
             first_checkin = Attendance.objects.filter(
                 user_id=OuterRef('user_id'), check_in__isnull=False
             ).order_by('date').values('date')[:1]
-            queryset = queryset.filter(date__gte=Subquery(first_checkin))
+            queryset = queryset.filter(Q(date__gte=Subquery(first_checkin)) | Q(status='Rejected'))
+            # Older dashboards use the existence of a row to decide which punch to offer.
+            if self.request.query_params.get('include_rejected') != '1':
+                queryset = queryset.exclude(status='Rejected', check_in__isnull=True)
         return queryset
 
 @api_view(['PATCH', 'DELETE'])
