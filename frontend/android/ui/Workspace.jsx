@@ -1,3 +1,4 @@
+import {flushSync} from 'react-dom'
 import {pulse} from './feedback'
 import AlertSettings from '/src/components/AlertSettings'
 import Workforce, {ReleaseInfo} from '/src/components/Workforce'
@@ -15,7 +16,7 @@ import ManageWFH from '/src/components/ManageWFH'; // <-- Import the new compone
 import EmployeeLeave from '/src/components/EmployeeLeave';
 import EmployeeWFH from '/src/components/EmployeeWFH';
 import EmployeePolicies from '/src/components/EmployeePolicies';
-import React,{useState,useEffect} from 'react'
+import React,{useState} from 'react'
 import {Icon} from '/src/components/AdminUI'
 import {listenForSwipes,swipeTarget} from './swipeNavigation'
 import {createNavigation,handleBack} from './backNavigation'
@@ -35,22 +36,23 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  const admin=user.role==='manager', items=admin?manager:employee
  const [page,go]=useWorkspacePage(admin?'manager':'employee',items.map(x=>x[0]))
  const [navigation]=useState(createNavigation)
- const direction=React.useRef(0)
- const body=React.useRef(null)
+ const [preview,setPreview]=useState(null)
+ const pager=React.useRef(null)
+ const navigate=React.useRef(go)
+ React.useLayoutEffect(()=>{navigate.current=go})
  React.useLayoutEffect(()=>{
-   const step=direction.current
-   direction.current=0
-   if(step && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-     body.current?.animate?.([{transform:'translateX('+step*24+'px)',opacity:0.72},
-       {transform:'translateX(0)',opacity:1}],{duration:175,easing:'ease-out'})
-   }
-   return listenForSwipes(step=>{
-     const next=swipeTarget(page,items.slice(0,5).map(item=>item[0]),step,navigation)
-     if(!next)return
-     direction.current=step
-     go(next)
+   setPreview(null)
+   window.scrollTo({top:0,behavior:'instant'})
+   const tabs=items.slice(0,5).map(item=>item[0])
+   return listenForSwipes(pager.current,{
+     target:step=>swipeTarget(page,tabs,step,navigation,false),
+     show:next=>flushSync(()=>setPreview(next)),
+     commit:step=>{
+       const next=swipeTarget(page,tabs,step,navigation)
+       if(next) flushSync(()=>navigate.current(next))
+     }
    })
- },[page,items,navigation,go])
+ },[page,items,navigation])
  React.useLayoutEffect(()=>{
    navigation.visit(page)
    const back=event=>handleBack(event,document,navigation,go)
@@ -61,11 +63,10 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  const [selectedDay,chooseDay]=useState('')
  function correct(day=''){chooseDay(day);go('corrections')}
  const [add,setAdd]=useState(false)
- useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[page])
+
  const main=items.slice(0,5), selected=main.some(x=>x[0]===page)?page:'more'
- return <>
- <Top setUser={setUser} logout={logout} logo={logo} user={user} page={page} go={go}/>
- <main ref={body} className="phoneBody admin-workspace">
+ function screen(page){
+ return <main key={page} className="phoneBody admin-workspace">
  {page==='settings'&&<section className="pile"><h2>Settings</h2>
    <label className="panel line"><div><b>Dark mode</b><small>Use a dark appearance on this device</small></div>
    <input className="modeSwitch" type="checkbox" role="switch" checked={dark} onChange={e=>{
@@ -104,6 +105,13 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  {page==='policies'&&<EmployeePolicies/>}
  </>}
  </main>
+ }
+ return <>
+ <Top setUser={setUser} logout={logout} logo={logo} user={user} page={page} go={go}/>
+ <div className="screenPager" ref={pager}>
+   {screen(page)}
+   {preview && preview!==page && screen(preview)}
+ </div>
  <nav className="phoneNav" aria-label="Main navigation"><div>{main.map(([id,title,icon])=><button key={id} aria-current={selected===id?'page':undefined} onClick={()=>go(id)}><span>{icon==='menu'?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>:<Icon name={icon}/>}</span>{title}</button>)}</div></nav>
  </>
 }

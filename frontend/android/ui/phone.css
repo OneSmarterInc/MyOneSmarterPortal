@@ -98,3 +98,7 @@ dialog.accountSheet{margin:auto;width:min(92vw,390px);max-height:80dvh;backgroun
 .accountSheet .panel{padding:20px;overflow-wrap:anywhere}
 .accountSheet button{min-height:48px;width:100%;text-align:left}
 .night .accountSheet .panel{background:#1f2937;color:white}
+
+.screenPager{overflow-x:clip}
+.screenPager>main+main{position:fixed;inset:var(--preview-top) 0 0;margin:0 auto;overflow:hidden;pointer-events:none}
+.screenPager.moving>main{will-change:transform}

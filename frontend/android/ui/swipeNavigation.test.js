@@ -3,11 +3,22 @@ import assert from 'node:assert/strict'
 import {createNavigation} from './backNavigation.js'
 import {swipeStep,swipeTarget} from './swipeNavigation.js'
 
-test('ignore taps, vertical scroll, diagonal movement and holds',()=>{
-  for(const [dx,dy,time] of [[15,0,50],[25,140,150],[120,100,200],[130,0,910]])
-    assert.equal(swipeStep(dx,dy,390,time),0)
-  assert.equal(swipeStep(-100,8,390,220),1)
-  assert.equal(swipeStep(100,8,390,220),-1)
+test('short drags, vertical and diagonal gestures stay on the page',()=>{
+  for(const [dx,dy] of [[15,0],[25,140],[120,100],[90,0]])
+    assert.equal(swipeStep(dx,dy,390),0)
+})
+test('release after a hold uses distance, flicks and reversals use velocity',()=>{
+  assert.equal(swipeStep(-130,8,390),1)
+  assert.equal(swipeStep(130,8,390),-1)
+  assert.equal(swipeStep(-45,0,390,-0.8),1)
+  assert.equal(swipeStep(-155,0,390,0.8),0)
+})
+test('preview never consumes back history',()=>{
+  const history=createNavigation()
+  history.visit('attendance')
+  history.visit('profile')
+  assert.equal(swipeTarget('profile',['dashboard','attendance'],-1,history,false),'attendance')
+  assert.equal(history.previous(),'attendance')
 })
 for(const tabs of [
   ['dashboard','attendance','calendar','leave','more'],
