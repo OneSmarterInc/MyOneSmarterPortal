@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import LogoutDialog from './components/LogoutDialog';
+import {PortalBrand} from './components/PortalBrand';
 import Navbar from './components/Navbar';
 import Login from './components/Login';
 import EmployeeLayout from './components/EmployeeLayout';
@@ -35,6 +36,7 @@ export default function App() {
   };
 
   return (
+    <PortalBrand user={user}>
     <div className="stitch-app min-h-screen bg-[#f7f7f8] text-zinc-900 flex flex-col justify-between font-sans">
       {asking && <LogoutDialog cancel={()=>ask(false)} confirm={handleLogout}/>}
       <Navbar user={user} onLogout={()=>ask(true)} />
@@ -61,5 +63,6 @@ export default function App() {
         &copy; 2026 OneSmarter, Inc. All rights reserved. Secure Compliance & Systems.
       </footer>
     </div>
+    </PortalBrand>
   );
 }

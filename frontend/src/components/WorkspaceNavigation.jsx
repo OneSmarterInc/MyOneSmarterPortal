@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './AdminNavigation.css';
+import { PortalLogo } from './PortalBrand';
 
 export default function WorkspaceNavigation({ isSidebarOpen, setIsSidebarOpen, title, children }) {
   const menuRef = useRef(null);
@@ -21,7 +22,7 @@ export default function WorkspaceNavigation({ isSidebarOpen, setIsSidebarOpen, t
     breakpoint.addEventListener('change', closeOnDesktop);
     return () => { document.body.style.overflow = previous; if (menu.open) menu.close(); breakpoint.removeEventListener('change', closeOnDesktop); };
   }, [isSidebarOpen, setIsSidebarOpen]);
-  const brand = <><span className="stitch-brand-mark">OS</span><span className="stitch-brand-copy"><strong>OneSmarter</strong><small>{title}</small></span></>;
+  const brand = <><PortalLogo className="stitch-brand-mark" /><span className="stitch-brand-copy"><strong>OneSmarter</strong><small>{title}</small></span></>;
   return <>
     <aside className={'stitch-sidebar' + (collapsed ? ' is-collapsed' : '')} aria-label={title}>
       <div className="stitch-sidebar-brand">{brand}<button className="stitch-collapse" type="button" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>

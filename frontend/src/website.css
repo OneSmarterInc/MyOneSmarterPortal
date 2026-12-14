@@ -45,6 +45,6 @@
   .portal-night .stitch-app :is(.admin-tabs button[aria-pressed=true],.stitch-sidebar nav button[aria-current],.stitch-drawer nav button[aria-current]){background:var(--portal-primary-soft);border-color:var(--portal-primary)}
   .portal-night .stitch-app :is(.admin-error,.bg-red-50,.employee-status.rejected){background:#48252e;color:#ffb8c0}
   .portal-night .stitch-app :is(.admin-notice,.employee-notice){background:#193c3a;color:#adf0d4}
-  .portal-night .stitch-app :is(.admin-button.primary,.stitch-brand-mark,.stitch-login form>button,.bg-brand){background:#c7192d;color:white;border-color:#c7192d}
+  .portal-night .stitch-app :is(.admin-button.primary,.stitch-login form>button,.bg-brand){background:#c7192d;color:white;border-color:#c7192d}
   .portal-night .stitch-app :is(.admin-table tr:hover td,.stitch-summary button:hover,.admin-button:not(.primary):hover,.stitch-collapse:hover,.calm-team-member:hover,nav button:not([aria-current]):hover){background:var(--raised);color:var(--portal-text)}
 }

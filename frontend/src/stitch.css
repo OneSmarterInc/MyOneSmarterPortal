@@ -29,7 +29,7 @@ button:disabled { cursor: not-allowed; }
 .stitch-content > * { width: 100%; max-width: 1280px; min-width: 0; }
 .stitch-sidebar { width: 240px; flex: 0 0 240px; display: flex; flex-direction: column; position: sticky; top: 60px; height: calc(100dvh - 60px); align-self: flex-start; background: white; border-right: 1px solid var(--portal-border); }
 .stitch-sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 16px; border-bottom: 1px solid var(--portal-border); }
-.stitch-brand-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; background: var(--portal-primary); color: white; border-radius: 6px; font-size: 14px; font-weight: 500; }
+.stitch-brand-mark { width: 38px; height: 38px; flex: 0 0 38px; object-fit: contain; }
 .stitch-brand-copy { flex: 1; min-width: 0; }
 .stitch-brand-copy strong { display: block; font-size: 14px; font-weight: 500; }
 .stitch-brand-copy small { display: block; font-size: 12px; color: var(--portal-muted); margin-top: 2px; }

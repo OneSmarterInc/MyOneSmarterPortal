@@ -1,3 +1,4 @@
+import {useCelebrationFeed} from './PortalBrand'
 import React, {useEffect, useState} from 'react'
 import API from '/src/services/api'
 import {attendanceAuth} from '/src/services/attendanceClock'
@@ -46,26 +47,7 @@ export default function Celebrations({user, onSchedule}) {
     try { const ids = JSON.parse(localStorage.getItem(key)); return Array.isArray(ids) ? ids : [] }
     catch { return [] }
   })
-  const [data, setData] = useState(null)
-  useEffect(()=>{
-    let active = true, pending = false
-    async function refresh(){
-      if(document.hidden || pending) return
-      pending = true
-      try {
-        const {data} = await API.get(path + '?company=1', attendanceAuth())
-        if(active) {
-          setData(data)
-          onSchedule?.(data)
-        }
-      } catch { if(active) setData(null) }
-      finally { pending = false }
-    }
-    refresh()
-    const timer = setInterval(refresh, 60000)
-    document.addEventListener('visibilitychange', refresh)
-    return ()=>{active=false; clearInterval(timer); document.removeEventListener('visibilitychange', refresh)}
-  }, [onSchedule])
+  const data = useCelebrationFeed(user,onSchedule)
   if(!data) return null
   const today = data.events.filter(e=>e.day === data.today && !hidden.includes(e.id))
   const sinceJoining = (Date.parse(data.today)-Date.parse(data.joined))/86400000
