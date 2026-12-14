@@ -1,4 +1,4 @@
-import {Checkout} from '/src/components/Checkout'
+import {Checkout,PunchButton} from '/src/components/Checkout'
 import EmployeeLeave from '/src/components/EmployeeLeave'
 import {ActivePane,Skeleton,usePullRefresh} from '/src/components/Loading'
 import RecordTable from '/src/components/RecordTable';
@@ -195,13 +195,13 @@ export default function EmployeeDashboard({user,onNavigate,page,correct}) {
   return <div className="pile">
     <div className="line date"><span>{now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span><b>{data.clock?now.toLocaleTimeString('en-US')+' IST':'Syncing…'}</b></div>
     {errorsBox}
-        {message && <p className="employee-notice" role="status">{message}</p>}
+        {(checkout.notice || message) && <p className="employee-notice" role="status">{checkout.notice || message}</p>}
     {assigned && dismissed !== String(assigned.id) && <div className="employee-notice employee-assignment"><span>Work from home assigned: {dateLabel(assigned.start_date)} – {dateLabel(assigned.end_date)}.</span><button className="admin-link" onClick={() => { localStorage.setItem(`wfh-dismissed-${user.user_id}`, String(assigned.id)); setDismissed(String(assigned.id)); }}>Dismiss</button></div>}
     <section className="panel pile">
       <div className="line"><b>{busy?'Loading…':attendanceStatus}</b><button className="red" disabled={busy||saving} onClick={()=>refresh(true)}>Refresh</button></div>
       <div className="inset line"><div><small>Working duration</small><strong>{duration(elapsed)}</strong></div><div className="right"><small>Shift target</small><b>{shift}</b></div></div>
       {times(record)}
-      <button data-occasion={theme} className="cta punch" disabled={checkout.pending || errors.includes("attendance") || errors.includes("clock") || busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{checkout.pending ? "Checking out…" : <>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':now.getHours()>=21?'Closed':record?.check_in?'Check out':'Check in'}</>}</button>
+      <PunchButton data-occasion={theme} className="cta punch" disabled={errors.includes("attendance") || errors.includes("clock") || busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':now.getHours()>=21?'Closed':record?.check_in?'Check out':'Check in'}</PunchButton>
       <small>Automatic check-out is scheduled at 9:00 PM IST if you haven’t checked out manually.</small>
     </section>
     <Celebrations onSchedule={onSchedule} user={user}/>
