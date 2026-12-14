@@ -32,12 +32,15 @@ public final class AttendanceWidget extends AppWidgetProvider {
     }
 
     static synchronized String configure(Context c, boolean manager, String token, String account) {
+        if (account == null || !account.equals(prefs(c).getString("account",null))) ReminderService.clear(c);
         String session = UUID.randomUUID().toString();
         SharedPreferences.Editor edit = prefs(c).edit().clear().putBoolean("manager",manager);
         if (account != null) {
             edit.putString("account",account);
             if (account.equals(prefs(c).getString("account",null))) {
                 SharedPreferences old = prefs(c);
+                if (old.contains("undo")) edit.putString("undo",old.getString("undo",""))
+                    .putLong("deadline",old.getLong("deadline",0)).putString("checkoutDay",old.getString("checkoutDay",""));
                 edit.putString("themes",old.getString("themes","{}"));
                 for (int id : AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,AttendanceWidget.class)))
                     edit.putInt("page"+id,old.getInt("page"+id,0));
@@ -100,7 +103,13 @@ public final class AttendanceWidget extends AppWidgetProvider {
         return p.getString("action",WidgetShift.REFRESH);
     }
 
+    static boolean undoable(SharedPreferences p) {
+        return p.contains("undo") && p.getLong("deadline",0)+30000 >= System.currentTimeMillis();
+    }
+
     static Uri target(SharedPreferences p, String time) {
+        if (undoable(p)) return new Uri.Builder().scheme("portal-widget").authority("undo")
+            .appendPath(p.getString("undo","")).build();
         return new Uri.Builder().scheme("portal-widget").authority("attendance")
             .appendPath(p.getString("session","")).appendPath(time.substring(0,10))
             .appendPath(action(p,time)).build();
@@ -146,6 +155,11 @@ public final class AttendanceWidget extends AppWidgetProvider {
                 title = "Syncing attendance…";
                 detail = "Waiting for the portal";
             }
+            if (undoable(p)) {
+                title = "Checking out…";
+                detail = "Tap Undo to cancel";
+                label = "Undo";
+            }
             Intent event = new Intent(c,AttendanceWidget.class).setAction(TAP).setData(target(p,time));
             button = PendingIntent.getBroadcast(c,17,event,flags);
         }
@@ -179,7 +193,8 @@ public final class AttendanceWidget extends AppWidgetProvider {
             WidgetPages.move(context,this,intent);
             return;
         }
-        if (!TAP.equals(intent.getAction())) {
+        boolean reminder = ReminderService.CHECK_IN.equals(intent.getAction());
+        if (!reminder && !TAP.equals(intent.getAction())) {
             super.onReceive(context,intent);
             return;
         }
@@ -187,13 +202,37 @@ public final class AttendanceWidget extends AppWidgetProvider {
             Context c = context.getApplicationContext();
             SharedPreferences p = prefs(c);
             String time = now();
-            if (current != null || !p.contains("credential") || !target(p,time).equals(intent.getData())) {
+            String channel = reminder ? intent.getStringExtra("channel") : null;
+            if (reminder) {
+                String account = p.getString("account","");
+                if (channel == null || account.isEmpty() ||
+                        !ReminderService.reminderUri(account,time).equals(intent.getData()) ||
+                        c.getSystemService(android.app.KeyguardManager.class).isDeviceLocked()) return;
+            }
+            if (current != null || !p.contains("credential") || (!reminder && !target(p,time).equals(intent.getData()))) {
                 render(c);
+                return;
+            }
+            if (undoable(p)) {
+                if (!reminder) {
+                    p.edit().remove("undo").apply();
+                    render(c);
+                }
                 return;
             }
             long elapsed = SystemClock.elapsedRealtime();
             if (lastPunch != 0 && elapsed-lastPunch < 3000) return;
-            Job job = new Job(c,p,time,goAsync());
+            if (!reminder && WidgetShift.OUT.equals(action(p,time))) {
+                String id = UUID.randomUUID().toString();
+                if (CheckoutService.enqueue(c,id)) {
+                    p.edit().putString("undo",id).putLong("deadline",System.currentTimeMillis()+10000)
+                        .putString("checkoutDay",time.substring(0,10)).apply();
+                } else p.edit().putString("error","Checkout not sent · Refresh").apply();
+                render(c);
+                return;
+            }
+            Job job = new Job(c,p,time,goAsync()::finish,channel);
+            if (reminder) ReminderService.status(c,channel,"Checking attendance…");
             current = job;
             render(c);
             pool.schedule(() -> job.finish(null,false), 8500, TimeUnit.MILLISECONDS);
@@ -201,20 +240,45 @@ public final class AttendanceWidget extends AppWidgetProvider {
         }
     }
 
+    // Undo consumes this single-use ID without a network request.
+    static synchronized boolean sendCheckout(Context c, String id, Runnable done) {
+        SharedPreferences p = prefs(c);
+        if (id == null || !id.equals(p.getString("undo",null))) return false;
+        long late = System.currentTimeMillis()-p.getLong("deadline",0);
+        p.edit().remove("undo").apply();
+        String time = now();
+        if (current != null || !p.contains("credential") || late < -100 || late > 30000 ||
+                !time.substring(0,10).equals(p.getString("checkoutDay",""))) {
+            p.edit().putString("error","Checkout expired · Refresh").apply();
+            render(c);
+            return false;
+        }
+        Job job = new Job(c,p,time,done,null,WidgetShift.OUT);
+        current = job;
+        render(c);
+        pool.schedule(() -> job.finish(null,false),8500,TimeUnit.MILLISECONDS);
+        pool.execute(job);
+        return true;
+    }
+
     static synchronized boolean busy() { return current != null; }
 
     private static final class Job implements Runnable {
         final Context context;
-        final String session, sealed, day, requested;
-        final PendingResult result;
+        final String session, sealed, day, requested, channel;
+        final Runnable result;
         final long started = SystemClock.elapsedRealtime();
-        Job(Context c, SharedPreferences p, String time, PendingResult pending) {
+        Job(Context c, SharedPreferences p, String time, Runnable pending, String channel) {
+            this(c,p,time,pending,channel,channel == null ? action(p,time) : WidgetShift.IN);
+        }
+        Job(Context c, SharedPreferences p, String time, Runnable pending, String channel, String requested) {
+            this.channel = channel;
             context = c;
             result = pending;
             session = p.getString("session","");
             sealed = p.getString("credential","");
             day = time.substring(0,10);
-            requested = action(p,time);
+            this.requested = requested;
         }
         boolean valid() {
             return session.equals(prefs(context).getString("session",null));
@@ -245,6 +309,13 @@ public final class AttendanceWidget extends AppWidgetProvider {
                 current = null;
                 try {
                     if (!valid()) { render(context); return; }
+                    if (channel != null) {
+                        String text = expired ? "Session expired. Sign in again." :
+                            shift == null ? "Check-in unconfirmed. Refresh attendance before retrying." :
+                            !day.equals(shift.day) || shift.action.equals(WidgetShift.IN) ? "Check-in unavailable." :
+                            shift.action.equals(WidgetShift.OUT) ? "Check-in recorded. " + shift.detail : shift.title;
+                        ReminderService.status(context,channel,text);
+                    }
                     if (expired) {
                         prefs(context).edit().clear().putString("error","Session expired · Sign in again").apply();
                     } else if (shift == null) {
@@ -256,7 +327,7 @@ public final class AttendanceWidget extends AppWidgetProvider {
                         return;
                     }
                     render(context);
-                } finally { result.finish(); }
+                } finally { result.run(); }
             }
         }
     }

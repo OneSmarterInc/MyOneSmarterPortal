@@ -1,3 +1,4 @@
+import {ReminderCheckIn} from './Checkout'
 import { personName } from '../utils/personName';
 import React, { useState, useEffect } from 'react';
 import { getProfile, getCalendarAnnouncements, getNotifications, readAllNotifications } from '../services/api';
@@ -154,7 +155,7 @@ export default function Navbar({ user, onLogout }) {
                   <p className="mt-1 text-xs text-zinc-600 whitespace-pre-wrap [overflow-wrap:anywhere]">{n.message}</p>
                   <p className="mt-1 text-xs text-zinc-500">{new Date(n.created_at).toLocaleString()}</p>
                   <div className="mt-2 flex flex-wrap gap-3">
-                    {n.destination !== 'announcement' && <a className="text-xs font-semibold text-red-700 underline" href={`#/employee/${n.destination}`} onClick={() => { setNotificationsOpen(false); }}>View request</a>}
+                    {n.checkin_day ? <ReminderCheckIn day={n.checkin_day}/> : n.destination !== 'announcement' && <a className="text-xs font-semibold text-red-700 underline" href={`#/employee/${n.destination}`} onClick={() => { setNotificationsOpen(false); }}>View request</a>}
                   </div>
                 </div>)}
                 {notifications.map(n => <div key={n.key} className="mb-1 rounded-lg border border-zinc-100 p-3 last:mb-0">

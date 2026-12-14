@@ -1,3 +1,4 @@
+import {Skeleton,usePullRefresh} from '/src/components/Loading'
 import React,{useState,useEffect} from 'react'
 import {getAttendance,getLeaveRequests,getUsers} from '/src/services/api'
 import {istCalendarDate} from '/src/services/attendanceClock'
@@ -8,21 +9,24 @@ import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar'
 export default function Manager({go,add,user}){
  const [data,set]=useState(null),[error,fail]=useState(false),[revision,reload]=useState(0)
+ const refresh=React.useRef(null)
+ usePullRefresh(()=>refresh.current())
  useEffect(()=>{
    let active=true
    function load(){
      fail(false)
-     Promise.all([getUsers(),getAttendance(),getLeaveRequests()]).then(([u,a,l])=>{
+     return Promise.all([getUsers(),getAttendance(),getLeaveRequests()]).then(([u,a,l])=>{
        if(active)set({users:u.data,records:a.data,leaves:l.data})
      }).catch(()=>{if(active)fail(true)})
    }
+   refresh.current=load
    load()
    window.addEventListener('peopleUpdated',load)
    window.addEventListener('focus',load)
    return ()=>{active=false;window.removeEventListener('peopleUpdated',load);window.removeEventListener('focus',load)}
  },[revision])
  if(error)return <button className="panel red" onClick={()=>reload(revision+1)}>Unable to load dashboard. Retry</button>
- if(!data)return <p>Loading your workspace…</p>
+ if(!data)return <Skeleton/>
  const {users,records,leaves}=data
  const now=istCalendarDate(new Date()),today=localDate(now)
  const team=users.filter(u=>['employee','intern'].includes(u.role)),interns=team.filter(u=>u.role==='intern').length

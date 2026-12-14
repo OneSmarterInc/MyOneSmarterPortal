@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class DeviceInput(serializers.Serializer):
+    checkin_action = serializers.BooleanField(default=False)
     token = serializers.RegexField(r"^[A-Za-z0-9:_-]+$", max_length=512)
 
 
@@ -34,7 +35,8 @@ def device(request, capacitor=False):
         with transaction.atomic():
             version = request.user.profile.access_version if capacitor else None
             registered, _ = PushDevice.objects.update_or_create(
-                token=token, defaults={"user": request.user, "access_version": version})
+                token=token, defaults={"user": request.user, "access_version": version,
+                                      "checkin_action": capacitor and form.validated_data["checkin_action"]})
             if capacitor:
                 registered.pushdelivery_set.exclude(notification__user=request.user).delete()
             else:

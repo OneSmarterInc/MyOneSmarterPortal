@@ -1,3 +1,4 @@
+import {Skeleton,usePullRefresh} from './Loading'
 import RecordTable from './RecordTable';
 import { personName } from '../utils/personName';
 import AttendanceTimeEditor from './AttendanceTimeEditor';
@@ -23,6 +24,7 @@ export default function PendingAttendance({ initialFilter = 'all' }) {
   const queuedCount = Object.values(reviews).filter(job => ['queued', 'saving'].includes(job.state)).length;
   const [error,setError] = useState('');
 
+  usePullRefresh(refresh, busy || saving || queuedCount>0)
   async function refresh() {
     select([]);
     setBusy(true); setError('');
@@ -82,7 +84,7 @@ export default function PendingAttendance({ initialFilter = 'all' }) {
           checked={selection.includes(r.id)} disabled={saving || (selection.length>=100&&!selection.includes(r.id))}
           onChange={e=>select(e.target.checked?[...selection,r.id]:selection.filter(id=>id!==r.id))}/>}
         <Person person={person(r.user)}/></div></td><td><strong>{checkoutRequest(r)?'Check-out':'Check-in'}</strong><small className="block text-slate-500 mt-1">{r.date}</small></td><td data-sort-value={r.check_in || ''}>{formatAttendanceTime(r.check_in)}</td><td data-sort-value={r.check_out || ''}>{formatAttendanceTime(r.check_out)}</td><td><Status value={reviews[r.id]?.state === 'saving' ? 'Processing' : reviews[r.id]?.state === 'queued' ? 'Queued' : r.status}/></td><td><div className="stitch-row-actions"><AttendanceTimeEditor record={r} name={personName(person(r.user))} disabled={saving||selection.includes(r.id)||['queued','saving'].includes(reviews[r.id]?.state)} onSaved={updated => setRecords(previous => previous.map(item => item.id === updated.id ? updated : item))}/>{view === 'pending' && <div className="stitch-review-actions" role="group" aria-label="Attendance decision"><button className="admin-button primary" disabled={saving||selection.includes(r.id)||['queued','saving'].includes(reviews[r.id]?.state)} onClick={()=>review(r,'Present')}>{reviews[r.id]?.state === 'saving' ? 'Processing…' : reviews[r.id]?.state === 'queued' ? 'Queued' :r.check_out?'Approve check-out':'Approve check-in'}</button><button className="admin-button" disabled={saving||selection.includes(r.id)||['queued','saving'].includes(reviews[r.id]?.state)} onClick={()=>review(r,'Late')}>Approve as late</button><button className="admin-button danger" disabled={saving||selection.includes(r.id)||['queued','saving'].includes(reviews[r.id]?.state)} onClick={()=>review(r,'Rejected')}>Reject</button></div>}</div>{reviews[r.id]?.state === 'failed' && <p role="alert" className="mt-2 text-xs text-red-700">Decision could not be confirmed. <button type="button" className="underline font-semibold" onClick={() => review(r, reviews[r.id].status)}>Retry decision</button></p>}</td></tr>)}
-      {(busy||!visible.length)&&<tr><td colSpan="6" className="admin-empty">{busy?'Loading requests…':error?'Requests unavailable.':'No records match these filters.'}</td></tr>}
+      {(busy||!visible.length)&&<tr><td colSpan="6" className="admin-empty">{busy?<Skeleton compact/>:error?'Requests unavailable.':'No records match these filters.'}</td></tr>}
       </tbody></table></RecordTable></div>
     </section>
   </div>;

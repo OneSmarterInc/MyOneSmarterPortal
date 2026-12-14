@@ -1,3 +1,4 @@
+import {CheckoutProvider} from './Checkout'
 import PortalSettings from './PortalSettings';
 import AttendanceCorrections from './AttendanceCorrections';
 import Documents from './Documents';
@@ -46,6 +47,7 @@ export default function EmployeeLayout({ user }) {
           </button></React.Fragment>)}
         </nav>
       </WorkspaceNavigation>
+      <CheckoutProvider key={user.user_id}>
       <div className="stitch-content min-w-0 flex-1 bg-[#f7f7f8] px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8 print:p-0 print:bg-white flex justify-center w-full">
         {activeTab === 'settings' && <PortalSettings user={user} />}
         {activeTab === 'corrections' && <AttendanceCorrections user={user} />}
@@ -56,6 +58,7 @@ export default function EmployeeLayout({ user }) {
         {activeTab === 'wfh' && <EmployeeWFH user={user} />}
         {activeTab === 'policies' && <EmployeePolicies />}
       </div>
+      </CheckoutProvider>
     </div>
   );
 }

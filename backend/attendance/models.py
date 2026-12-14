@@ -287,6 +287,7 @@ class AndroidInstallation(models.Model):
 
 
 class PushDevice(models.Model):
+    checkin_action = models.BooleanField(default=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     token = models.CharField(max_length=512, unique=True)
     updated_at = models.DateTimeField(auto_now=True, db_index=True)

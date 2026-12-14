@@ -41,13 +41,21 @@ def deliver(messaging, report=None):
             continue
         ttl = timedelta(seconds=0) if reminder else timedelta(hours=1)
         try:
+            data = {'notification_id': str(note.pk)}
+            if reminder and note.category == 'checkin' and device.checkin_action:
+                # Android auto-displays notification payloads in the background.
+                # Only action-capable clients can render this data-only message.
+                data.update(action='check_in', user_id=str(note.user_id), day=note.attendance_key[:10],
+                            title=note.title, body=preview(note.message), channel=channel_id)
+                notification = android_note = None
+            else:
+                notification = messaging.Notification(
+                    title=None if note.destination == 'announcement' else note.title, body=preview(note.message))
+                android_note = messaging.AndroidNotification(
+                    channel_id=channel_id, sound='default' if settings.get('sound', True) else None, tag=str(note.pk))
             messaging.send(messaging.Message(
-                token=device.token,
-                notification=messaging.Notification(title=None if note.destination == 'announcement' else note.title,
-                                                    body=preview(note.message)),
-                data={'notification_id': str(note.pk)},
-                android=messaging.AndroidConfig(priority='high', ttl=ttl,
-                    notification=messaging.AndroidNotification(channel_id=channel_id, sound='default' if settings.get('sound', True) else None, tag=str(note.pk)))))
+                token=device.token, notification=notification, data=data,
+                android=messaging.AndroidConfig(priority='high', ttl=ttl, notification=android_note)))
         except messaging.UnregisteredError:
             if report:
                 report(f'Push {pk}: unregistered device')

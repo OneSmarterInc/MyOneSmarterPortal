@@ -1,3 +1,5 @@
+import {Checkout} from './Checkout'
+import {Skeleton,usePullRefresh} from './Loading'
 import RecordTable from './RecordTable';
 import Celebrations from './Celebrations';
 import UpcomingCalendar from './UpcomingCalendar';
@@ -114,18 +116,27 @@ export default function EmployeeDashboard({ user, onNavigate }) {
   const weekStart = new Date(now); weekStart.setDate(weekStart.getDate() - weekStart.getDay() + weekOffset * 7);
   const week = Array.from({ length: 7 }, (_, i) => { const day = new Date(weekStart); day.setDate(day.getDate() + i); return day; });
 
+  const checkout = React.useContext(Checkout)
+  usePullRefresh(refresh, busy || saving || checkout.pending)
   async function submitAttendance() {
+    if (checkout.pending) return;
     if (saveLock.current || busy || !data.clock || !data.attendance || record?.check_out) return;
+    if (record?.check_in) {
+      setMessage('')
+      checkout.begin(today)
+      return
+    }
     saveLock.current = true; setSaving(true); setMessage('');
     try {
-      const response = await punchAttendance(record?.check_in ? 'check_out' : 'check_in');
+      const response = await punchAttendance('check_in');
       syncClock(response.data.now);
-      setMessage(`${record?.check_in ? 'Check-out' : 'Check-in'} request sent for approval.`);
+      setMessage('Check-in request sent for approval.');
       await refresh();
     } catch { setMessage('Your attendance request could not be confirmed. Refresh before trying again.'); }
     finally { saveLock.current = false; setSaving(false); }
   }
   const valueOrDash = (ready, value) => !busy && ready ? value : '—';
+  if (busy && !Object.keys(data).length) return <Skeleton/>
   return <div className="employee-home">
     <header className="employee-greeting"><div><h1>{greeting}, {personName(profile)}</h1><p>Here’s your workday at a glance.</p></div><div className="employee-date"><span>{now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</span><button className="admin-link" onClick={refresh} disabled={busy || saving}>{busy ? 'Loading…' : 'Refresh'}</button></div></header>
 
@@ -134,7 +145,7 @@ export default function EmployeeDashboard({ user, onNavigate }) {
     {assigned && dismissed !== String(assigned.id) && <div className="employee-notice employee-assignment"><span>Work from home assigned: {dateLabel(assigned.start_date)} – {dateLabel(assigned.end_date)}.</span><button className="admin-link" onClick={() => { localStorage.setItem(`wfh-dismissed-${user.user_id}`, String(assigned.id)); setDismissed(String(assigned.id)); }}>Dismiss</button></div>}
     <section className="employee-card employee-today" aria-label="Today’s attendance">
       <div className="employee-card-heading"><h2>Today’s attendance <small className="text-xs font-normal text-slate-500">IST</small></h2><span className={`employee-status ${record?.status === 'Pending' ? 'pending' : ['Absent','Rejected'].includes(record?.status) ? 'rejected' : record ? 'approved' : ''}`}>{busy ? 'Loading…' : data.attendance ? attendanceStatus : 'Unavailable'}</span></div>
-      <div className="employee-attendance-values"><div><span>Check-in</span><strong>{formatAttendanceTime(record?.check_in)}</strong></div><div><span>{record?.check_out ? 'Recorded time' : 'Time since check-in'}</span><strong>{record?.check_in ? `${Math.floor(elapsed / 60)}h ${elapsed % 60}m` : '—'}</strong></div><div><span>Shift</span><strong className="employee-shift">{valueOrDash(data.schedules, config.day_type === 'Holiday' ? config.description || 'Holiday' : `${formatAttendanceTime(config.start_time)} – ${formatAttendanceTime(config.end_time)}`)}</strong></div><div className="employee-attendance-action">{record?.check_out ? <><span>Check-out</span><strong>{formatAttendanceTime(record.check_out)}</strong></> : <button data-occasion={theme} className="admin-button primary punch" disabled={busy || saving || !data.attendance || !data.clock || afterCutoff} onClick={submitAttendance}>{saving ? 'Submitting…' : awaitingCheckout ? 'Syncing checkout…' : afterCutoff ? 'Closed' : record?.check_in ? 'Check out' : 'Check in'}</button>}</div></div>
+      <div className="employee-attendance-values"><div><span>Check-in</span><strong>{formatAttendanceTime(record?.check_in)}</strong></div><div><span>{record?.check_out ? 'Recorded time' : 'Time since check-in'}</span><strong>{record?.check_in ? `${Math.floor(elapsed / 60)}h ${elapsed % 60}m` : '—'}</strong></div><div><span>Shift</span><strong className="employee-shift">{valueOrDash(data.schedules, config.day_type === 'Holiday' ? config.description || 'Holiday' : `${formatAttendanceTime(config.start_time)} – ${formatAttendanceTime(config.end_time)}`)}</strong></div><div className="employee-attendance-action">{record?.check_out ? <><span>Check-out</span><strong>{formatAttendanceTime(record.check_out)}</strong></> : <button data-occasion={theme} className="admin-button primary punch" disabled={checkout.pending || busy || saving || !data.attendance || !data.clock || afterCutoff} onClick={submitAttendance}>{checkout.pending ? "Checking out…" : <>{saving ? 'Submitting…' : awaitingCheckout ? 'Syncing checkout…' : afterCutoff ? 'Closed' : record?.check_in ? 'Check out' : 'Check in'}</>}</button>}</div></div>
     </section>
     <div className="portal-tools"><span>Open shifts close automatically at 9 PM IST.</span><button className="admin-link" onClick={() => onNavigate('corrections')}>Request attendance correction</button></div>
     <div className="employee-stats">{[

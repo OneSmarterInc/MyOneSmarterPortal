@@ -49,9 +49,16 @@ def inbox(request):
     rows = list(items.filter(read_at__isnull=True)[:100])
     if len(rows) < 100:
         rows += list(items.filter(read_at__isnull=False)[:100-len(rows)])
+    from .reminders import current_ist, eligible
+    now = current_ist()
+    prefix = f'{now.date()}:{request.user.pk}:in-'
+    latest = max((n.pk for n in rows if (n.attendance_key or '').startswith(prefix)), default=None)
+    if latest and (now.hour >= 21 or not eligible(now.date(), 'in-before').filter(user=request.user).exists()):
+        latest = None
     return Response({'unread_count': items.filter(read_at__isnull=True).count(), 'results': [
         {'id': n.pk, 'title': n.title, 'message': n.message, 'destination': n.destination,
-         'created_at': n.created_at, 'read_at': n.read_at} for n in rows
+         'created_at': n.created_at, 'read_at': n.read_at,
+         **({'checkin_day': str(now.date())} if n.pk == latest else {})} for n in rows
     ]})
 
 

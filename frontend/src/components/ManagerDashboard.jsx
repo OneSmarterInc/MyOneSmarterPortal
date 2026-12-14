@@ -1,3 +1,4 @@
+import {usePullRefresh} from './Loading'
 import RecordTable from './RecordTable';
 import { istCalendarDate } from '../services/attendanceClock';
 import { localDate } from './AdminUI';
@@ -30,6 +31,7 @@ export default function ManagerDashboard({ user, setActiveTab, createMode = fals
     return () => window.removeEventListener('peopleUpdated', fetchAllData);
   }, []);
 
+  usePullRefresh(fetchAllData, dataBusy || isUpdating || createMode)
   async function fetchAllData() {
     setHistoryDate(todayDate());
     setDataBusy(true); setDataError('');

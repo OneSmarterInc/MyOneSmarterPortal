@@ -1,3 +1,4 @@
+import {CheckoutProvider} from '/src/components/Checkout'
 import {flushSync} from 'react-dom'
 import {pulse} from './feedback'
 import AlertSettings from '/src/components/AlertSettings'
@@ -106,12 +107,12 @@ export default function Workspace({user,logout,installed,logo,setUser}){
  </>}
  </main>
  }
- return <>
+ return <CheckoutProvider>
  <Top setUser={setUser} logout={logout} logo={logo} user={user} page={page} go={go}/>
  <div className="screenPager" ref={pager}>
    {screen(page)}
    {preview && preview!==page && screen(preview)}
  </div>
  <nav className="phoneNav" aria-label="Main navigation"><div>{main.map(([id,title,icon])=><button key={id} aria-current={selected===id?'page':undefined} onClick={()=>go(id)}><span>{icon==='menu'?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>:<Icon name={icon}/>}</span>{title}</button>)}</div></nav>
- </>
+ </CheckoutProvider>
 }

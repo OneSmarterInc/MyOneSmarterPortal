@@ -29,7 +29,7 @@ export function connectPush(user, openInbox) {
     await listen('registration', ({ value }) => schedule(async () => {
       if (!active) return;
       const previous = localStorage.getItem('pushToken');
-      await API.post(endpoint, { token: value }, { headers, timeout: 10000 });
+      await API.post(endpoint, { token: value, checkin_action: true }, { headers, timeout: 10000 });
       localStorage.setItem('pushToken', value);
       if (previous && previous !== value) {
         await API.delete(endpoint, { headers, data: { token: previous }, timeout: 5000 });

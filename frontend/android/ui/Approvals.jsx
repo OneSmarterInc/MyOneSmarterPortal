@@ -1,3 +1,4 @@
+import {Skeleton,usePullRefresh} from '/src/components/Loading'
 import RecordTable from '/src/components/RecordTable';
 import { personName } from '/src/utils/personName';
 import AttendanceTimeEditor from '/src/components/AttendanceTimeEditor';
@@ -24,6 +25,7 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
   const queuedCount = Object.values(reviews).filter(job => ['queued', 'saving'].includes(job.state)).length;
   const [error,setError] = useState('');
 
+  usePullRefresh(refresh, busy || saving || queuedCount>0)
   async function refresh() {
     select([]);setBusy(true); setError('');
     clearSavedReviews();
@@ -70,7 +72,7 @@ export default function PendingAttendance({ initialFilter = 'all', corrections }
     </div>}
     {notice&&<p role="status">{notice}</p>}
     {error&&<p role="alert" className="admin-error">{error}</p>}
-    {busy?<p>Loading attendance…</p>:!visible.length?<p className="panel">No matching requests.</p>:page.map(r=>{
+    {busy?<Skeleton compact/>:!visible.length?<p className="panel">No matching requests.</p>:page.map(r=>{
       const state=reviews[r.id]?.state,disabled=saving||selected.includes(r.id)||['queued','saving'].includes(state)
       return <article className="panel pile" key={r.id}>
         {view==='pending'&&r.check_in&&<label className="selectPunch"><input type="checkbox" disabled={saving||(!selected.includes(r.id)&&chosen.length>=100)} checked={selected.includes(r.id)} onChange={e=>select(e.target.checked?[...selected,r.id]:selected.filter(id=>id!==r.id))}/> Select for bulk approval</label>}

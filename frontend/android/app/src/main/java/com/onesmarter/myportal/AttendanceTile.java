@@ -41,10 +41,11 @@ public final class AttendanceTile extends TileService {
         boolean busy = AttendanceWidget.busy();
         displayed = signed && !busy ? AttendanceWidget.target(prefs,now) : null;
         String action = AttendanceWidget.action(prefs,now);
+        boolean undo = AttendanceWidget.undoable(prefs);
         boolean out = WidgetShift.OUT.equals(action);
         String label = !signed ? "OneSmarter" : busy ? "Syncing…" :
-            out ? "Check out" : WidgetShift.IN.equals(action) ? "Check in" : "Refresh";
-        String status = !signed ? "Staff sign-in required" : prefs.contains("error") ? "Sync needed" :
+            undo ? "Undo" : out ? "Check out" : WidgetShift.IN.equals(action) ? "Check in" : "Refresh";
+        String status = !signed ? "Staff sign-in required" : undo ? "Cancel checkout" : prefs.contains("error") ? "Sync needed" :
             now.startsWith(prefs.getString("day","-")) ? prefs.getString("title","Attendance") : "Attendance";
         tile.setLabel(label);
         tile.setContentDescription("OneSmarter " + label + ". " + status);

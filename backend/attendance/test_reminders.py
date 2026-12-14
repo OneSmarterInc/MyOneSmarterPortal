@@ -36,6 +36,24 @@ class AlertsTest(TestCase):
         self.punch()
         self.assertFalse(still_due(note, self.at(13, 16)))
 
+    def test_action_requires_new_client_and_open_shift(self):
+        from unittest.mock import Mock, patch
+        from .management.commands.send_push import deliver
+        client = APIClient()
+        client.force_authenticate(self.user)
+        client.post('/notifications/devices/', {'token': 'new-device', 'checkin_action': True}, format='json')
+        self.assertEqual(reminders(self.at(12, 45)), 1)
+        firebase = Mock()
+        with patch('attendance.reminders.current_ist', return_value=self.at(12, 46)):
+            deliver(firebase)
+            messages = {c.kwargs['token']: c.kwargs for c in firebase.Message.call_args_list}
+            self.assertIsNone(messages['new-device']['notification'])
+            self.assertEqual(messages['new-device']['data']['action'], 'check_in')
+            self.assertNotIn('action', messages['test']['data'])
+            self.assertEqual(client.get('/notifications/').data['results'][0]['checkin_day'], str(self.day))
+            self.punch()
+            self.assertNotIn('checkin_day', client.get('/notifications/').data['results'][0])
+
     def test_early_end(self):
         CompanySchedule.objects.create(date=self.day, day_type='Half-Day', end_time=time(16))
         self.punch()

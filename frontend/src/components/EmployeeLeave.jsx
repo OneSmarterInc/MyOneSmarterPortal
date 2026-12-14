@@ -1,3 +1,4 @@
+import {Skeleton,usePullRefresh} from './Loading'
 import RecordTable from './RecordTable';
 import React, { useState, useEffect } from 'react';
 import { getLeaveRequests, createLeaveRequest, getLeaveAllocations } from '../services/api';
@@ -21,6 +22,7 @@ export default function EmployeeLeave({ user }) {
     fetchData();
   }, []);
 
+  const [initial,setInitial] = useState(true)
   const fetchData = async () => {
     try {
       const [reqRes, allocRes] = await Promise.all([
@@ -31,7 +33,7 @@ export default function EmployeeLeave({ user }) {
       setAllocations(allocRes.data.filter(item => item.user_id === user.user_id));
     } catch (err) {
       console.error(err);
-    }
+    } finally { setInitial(false) }
   };
 
   // --- CALCULATE DYNAMIC LEAVE BALANCES ---
@@ -116,6 +118,8 @@ export default function EmployeeLeave({ user }) {
     }
   };
 
+  usePullRefresh(fetchData,initial || loading)
+  if (initial) return <Skeleton/>
   return (
     <div className="w-full min-w-0 max-w-7xl flex flex-col gap-5 relative">
 

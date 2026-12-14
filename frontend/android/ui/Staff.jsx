@@ -1,3 +1,5 @@
+import {Checkout} from '/src/components/Checkout'
+import {Skeleton,usePullRefresh} from '/src/components/Loading'
 import RecordTable from '/src/components/RecordTable';
 import Celebrations from '/src/components/Celebrations'
 import UpcomingCalendar from '/src/components/UpcomingCalendar';
@@ -103,14 +105,22 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   const attendanceStatus = !record ? 'Not checked in' : record.status === 'Pending' ? `${record.check_out ? 'Check-out' : 'Check-in'} pending` : record.status === 'Rejected' ? (record.check_in ? 'Check-out rejected' : 'Check-in rejected') : record.status === 'Absent' ? 'Absent' : record.check_out ? 'Shift completed' : 'Checked in';
   const assigned = leaves.filter(l => l.request_type === 'Work From Home' && l.status === 'Approved' && l.end_date >= today && (l.reason || '').toLowerCase().includes('assigned by management')).sort((a, b) => b.id - a.id)[0];
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
+  const checkout = React.useContext(Checkout)
+  usePullRefresh(refresh, busy || saving || checkout.pending)
   async function submitAttendance() {
+    if (checkout.pending) return;
     if (saveLock.current || busy || !data.clock || !data.attendance || record?.check_out) return;
+    if (record?.check_in) {
+      setMessage('')
+      checkout.begin(today)
+      return
+    }
     saveLock.current = true; setSaving(true); setMessage('');
     try {
-      const response = await punchAttendance(record?.check_in ? 'check_out' : 'check_in');
+      const response = await punchAttendance('check_in');
       syncClock(response.data.now);
       window.dispatchEvent(new Event('punchSaved'));
-      setMessage(`${record?.check_in ? 'Check-out' : 'Check-in'} request sent for approval.`);
+      setMessage('Check-in request sent for approval.');
       await refresh();
     } catch { setMessage('Your attendance request could not be confirmed. Refresh before trying again.'); }
     finally { saveLock.current = false; setSaving(false); }
@@ -130,6 +140,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
   const times=r=><div className="duo">{[['Check in',r?.check_in],['Check out',r?.check_out]].map(([key,t])=><div key={key} className="inset"><small>{key}</small><b>{t?formatAttendanceTime(t):'--:--'} <small>IST</small></b></div>)}</div>
   const notice=data.inbox?.results?.find(n=>n.destination==='announcement')
   const errorsBox=errors.length>0&&<p className="admin-error">Could not load {errors.join(', ')}. <button onClick={refresh}>Retry</button></p>
+  if (busy && !Object.keys(data).length) return <Skeleton/>
   if(page!=='dashboard')return <div className="pile">
     {errorsBox}
     {page==='attendance'&&<button className="red panel" onClick={()=>correct()}>Request an attendance correction →</button>}
@@ -166,7 +177,7 @@ export default function EmployeeDashboard({ user, onNavigate, page, correct }) {
       <div className="line"><b>{busy?'Loading…':attendanceStatus}</b><button className="red" disabled={busy||saving} onClick={refresh}>Refresh</button></div>
       <div className="inset line"><div><small>Working duration</small><strong>{duration(elapsed)}</strong></div><div className="right"><small>Shift target</small><b>{shift}</b></div></div>
       {times(record)}
-      <button data-occasion={theme} className="cta punch" disabled={busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':now.getHours()>=21?'Closed':record?.check_in?'Check out':'Check in'}</button>
+      <button data-occasion={theme} className="cta punch" disabled={checkout.pending || busy||saving||!data.attendance||!data.clock||!!record?.check_out||now.getHours()>=21} onClick={submitAttendance}>{checkout.pending ? "Checking out…" : <>{!theme && <Icon name="clock"/>}{saving?'Submitting…':record?.check_out?'Checked out':waitingForCutoff?'Syncing 9 PM checkout':now.getHours()>=21?'Closed':record?.check_in?'Check out':'Check in'}</>}</button>
       <small>Automatic check-out is scheduled at 9:00 PM IST if you haven’t checked out manually.</small>
     </section>
     <Celebrations onSchedule={onSchedule} user={user}/>

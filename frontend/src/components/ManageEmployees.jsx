@@ -1,3 +1,4 @@
+import {Skeleton,usePullRefresh} from './Loading'
 import ProfileMilestone from './ProfileMilestone';
 import ManagerDialog from './ManagerDialog';
 import './LeaveManagement.css';
@@ -54,6 +55,7 @@ export default function ManageEmployees({ onAddEmployee, initialUserId = null })
     return () => window.removeEventListener('peopleUpdated', fetchUsers);
   }, []);
 
+  usePullRefresh(fetchUsers,fetching || loading)
   async function fetchUsers() {
     setFetching(true);setFetchError('');
     try {
@@ -189,7 +191,7 @@ export default function ManageEmployees({ onAddEmployee, initialUserId = null })
       {msg.type === 'success' && msg.text && <p role="status" className="text-sm text-emerald-700">{msg.text}</p>}
       {copiedEmail && <p role="status" className="text-sm text-emerald-700">Copied email: {copiedEmail}</p>}
       {msg.type === 'error' && msg.text && <p role="alert" className="admin-error">{msg.text}</p>}
-      {fetching ? <p className="admin-empty">Loading people…</p> : <div className="admin-panel overflow-hidden">
+      {fetching ? <Skeleton compact/> : <div className="admin-panel overflow-hidden">
         <div className="overflow-x-auto">
           <RecordTable label="People directory" searchable={false}><table className="admin-table people-directory-table w-full">
             <thead><tr><th>Employee</th><th>Employee ID</th><th>Role</th><th>Email (click to copy)</th><th>Date of birth</th><th>Attendance this month</th><th>Access</th><th className="text-right">Actions</th></tr></thead>
